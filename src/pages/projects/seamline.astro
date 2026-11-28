@@ -1,6 +1,5 @@
 ---
 import { projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
-import CodeFigure from '@src/components/projects/CodeFigure.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
 import ProjectSection from '@src/components/projects/ProjectSection.astro';
@@ -9,7 +8,7 @@ import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
 
 const project = projectBySlug('seamline');
-const { stages, wasmTargets, jointWeldsPerCrossing } = facts.seamline;
+const { wasmTargets, jointWeldsPerCrossing } = facts.seamline;
 ---
 
 <Base page="project" seo={routeSeo('/projects/seamline')}>
@@ -27,16 +26,7 @@ const { stages, wasmTargets, jointWeldsPerCrossing } = facts.seamline;
           }
         : undefined
     }
-  >
-    <CodeFigure
-      slot="figure"
-      title="seamcore"
-      code
-      meta={`Rust, ${spell(wasmTargets.length)} WebAssembly builds`}
-    >
-      <pre><code>{stages.join('\n  ↓ ')}</code></pre>
-    </CodeFigure>
-  </ProjectHero>
+  />
 
   <ProjectSection id="core-title" title="One Rust crate, two WebAssembly builds">
     <p class="section-lead">

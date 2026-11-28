@@ -5,6 +5,7 @@ import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
 import ProjectSection from '@src/components/projects/ProjectSection.astro';
 import ProjectWriting from '@src/components/projects/ProjectWriting.astro';
+import TableScroll from '@src/components/projects/TableScroll.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
@@ -48,27 +49,29 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
       rather than the detector. HOTA, higher is better.
     </p>
 
-    <table class="table">
-      <caption class="caption">
-        HOTA by input. The baseline is ByteTrack-style; OC-SORT is the reference.
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">input</th>
-          <th scope="col" class="num">baseline</th>
-          <th scope="col" class="num">OC-SORT</th>
-          <th scope="col" class="num">Holdfast</th>
-        </tr>
-      </thead>
-      <tbody>
-        {runs.map(run => <tr>
-          <th scope="row">{run.input} <span class="detail">{run.detail}</span></th>
-          <td class="num">{run.baseline.toFixed(1)}</td>
-          <td class="num">{run.ocsort.toFixed(1)}</td>
-          <td class="num mine">{run.holdfast.toFixed(1)}</td>
-        </tr>)}
-      </tbody>
-    </table>
+    <TableScroll label="HOTA by input">
+      <table class="table">
+        <caption class="caption">
+          HOTA by input. The baseline is ByteTrack-style; OC-SORT is the reference.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">input</th>
+            <th scope="col" class="num">baseline</th>
+            <th scope="col" class="num">OC-SORT</th>
+            <th scope="col" class="num">Holdfast</th>
+          </tr>
+        </thead>
+        <tbody>
+          {runs.map(run => <tr>
+            <th scope="row">{run.input} <span class="detail">{run.detail}</span></th>
+            <td class="num">{run.baseline.toFixed(1)}</td>
+            <td class="num">{run.ocsort.toFixed(1)}</td>
+            <td class="num mine">{run.holdfast.toFixed(1)}</td>
+          </tr>)}
+        </tbody>
+      </table>
+    </TableScroll>
 
     <p class="section-lead">
       Every decision was tuned on {spell(dev)} sequences. The other {spell(heldOut)} were held out
@@ -83,26 +86,28 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
       targets and nowhere else. The last row doesn't help anywhere.
     </p>
 
-    <table class="table">
-      <caption class="caption">
-        HOTA lost when removed
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">removed</th>
-          {runs.map(run => <th scope="col" class="num">{run.input}</th>)}
-        </tr>
-      </thead>
-      <tbody>
-        {ablation.map(row => <tr>
-          <th scope="row">{row.piece}</th>
-          <td class="num">{signed(row.clean)}</td>
-          <td class="num">{signed(row.blackout)}</td>
-          <td class="num">{signed(row.freeze)}</td>
-          <td class="num">{signed(row.heavy)}</td>
-        </tr>)}
-      </tbody>
-    </table>
+    <TableScroll label="HOTA lost per removed piece">
+      <table class="table">
+        <caption class="caption">
+          HOTA lost when removed
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">removed</th>
+            {runs.map(run => <th scope="col" class="num">{run.input}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {ablation.map(row => <tr>
+            <th scope="row">{row.piece}</th>
+            <td class="num">{signed(row.clean)}</td>
+            <td class="num">{signed(row.blackout)}</td>
+            <td class="num">{signed(row.freeze)}</td>
+            <td class="num">{signed(row.heavy)}</td>
+          </tr>)}
+        </tbody>
+      </table>
+    </TableScroll>
 
     <p class="section-lead">
       The OC-SORT re-update is neutral on this data. It stays because it's cheap and has a unit test

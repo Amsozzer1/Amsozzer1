@@ -1,0 +1,22 @@
+---
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+// A region that scrolls has to take focus, or a keyboard can never scroll it to the cut-off columns.
+const scrollFocus = 0;
+---
+
+<section class="table-scroll" aria-label={label} tabindex={scrollFocus}>
+  <slot />
+</section>
+
+<style>
+  /* Bands clip sideways overflow, so a table wider than a 320px screen scrolls in here instead of losing columns. */
+  .table-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+</style>

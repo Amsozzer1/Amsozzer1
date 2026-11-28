@@ -13,12 +13,6 @@ interface Props {
 
 const { project, lead, highlight = '', intro, kicker, secondary } = Astro.props;
 
-// The home list is where a listed project came from. An unlisted one was reached some other way,
-// and /#projects would land on a list without it, so it goes home instead.
-const back = project.unlisted
-  ? { href: '/', label: 'home' }
-  : { href: '/#projects', label: 'projects' };
-
 // The lead arrives as text, not as a slot: the highlight has to be styled here, and scoped styles
 // never reach markup a page passes in.
 const at = highlight ? lead.indexOf(highlight) : -1;
@@ -33,7 +27,7 @@ const hasFigure = Astro.slots.has('figure');
 >
   <div class="container hero-inner">
     <div class="hero-text">
-      <a class="back-link" href={back.href}>back to {back.label}</a>
+      <a class="back-link" href="/#projects">back to projects</a>
       <h1 id="project-title" class="title" data-shared-title={project.slug}>{project.name}</h1>
       {kicker && <p class="kicker">{kicker}</p>}
       <p class="lead">

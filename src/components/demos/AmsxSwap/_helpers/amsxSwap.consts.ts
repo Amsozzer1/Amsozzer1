@@ -55,7 +55,7 @@ export const swapSteps: SwapStep[] = [
   {
     key: 'sense',
     title: 'Confirm the filament is actually there before anything resumes.',
-    note: 'Nothing here runs on a timer. The runout sensor has to report present and settled, or the cycle stops and the print stays paused.',
+    note: 'The server does not resume because time has passed. The runout sensor has to report present and settled, or the cycle stops and the print stays paused.',
     actor: 'sensor → server',
     topic: moduleTopic,
     request: 'GET /spool/sense',

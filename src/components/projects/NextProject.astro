@@ -46,7 +46,11 @@ const next = following
     line-height: var(--leading-tight);
   }
   
+  /* Display type sets this link under 44px tall, so the box is padded out to a full tap target. */
   .name {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
     font-family: var(--font-display);
     font-size: var(--size-h3);
     line-height: var(--leading-heading);

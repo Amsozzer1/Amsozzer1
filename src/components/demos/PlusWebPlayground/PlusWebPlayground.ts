@@ -13,8 +13,11 @@ const SETTLE = 300;
 
 export default class PlusWebPlayground extends HTMLElement {
   #router?: Router;
+  #loading?: Promise<void>;
   #compileTimer?: ReturnType<typeof setTimeout>;
   #timeTimer?: ReturnType<typeof setTimeout>;
+  // The sample runs by itself when the router arrives; only a result someone asked for is read out.
+  #asked = false;
 
   #part<T extends HTMLElement>(name: string) {
     const element = this.querySelector<T>(`[data-pw="${name}"]`);
@@ -23,6 +26,27 @@ export default class PlusWebPlayground extends HTMLElement {
   }
 
   connectedCallback() {
+    this.#part('match').textContent = 'loading the router';
+
+    // Wired before the router loads, so Match and Enter never fall through to a page reload.
+    this.#part<HTMLFormElement>('form').addEventListener('submit', event => {
+      event.preventDefault();
+      this.#ask();
+    });
+    this.#part<HTMLInputElement>('path').addEventListener('input', () => this.#ask());
+    this.#part<HTMLSelectElement>('method').addEventListener('change', () => this.#ask());
+    this.#part<HTMLTextAreaElement>('source').addEventListener('input', () => {
+      clearTimeout(this.#compileTimer);
+      this.#compileTimer = setTimeout(() => this.#compile(), SETTLE);
+    });
+    for (const button of this.querySelectorAll<HTMLButtonElement>('[data-path]')) {
+      button.addEventListener('click', () => {
+        this.#part<HTMLSelectElement>('method').value = button.dataset.method ?? 'GET';
+        this.#part<HTMLInputElement>('path').value = button.dataset.path ?? '/';
+        this.#ask();
+      });
+    }
+
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
@@ -31,10 +55,22 @@ export default class PlusWebPlayground extends HTMLElement {
     observer.observe(this);
   }
 
-  async #start() {
+  #ask() {
+    this.#asked = true;
+    if (this.#router) this.#match();
+    else void this.#start();
+  }
+
+  #start() {
+    this.#loading ??= this.#load();
+    return this.#loading;
+  }
+
+  async #load() {
     try {
       this.#router = await loadRouter(this.dataset.module ?? '');
     } catch {
+      this.#part('match').textContent = 'not loaded';
       this.#part('note').textContent = 'The router could not load, so nothing here is live.';
       return;
     }
@@ -42,22 +78,6 @@ export default class PlusWebPlayground extends HTMLElement {
     this.dataset.state = 'ready';
     this.#part('note').textContent =
       `PlusWeb ${this.#router.version().commit}, compiled to WebAssembly and matching in this tab.`;
-
-    this.#part<HTMLTextAreaElement>('source').addEventListener('input', () => {
-      clearTimeout(this.#compileTimer);
-      this.#compileTimer = setTimeout(() => this.#compile(), SETTLE);
-    });
-    this.#part<HTMLFormElement>('form').addEventListener('submit', event => event.preventDefault());
-    this.#part<HTMLInputElement>('path').addEventListener('input', () => this.#match());
-    this.#part<HTMLSelectElement>('method').addEventListener('change', () => this.#match());
-    for (const button of this.querySelectorAll<HTMLButtonElement>('[data-path]')) {
-      button.addEventListener('click', () => {
-        this.#part<HTMLSelectElement>('method').value = button.dataset.method ?? 'GET';
-        this.#part<HTMLInputElement>('path').value = button.dataset.path ?? '/';
-        this.#match();
-      });
-    }
-
     this.#compile();
   }
 
@@ -124,11 +144,17 @@ export default class PlusWebPlayground extends HTMLElement {
     this.#timeTimer = setTimeout(() => this.#time(), SETTLE);
   }
 
+  // The live region gets one message per settled request, the match and its timing together.
   #time() {
     if (!this.#router) return;
     const [method, path] = this.#request();
-    this.#part('ns').textContent =
-      `${this.#router.benchDispatch(method, path, BENCH_ITERATIONS).toFixed(0)} ns`;
+    const ns = `${this.#router.benchDispatch(method, path, BENCH_ITERATIONS).toFixed(0)} ns`;
+    this.#part('ns').textContent = ns;
+    if (!this.#asked) return;
+    this.#part('status').textContent =
+      this.#part('result').dataset.matched === 'true'
+        ? `Matched ${this.#part('match').textContent ?? ''}, ${ns}`
+        : `No route for ${method} ${path}, ${ns}`;
   }
 }
 
