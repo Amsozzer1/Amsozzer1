@@ -9,13 +9,23 @@ interface Props {
 }
 
 const { page, twin, class: className } = Astro.props;
+const aside = Astro.slots.has('aside');
 ---
 
-<agent-view class:list={['agent-view', className]} data-page={page} data-twin={twin}>
+<agent-view
+  class:list={['agent-view', { 'has-aside': aside }, className]}
+  data-page={page}
+  data-twin={twin}
+>
   {/* Without the script there is no switch, only the link to the same Markdown. noscript also
   keeps the link out of that Markdown, which would otherwise point at itself. */}
   <div class="switch" data-av="fallback">
     <noscript><a class="fallback" href={twin}>Read the Markdown an agent gets</a></noscript>
+  </div>
+
+  {/* Outside both panels, so the page keeps its one h1 whichever reader is showing. */}
+  <div class="title">
+    <slot name="heading" />
   </div>
 
   <div class="stage" data-av="stage">
@@ -23,6 +33,11 @@ const { page, twin, class: className } = Astro.props;
       <slot />
     </div>
   </div>
+
+  {Astro.slots.has('after') && <div class="after"><slot name="after" /></div>}
+
+  {/* What the person's page shows beside the text. The Markdown already carries it. */}
+  {aside && <div class="aside"><slot name="aside" /></div>}
 
   <p class="vh" role="status" aria-live="polite" data-av="status"></p>
 
@@ -94,8 +109,46 @@ const { page, twin, class: className } = Astro.props;
 
 <style>
   .agent-view {
-    display: grid;
-    row-gap: var(--space-l);
+    display: block;
+  }
+  
+  .after {
+    margin-block-start: var(--space-l);
+  }
+  
+  .aside {
+    margin-block-start: var(--space-xl);
+  }
+  
+  /* The heading spans both columns; the aside rises beside the text under it and ends level with it. */
+  @media (width >= 78rem) {
+    .has-aside {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      column-gap: var(--space-2xl);
+    }
+  
+    .has-aside > .switch {
+      grid-area: 1 / 1;
+    }
+  
+    .has-aside > .title {
+      grid-area: 2 / 1 / 3 / -1;
+    }
+  
+    .has-aside > .stage {
+      grid-area: 3 / 1;
+    }
+  
+    .has-aside > .after {
+      grid-area: 4 / 1;
+    }
+  
+    .has-aside > .aside {
+      grid-area: 2 / 2 / 5 / 3;
+      align-self: end;
+      margin-block-start: 0;
+    }
   }
   
   .switch {
@@ -104,6 +157,7 @@ const { page, twin, class: className } = Astro.props;
     column-gap: var(--space-xs);
     align-items: center;
     min-block-size: var(--layout-target-min);
+    margin-block-end: var(--space-l);
     font-size: var(--size-small);
     line-height: var(--leading-tight);
   }
@@ -154,6 +208,7 @@ const { page, twin, class: className } = Astro.props;
   /* The twin keeps its natural height: it reads with the page's scroll, never in a box. */
   .stage {
     max-inline-size: var(--layout-hero-max);
+    margin-block-start: var(--space-m);
   }
   
   .human[hidden],
@@ -235,8 +290,42 @@ const { page, twin, class: className } = Astro.props;
     font-weight: 700;
   }
   
+  /* One block per line, the marker in its own column: wrapped text keeps the item's indent. */
+  .body :global(.line) {
+    display: flex;
+    min-block-size: 1lh;
+  }
+  
+  .body :global(.hang) {
+    flex: none;
+    white-space: pre;
+  }
+  
+  .body :global(.text) {
+    min-inline-size: 0;
+  }
+  
   .frontmatter[hidden] + .body {
     margin-block-start: var(--space-xs);
+  }
+  
+  /* The agent's Markdown opens with the same heading, so the designed one steps out of sight. */
+  .agent-view[data-reader='agent'] .title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  
+  .agent-view[data-reader='agent'] .stage {
+    margin-block-start: 0;
+  }
+  
+  .agent-view[data-reader='agent'] .aside {
+    display: none;
   }
   
   @media (prefers-reduced-motion: no-preference) {

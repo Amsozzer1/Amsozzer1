@@ -235,8 +235,20 @@ export const facts = {
   },
 
   // From the post on public Supabase repos. The share is of the repos whose migrations replayed,
-  // not of all 1,000 sampled.
-  supabaseStudy: { repos: 1_000, everReadable: '18.8%', stillReadable: '10.9%' },
+  // not of all 1,000 sampled: 777 had a commit that replays, 393 a latest commit that does.
+  supabaseStudy: {
+    repos: 1_000,
+    replayed: 777,
+    everExposed: 146,
+    everReadable: '18.8%',
+    latestReplayed: 393,
+    stillExposed: 43,
+    stillReadable: '10.9%',
+    // The 43rd has no private contact channel and doesn't look deployed.
+    notified: 42,
+    fixesConfirmed: 1,
+    fixesAsOf: 'October 15',
+  },
 
   // From the php2shell post: declarations labeled by hand across the corpus before the tool ran.
   php2shell: { repos: 10, declarations: 112, unproven: 111 },

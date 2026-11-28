@@ -20,7 +20,7 @@ export const routes = {
     name: 'Home',
     title: 'Ahmed Sozzer · Full-Stack Engineer · Austin, TX',
     description:
-      'Full-stack engineer in Austin. Coding agents write a lot of my code. I write the checks that catch their mistakes, and I get it to production.',
+      'Full-stack engineer in Austin. Coding agents write a lot of my code. I build the checks that catch their mistakes, then ship the work to production.',
     schema: 'ProfilePage',
     card: {
       kicker: 'austin, tx',
@@ -29,6 +29,7 @@ export const routes = {
     sources: [
       'src/pages/index.astro',
       'src/components/home/Hero.astro',
+      'src/components/home/LeakFigure.astro',
       'src/components/home/Receipts.astro',
       'src/components/home/_helpers/receipts.consts.ts',
       'src/components/home/AboutTeaser.astro',

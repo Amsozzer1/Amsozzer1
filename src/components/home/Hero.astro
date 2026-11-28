@@ -1,32 +1,38 @@
 ---
 import Band from '@src/components/Band.astro';
 import AgentView from '@src/components/demos/AgentView/AgentView.astro';
+import LeakFigure from '@src/components/home/LeakFigure.astro';
+import { facts } from '@src/data/facts';
 import { site } from '@src/data/site';
+
+const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
 ---
 
 <Band ground="paper" labelledby="hero-title" class="hero">
   <div class="container">
     <AgentView page="/" twin="/index.md">
-      <h1 id="hero-title" class="headline">
+      <h1 slot="heading" id="hero-title" class="headline">
         <span class="line quiet">AI writes a lot of my code.</span>
         <span class="line">I make sure it holds up in production.</span>
       </h1>
       <p class="lead">
         I’m {site.name}, a full-stack engineer at {site.employer.name} in {site.location.city}.
-        Since graduating from UIUC I’ve been helping startups ship their products end to end, across
-        healthcare, education, finance and logistics. I build with coding agents every day, and I
-        write the checks that catch what they get wrong.
+        Since UIUC I’ve shipped startup products end to end: an insurance platform, a sign-on
+        {dailyUsers}+ people use every day, a health app. I work with coding agents all day, and I
+        build the checks that catch what slips past them, or past me.
       </p>
-    </AgentView>
 
-    <ul class="actions">
-      <li>
-        <a class="email" href={`mailto:${site.email}?subject=Hi%20Ahmed`}>Email me</a>
-      </li>
-      <li>
-        <a class="action" href={site.links.github}>GitHub</a>
-      </li>
-    </ul>
+      <ul slot="after" class="actions">
+        <li>
+          <a class="email" href={`mailto:${site.email}?subject=Hi%20Ahmed`}>Email me</a>
+        </li>
+        <li>
+          <a class="action" href={site.links.github}>GitHub</a>
+        </li>
+      </ul>
+
+      <LeakFigure slot="aside" />
+    </AgentView>
   </div>
 </Band>
 
@@ -47,7 +53,6 @@ import { site } from '@src/data/site';
   
   .lead {
     max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-m);
     color: var(--fg-body);
   }
   
@@ -56,7 +61,7 @@ import { site } from '@src/data/site';
     flex-wrap: wrap;
     gap: var(--space-l);
     align-items: center;
-    margin-block-start: var(--space-l);
+    margin: 0;
     padding: 0;
     list-style: none;
   }

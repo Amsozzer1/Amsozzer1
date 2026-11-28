@@ -1,0 +1,155 @@
+---
+import { facts } from '@src/data/facts';
+import { postPath } from '@src/data/routes';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const study = facts.supabaseStudy;
+
+// Each bar is drawn against every repo that replayed, so the empty rule is the rest of them.
+const rows = [
+  {
+    when: 'At some point',
+    share: study.everReadable,
+    count: `${study.everExposed} of ${study.replayed} repos that replayed`,
+    width: (study.everExposed / study.replayed) * 100,
+    now: false,
+  },
+  {
+    when: 'At their latest commit',
+    share: study.stillReadable,
+    count: `${study.stillExposed} of ${study.latestReplayed} latest commits that replayed`,
+    width: (study.stillExposed / study.latestReplayed) * 100,
+    now: true,
+  },
+];
+---
+
+<figure class:list={['leak', className]}>
+  <figcaption class="caption">Public Supabase repos with a table the anon key can read</figcaption>
+
+  <ul class="rows">
+    {rows.map(({ when, share, count, width, now }) => <li class:list={['row', { now }]}>
+      <span class="when">{when}<span class="vh">: </span></span>
+      <span class="share">{share}<span class="vh">, </span></span>
+      <svg class="bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+        <line class="track" x1="0" y1="2" x2="100" y2="2" vector-effect="non-scaling-stroke"></line>
+        <rect class="fill" x="0" y="0" width={width.toFixed(2)} height="4"></rect>
+      </svg>
+      <span class="count">{count}.</span>
+    </li>)}
+  </ul>
+
+  <p class="note">
+    I told {study.notified} owners privately before publishing. As of {study.fixesAsOf},
+    {study.fixesConfirmed === 1 ? 'one has' : `${study.fixesConfirmed} have`} confirmed a fix.
+    <a class="more" href={postPath('how-often-public-supabase-repos-leave-a-table-readable')}
+      >How I measured it</a
+    >
+  </p>
+</figure>
+
+<style>
+  .leak {
+    display: grid;
+    row-gap: var(--space-m);
+    max-inline-size: var(--layout-prose-max);
+    margin: 0;
+    padding-block-start: var(--space-s);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .caption {
+    color: var(--fg);
+    font-size: var(--size-small);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-small);
+    text-wrap: balance;
+  }
+  
+  .rows {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--space-m) var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  
+  /* Both rows share the figure's columns, so the bars start at one edge and compare at a glance. */
+  .row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+  
+  .when {
+    grid-column: 1 / -1;
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  /* Then quiet, now in ink: the same two steps as the headline beside it. */
+  .share {
+    color: var(--fg-secondary);
+    font-family: var(--font-display);
+    font-size: var(--size-h3);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-h3);
+  }
+  
+  .now .share {
+    color: var(--fg);
+    font-weight: 700;
+  }
+  
+  .bar {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--space-2xs);
+    overflow: visible;
+  }
+  
+  .track {
+    stroke: var(--rule-color);
+    stroke-width: var(--rule-row);
+  }
+  
+  .fill {
+    fill: var(--fg-caption);
+  }
+  
+  .now .fill {
+    fill: var(--fg);
+  }
+  
+  .count {
+    grid-column: 2;
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .note {
+    color: var(--fg-body);
+    font-size: var(--size-small);
+  }
+  
+  .more {
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .more:hover {
+    text-decoration-color: var(--color-amber);
+  }
+</style>
