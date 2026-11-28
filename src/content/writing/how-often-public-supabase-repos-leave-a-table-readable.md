@@ -13,7 +13,7 @@ Short version: 18.8% of the repos I could replay had a fully readable table at s
 
 ## Why this happens
 
-A Supabase frontend talks to Postgres through PostgREST, using the anon key. Supabase's default privileges grant `anon` `SELECT`, `INSERT`, `UPDATE` and `DELETE` on new tables in `public`. Row level security is the only thing standing between those grants and your rows.
+A Supabase frontend talks to Postgres through PostgREST, using the anon key. Supabase's default privileges grant `anon` `SELECT`, `INSERT`, `UPDATE` and `DELETE` on new tables in `public`. Row level security is all that sits between those grants and your rows.
 
 The dashboard's table editor turns RLS on for new tables by default. A `create table` in a migration file doesn't:
 

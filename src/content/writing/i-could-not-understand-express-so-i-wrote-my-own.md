@@ -5,7 +5,7 @@ pubDate: 2026-09-20
 tags: ['c++', 'http', 'performance', 'libuv']
 ---
 
-I do not learn things by reading about them. I can read a page on how something works, nod along,
+I don't learn things by reading about them. I can read a page on how something works, nod along,
 and retain none of it. What stays is what I have had to build, and usually what I have had to
 build twice.
 
@@ -27,7 +27,7 @@ So I started again in C++, where I had to write the socket code myself.
 
 The first surprise was routing, not middleware. Express matches a request by walking its layer
 stack in registration order, testing each one until something matches. That is a linear scan, which means the cost of routing depends on where your
-route happens to sit in the file. I would not have guessed a mature framework had that property.
+route happens to sit in the file. I wouldn't have guessed a mature framework had that property.
 
 A trie made more sense. My first version put one node per character, which is the trie everybody
 draws first and the wrong one for URLs, since a URL is a few segments separated by slashes. One
@@ -50,7 +50,7 @@ come from Express's router slowing down. If you quote one number, quote 4.8×.
 ## Where I was wrong for about a year
 
 I wanted to write everything myself. Less ambition than a feeling that using a library for the
-interesting part was cheating. So I wrote my own event loop, which was not an event loop at all
+interesting part was cheating. So I wrote my own event loop, which wasn't an event loop at all
 but a `while` loop that blocked, and my own HTTP parser.
 
 It took me a year to notice I'd stopped building the thing I set out to build and was

@@ -5,7 +5,7 @@ pubDate: 2026-10-21
 tags: ['php', 'security', 'docker', 'devops', 'php2shell']
 ---
 
-php.net shipped the fixes for php2shell (CVE-2026-109618 and CVE-2026-109619) on October 21. To patch, you need a list of every PHP you run, and the versions written in your repos mostly can't give you one. Across 10 public repos, 112 PHP version declarations were labeled before running the tool, and 111 of them can't prove which PHP build actually runs.
+php.net shipped the fixes for php2shell (CVE-2026-109618 and CVE-2026-109619) on October 21. To patch, you need a list of every PHP you run, and the versions written in your repos mostly can't give you one. Across 10 public repos, I labeled 112 PHP version declarations by hand before running the tool, and 111 of them can't prove which PHP build actually runs.
 
 So the work splits in two: find every place a repo declares PHP, then work out which ones you can fix by changing a line and which ones you have to check on a real build.
 
