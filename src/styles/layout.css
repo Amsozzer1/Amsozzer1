@@ -63,20 +63,9 @@
 }
 
 @media (forced-colors: active) {
-  /* Graph paper marks the drawing area, so it only sits behind heroes. Hard stops make ruled lines, not a gradient, and the grid starts on the content edge so its lines fall where the type aligns. */
+  /* Forced colours paint the ground in one system colour, so ruled lines drawn as background images would only add noise. */
   .graph-paper {
-    background-image:
-      repeating-linear-gradient(
-        to right,
-        var(--color-ground-grid) 0 var(--rule-row),
-        transparent var(--rule-row) var(--layout-graph-cell)
-      ),
-      repeating-linear-gradient(
-        to bottom,
-        var(--color-ground-grid) 0 var(--rule-row),
-        transparent var(--rule-row) var(--layout-graph-cell)
-      );
-    background-position: max(var(--layout-gutter), (100% - var(--layout-content-max)) / 2) 0;
+    background-image: none;
   }
 
   .mark-overlay {

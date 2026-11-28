@@ -24,9 +24,7 @@ const revision = (() => {
   <dl class="cells">
     <div class="cell sheet">
       <dt>Sheet</dt>
-      <dd class="tabular">
-        {number ?? <><span aria-hidden="true">—</span><span class="vh">not in the set</span></>}
-      </dd>
+      <dd class="tabular">{number ?? 'none'}</dd>
     </div>
     <div class="cell title">
       <dt>Title</dt>
@@ -98,10 +96,6 @@ const revision = (() => {
     font-size: var(--size-small);
     line-height: var(--leading-tight);
     overflow-wrap: anywhere;
-  }
-  
-  .hash {
-    font-size: var(--size-mono);
   }
   
   /* Tablet: the title keeps its row, the four short cells share one. */
