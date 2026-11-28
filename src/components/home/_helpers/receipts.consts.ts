@@ -7,6 +7,15 @@ interface Receipt {
   // An install line worth copying, shown as code.
   code?: string;
   links?: { label: string; href: string }[];
+  example?: Example;
+}
+
+// A real run, copied from the tool's output, shown under the line that describes it.
+interface Example {
+  before: string;
+  after: string;
+  reportLabel: string;
+  findings: string[];
 }
 
 // Small builds that share one sentence of context instead of a line each.
@@ -81,6 +90,18 @@ export const groups: Group[] = [
         line: 'Runs the old and new Firestore rules in the emulator and lists who gained or lost access. Deterministic, no LLM.',
         code: 'npx @amsozzer/firediff',
         links: [{ label: 'playground', href: 'https://firediff.amsozzer.com' }],
+        // From running firediff on the users rules in its own test corpus (corpus/trap-01), with
+        // only the read line changed. These are the three lines it reported as gained.
+        example: {
+          before: 'allow read: if isOwner(uid);',
+          after: 'allow read: if isSignedIn();',
+          reportLabel: 'What firediff reports',
+          findings: [
+            'any signed-in user can now list all docs · users',
+            "any signed-in user can now read another user's doc · users/{uid}",
+            "any signed-in user can now read docs that don't exist yet · users/{uid}",
+          ],
+        },
       },
       {
         name: 'php2shell-repo-audit',

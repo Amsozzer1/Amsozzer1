@@ -1,5 +1,6 @@
 import { PARAM } from '@src/components/demos/AgentView/_helpers/agentView.consts';
 import {
+  inlineParts,
   isReader,
   splitTwin,
   tabAfterKey,
@@ -102,10 +103,24 @@ export default class AgentView extends HTMLElement {
 
     const span = (className: string, textContent: string) =>
       Object.assign(document.createElement('span'), { className, textContent });
-    const lines = twinLines(body).map(({ hang, text, heading }) => {
+    // Links stay in their Markdown spelling, so the view is still what an agent reads, but the
+    // label is a real link a person can follow. Every piece goes in as text, never as markup.
+    const inline = (text: string) =>
+      inlineParts(text, location.origin).flatMap((part): (string | Node)[] => {
+        if (part.kind === 'text') return [part.text];
+        const link = Object.assign(document.createElement('a'), {
+          href: part.href,
+          textContent: part.label,
+        });
+        return [span('syntax', '['), link, span('syntax', `](${part.target})`)];
+      });
+    const lines = twinLines(body).map(({ hang, text, heading, code }) => {
       const line = span(heading ? 'line heading' : 'line', '');
       if (hang) line.append(span('hang', hang));
-      line.append(span('text', text));
+      const content = span('text', '');
+      if (code) content.textContent = text;
+      else content.append(...inline(text));
+      line.append(content);
       return line;
     });
     this.#part('body').replaceChildren(...lines);

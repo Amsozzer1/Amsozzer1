@@ -51,6 +51,11 @@ const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
     font-weight: 400;
   }
   
+  /* Each sentence starts its own line at every width, so the two weights never share one. */
+  .line {
+    display: block;
+  }
+  
   .lead {
     max-inline-size: var(--layout-prose-max);
     color: var(--fg-body);
@@ -97,10 +102,6 @@ const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
   @media (width >= 48rem) {
     .hero {
       padding-block: var(--space-2xl);
-    }
-  
-    .line {
-      display: block;
     }
   }
 </style>

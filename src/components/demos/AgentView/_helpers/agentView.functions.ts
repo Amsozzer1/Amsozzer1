@@ -38,14 +38,59 @@ export interface TwinLine {
   hang: string;
   text: string;
   heading: boolean;
+  // Inside a fenced block: shown as written, with no headings or links read into it.
+  code: boolean;
 }
 
 const HANG = /^(\s*(?:(?:[-*+>]|\d+\.)\s+)?)(.*)$/;
+const FENCE = /^\s*```/;
 
-export const twinLines = (body: string): TwinLine[] =>
-  body.split('\n').map(line => {
+export const twinLines = (body: string): TwinLine[] => {
+  let fenced = false;
+  return body.split('\n').map(line => {
+    const fence = FENCE.test(line);
+    const code = fenced || fence;
+    if (fence) fenced = !fenced;
+    if (code) return { hang: '', text: line, heading: false, code };
     const [, hang = '', text = line] = HANG.exec(line) ?? [];
-    return { hang, text, heading: /^\s*#{1,6} /.test(line) };
+    return { hang, text, heading: /^\s*#{1,6} /.test(line), code };
+  });
+};
+
+export type InlinePart =
+  { kind: 'text'; text: string } | { kind: 'link'; label: string; target: string; href: string };
+
+// Only links a reader would expect from this page: its own pages, mail and https. Anything else
+// (javascript:, data:, plain http elsewhere) stays visible as text and is never followed.
+export const safeHref = (target: string, origin: string) => {
+  try {
+    const url = new URL(target, origin);
+    const allowed =
+      url.protocol === 'mailto:' || url.protocol === 'https:' || url.origin === origin;
+    return allowed ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const LINK = /\[([^\]\n]+)\]\(([^()\s]+)\)/g;
+
+// Code spans are split off first, so a bracket inside backticks is never read as a link.
+export const inlineParts = (text: string, origin: string): InlinePart[] =>
+  text.split(/(`[^`]*`)/).flatMap((chunk, index): InlinePart[] => {
+    if (index % 2) return [{ kind: 'text', text: chunk }];
+    const parts: InlinePart[] = [];
+    let last = 0;
+    for (const match of chunk.matchAll(LINK)) {
+      const [raw, label, target] = match;
+      const href = safeHref(target, origin);
+      if (!href) continue;
+      if (match.index > last) parts.push({ kind: 'text', text: chunk.slice(last, match.index) });
+      parts.push({ kind: 'link', label, target, href });
+      last = match.index + raw.length;
+    }
+    if (last < chunk.length) parts.push({ kind: 'text', text: chunk.slice(last) });
+    return parts;
   });
 
 // Arrow keys wrap, Home and End jump, as the ARIA tabs pattern expects.

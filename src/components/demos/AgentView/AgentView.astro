@@ -120,12 +120,13 @@ const aside = Astro.slots.has('aside');
     margin-block-start: var(--space-xl);
   }
   
-  /* The heading spans both columns; the aside rises beside the text under it and ends level with it. */
-  @media (width >= 78rem) {
+  /* The heading spans both columns, the aside sits beside the text, and the last row takes its extra height. */
+  @media (width >= 60rem) {
     .has-aside {
       display: grid;
+      grid-template-rows: repeat(4, auto) 1fr;
       grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-      column-gap: var(--space-2xl);
+      column-gap: var(--space-xl);
     }
   
     .has-aside > .switch {
@@ -142,6 +143,20 @@ const aside = Astro.slots.has('aside');
   
     .has-aside > .after {
       grid-area: 4 / 1;
+    }
+  
+    .has-aside > .aside {
+      grid-area: 3 / 2 / 6 / 3;
+      align-self: start;
+      margin-block-start: var(--space-m);
+    }
+  }
+  
+  /* Once the headline's first line leaves room, the aside rises to end level with the actions. */
+  @media (width >= 78rem) {
+    .has-aside {
+      grid-template-rows: none;
+      column-gap: var(--space-2xl);
     }
   
     .has-aside > .aside {
@@ -303,6 +318,20 @@ const aside = Astro.slots.has('aside');
   
   .body :global(.text) {
     min-inline-size: 0;
+  }
+  
+  /* The brackets and target stay as the agent reads them; only the label is the link. */
+  .body :global(.syntax) {
+    color: var(--fg-caption);
+  }
+  
+  .body :global(a) {
+    color: var(--fg);
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .body :global(a:hover) {
+    text-decoration-color: var(--color-amber);
   }
   
   .frontmatter[hidden] + .body {
