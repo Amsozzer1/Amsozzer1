@@ -59,7 +59,7 @@
     // --input slug=<company> to give a single application its own.
     link(basics.url + "/r/" + slug, bare(basics.url)),
     ..basics.profiles.map(profile => link(profile.url, bare(profile.url))),
-    basics.location.city + ", " + basics.location.region + " · " + basics.relocation,
+    basics.location.city + ", " + basics.location.region,
   ).join(" | ")
 ]
 
@@ -121,6 +121,6 @@
   block(entry(school.institution, none, study, if when == none { "" } else { month-year(when) }))
 }
 
-= Publications & Presentations
+= Research & Presentations
 // One sentence. All three citations stay in resume.json and are served at /resume.json.
 #list([#rich(resume.publications.at(0).summary)])

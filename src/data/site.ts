@@ -6,7 +6,7 @@ export const site = {
   alternateNames: ['Ahmed M. Sozzer', 'amsozzer'],
   jobTitle: 'Full Stack Engineer',
   description:
-    'Full-stack engineer at FYCLabs, a studio that builds products for startups. I work directly with founders and the people using what we ship, find the step someone is still doing by hand, and build whatever removes it.',
+    'Full-stack engineer at Ontic in Austin. I find the step someone is still doing by hand and build whatever removes it, from the product down to the systems underneath.',
   email: 'ahmed@amsozzer.com',
   location: {
     city: 'Austin',
@@ -15,14 +15,14 @@ export const site = {
     label: 'austin, tx',
   },
   availability: {
-    open: true,
+    open: false,
     label: 'Looking for full-stack, product or forward-deployed roles at startups',
     // The footer says where he is and that he will move, rather than a start date that
     // goes stale the moment it passes.
     relocation: 'open to relocating',
   },
   employer: {
-    name: 'FYCLabs',
+    name: 'Ontic',
   },
   school: {
     name: 'University of Illinois Urbana-Champaign',
