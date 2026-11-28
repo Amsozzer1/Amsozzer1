@@ -58,7 +58,7 @@ export const groups: Group[] = [
       {
         name: 'One client layer over five backends',
         href: '/experience#same-job',
-        line: `A client's mobile app had to talk to ${services} services, each with its own login and response shape. I put one typed layer over them instead of adding a sixth service to run, built it in ${layerWeeks} weeks, and the ${engineers} of us shipped the app in under ${shipMonths.replace('<', '')} months.`,
+        line: `A client’s mobile app had to talk to ${services} services, each with its own login and response shape. I put one typed layer over them instead of adding a sixth service to run, built it in ${layerWeeks} weeks, and the ${engineers} of us shipped the app in under ${shipMonths.replace('<', '')} months.`,
       },
     ],
   },

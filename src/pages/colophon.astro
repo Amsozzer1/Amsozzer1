@@ -140,7 +140,7 @@ const faces = [
     <p>
       There is no test suite. Every push runs Prettier, ESLint, Stylelint and the TypeScript check,
       builds the site, then validates the HTML and every internal link. Lighthouse CI fails the
-      build if the accessibility score drops below 100, best practices below 95, or SEO below 92.
+      build unless accessibility and SEO score 100 and best practices at least 95.
     </p>
     <p>
       <a href="/accessibility">The accessibility statement</a> lists what those checks cannot cover,

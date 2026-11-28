@@ -54,7 +54,7 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
           {runs.map(run => <tr>
             <th scope="row">{run.input} <span class="detail">{run.detail}</span></th>
             <td class="num" data-label="baseline">{run.baseline.toFixed(1)}</td>
-            <td class="num" data-label="OC-SORT">{run.ocsort.toFixed(1)}</td>
+            <td class="num" data-label="OC‑SORT">{run.ocsort.toFixed(1)}</td>
             <td class="num mine" data-label="Holdfast">{run.holdfast.toFixed(1)}</td>
           </tr>)}
         </tbody>

@@ -26,6 +26,7 @@
       "/uses",
       "/colophon",
       "/accessibility",
+      "/how-i-work",
       "/r/*",
       // Opening the PDF is a stronger signal than landing on a page, and it only
       // counts if the worker sees the request.
