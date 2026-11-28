@@ -2,7 +2,10 @@
 import Band from '@src/components/Band.astro';
 import CtaButton from '@src/components/CtaButton.astro';
 import ThroughLine from '@src/components/experience/ThroughLine.astro';
+import { facts } from '@src/data/facts';
 import { site } from '@src/data/site';
+
+const { roles, since } = facts.experience;
 
 const contacts = [
   { label: site.email, href: `mailto:${site.email}` },
@@ -24,8 +27,8 @@ const contacts = [
       <p class="lead">
         Full-stack engineer at {site.employer.name}. Before that, FYCLabs, a studio that builds
         products for startups, where I worked with the founders and the people using what we
-        shipped, and built the frontend, the backend and the pipeline that shipped them. Four roles
-        since 2024, and the same shape of problem in each.
+        shipped, and built the frontend, the backend and the pipeline that shipped them. {roles}
+        roles since {since}, and the same shape of problem in each.
       </p>
       <ul class="contacts">
         {contacts.map(({ label, href }, index) => <li>
