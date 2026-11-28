@@ -1,0 +1,95 @@
+/* Figure annotation kit. Use it on data figures only: every mark points at a real number.
+   fig. label   <span class="fig-label">fig. 2</span>, first thing in a figcaption.
+   dimension    <div class="dim"><span class="dim-value">777 replayable</span></div>
+                spans its own box with an end tick at each side; size the box to the thing measured.
+                Add .dim-start to set the value at the start instead of the middle.
+   leader       <span class="leader" aria-hidden="true"></span> between a label and its number;
+                set --leader-length from a token in your own CSS.
+   callout      <span class="callout">3</span> in the figure, and the same number in the text it refers to. */
+
+.fig-label {
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.dim {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-block-end: calc(var(--layout-dim-tick) + var(--space-3xs));
+  color: var(--fg-caption);
+  font-size: var(--size-label);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.dim-start {
+  justify-content: start;
+}
+
+/* The two end ticks, then the line between them at their midpoint. */
+.dim::before,
+.dim::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+}
+
+.dim::before {
+  inset-block-end: 0;
+  block-size: var(--layout-dim-tick);
+  border-inline: var(--rule-row) solid currentcolor;
+}
+
+.dim::after {
+  inset-block-end: calc(var(--layout-dim-tick) / 2);
+  border-block-start: var(--rule-row) solid currentcolor;
+}
+
+.dim-value {
+  color: var(--fg);
+}
+
+.dim-start .dim-value {
+  padding-inline-start: var(--space-2xs);
+}
+
+.leader {
+  position: relative;
+  display: inline-block;
+  inline-size: var(--leader-length, var(--layout-leader));
+  margin-inline: var(--space-3xs);
+  vertical-align: middle;
+  border-block-start: var(--rule-row) solid var(--fg-caption);
+}
+
+.leader::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(var(--layout-dim-tick) / -2);
+  inset-inline-end: 0;
+  block-size: var(--layout-dim-tick);
+  border-inline-end: var(--rule-row) solid var(--fg-caption);
+}
+
+/* A round balloon is the drawing convention for a callout, so this one shape breaks the square grammar. */
+.callout {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--layout-callout);
+  block-size: var(--layout-callout);
+  border: var(--rule-row) solid var(--fg);
+  border-radius: 50%;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--size-callout);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}

@@ -6,35 +6,68 @@ interface Props {
 const { class: className, ...rest } = Astro.props;
 ---
 
-<span class:list={['mark-overlay', 'crop-marks', className]} aria-hidden="true" {...rest}></span>
+<span class:list={['mark-overlay', 'crop-marks', className]} aria-hidden="true" {...rest}>
+  <span class="corner start"></span>
+  <span class="corner end"></span>
+</span>
 
 <style>
+  /* Print-sheet crop marks on the content column's two top corners: each pair stops short of the corner it points at, so the marks show where the type aligns without drawing a frame. */
   .crop-marks {
-    inset-block-start: var(--layout-mark-crop-inset);
-    inset-inline: var(--layout-mark-crop-inset);
-    block-size: var(--layout-mark-crop);
+    inset-block-start: 0;
+    inset-inline: max(var(--layout-gutter), (100% - var(--layout-content-max)) / 2);
+    block-size: var(--layout-mark-crop-inset);
   }
   
-  .crop-marks::before,
-  .crop-marks::after {
+  .corner {
+    position: absolute;
+    inset-block-end: 0;
+  }
+  
+  .start {
+    inset-inline-start: 0;
+  }
+  
+  .end {
+    inset-inline-end: 0;
+  }
+  
+  .corner::before,
+  .corner::after {
     content: '';
     position: absolute;
+  }
+  
+  .corner::before {
     inset-block-start: 0;
     inline-size: var(--layout-mark-crop);
-    block-size: var(--layout-mark-crop);
     border-block-start: var(--rule-row) solid var(--color-crop);
   }
   
-  .crop-marks::before {
+  .corner::after {
+    inset-block-end: var(--layout-mark-crop-gap);
+    block-size: var(--layout-mark-crop);
+  }
+  
+  .start::before {
+    inset-inline-end: var(--layout-mark-crop-gap);
+  }
+  
+  .start::after {
     inset-inline-start: 0;
     border-inline-start: var(--rule-row) solid var(--color-crop);
   }
   
-  .crop-marks::after {
+  .end::before {
+    inset-inline-start: var(--layout-mark-crop-gap);
+  }
+  
+  .end::after {
     inset-inline-end: 0;
     border-inline-end: var(--rule-row) solid var(--color-crop);
   }
   
+  /* A phone gutter has no room outside the column for them. */
   @media (width < 48rem) {
     .crop-marks {
       display: none;

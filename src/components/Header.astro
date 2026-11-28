@@ -1,6 +1,7 @@
 ---
 import Nav from '@src/components/Nav.astro';
 import Wordmark from '@src/components/Wordmark.astro';
+import CropMarks from '@src/components/marks/CropMarks.astro';
 
 interface Props {
   path: string;
@@ -10,6 +11,7 @@ const { path } = Astro.props;
 ---
 
 <header class="site-header">
+  <CropMarks />
   <div class="container bar">
     <Wordmark class="mark" />
     <Nav class="nav" path={path} />

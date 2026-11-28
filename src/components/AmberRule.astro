@@ -9,11 +9,15 @@ const { class: className, ...rest } = Astro.props;
 <div class:list={['amber-rule', className]} aria-hidden="true" {...rest}></div>
 
 <style>
-  /* Was a thick amber band; now the same hairline that separates sections everywhere else. */
+  /* The one big amber on a page: it closes the drawing area and opens the body, on every page type. */
   .amber-rule {
-    inline-size: calc(100% - 2 * var(--layout-gutter));
-    max-inline-size: var(--layout-content-max);
-    margin-inline: auto;
-    border-block-start: var(--rule-row) solid var(--color-rule-light);
+    block-size: var(--layout-amber-band);
+    background-color: var(--color-amber);
+  }
+  
+  @media (forced-colors: active) {
+    .amber-rule {
+      border-block-start: var(--layout-amber-band) solid canvastext;
+    }
   }
 </style>

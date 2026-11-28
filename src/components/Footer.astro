@@ -1,5 +1,13 @@
 ---
+import TitleBlock from '@src/components/TitleBlock.astro';
+import type { Sheet } from '@src/data/sheets';
 import { site } from '@src/data/site';
+
+interface Props {
+  sheet: Sheet;
+}
+
+const { sheet } = Astro.props;
 
 const { open } = site.availability;
 
@@ -56,6 +64,7 @@ const profiles = [site.links.github, site.links.linkedin, site.links.orcid].map(
         </ul>
       </div>
     </div>
+    <TitleBlock sheet={sheet} />
   </div>
 </footer>
 
@@ -64,7 +73,13 @@ const profiles = [site.links.github, site.links.linkedin, site.links.orcid].map(
   .inner {
     display: grid;
     gap: var(--space-s);
-    padding-block: var(--space-l) var(--space-2xl);
+    padding-block: var(--space-l) var(--space-m);
+  }
+  
+  /* The sheet's title block closes the page, under the contact lines rather than in a box of its own. */
+  .inner > :global(.title-block) {
+    grid-column: 1 / -1;
+    margin-block-start: var(--space-xl);
   }
   
   .inner::before {

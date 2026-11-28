@@ -6,28 +6,19 @@ interface Props {
   // The nav already names the page, so a kicker would only repeat it. Kept so callers still type-check.
   kicker?: string;
   title: string;
+  // The title block at the foot of every page now carries this same git date. Kept so callers still type-check.
   updated?: string;
 }
 
-const { title, updated } = Astro.props;
-const updatedOn = updated ? new Date(updated) : undefined;
-const updatedLabel = updatedOn?.toLocaleDateString('en-US', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const { title } = Astro.props;
 ---
 
-<Band ground="paper" class="page-hero" data-motion-hero>
+<Band ground="paper" graph class="page-hero" data-motion-hero>
   <div class="container">
     <h1 class="title" data-motion>{title}</h1>
     <div class="lead prose">
       <slot />
     </div>
-    {updatedOn && <p class="updated">
-      Last updated <time datetime={updatedOn.toISOString()}>{updatedLabel}</time>
-    </p>}
   </div>
 </Band>
 <AmberRule />
@@ -47,15 +38,6 @@ const updatedLabel = updatedOn?.toLocaleDateString('en-US', {
     font-size: var(--size-lead);
     line-height: var(--leading-body);
     letter-spacing: var(--tracking-small);
-  }
-  
-  .updated {
-    margin-block-start: var(--space-xl);
-    color: var(--fg-caption);
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
-    font-variant-numeric: tabular-nums;
   }
   
   @media print {
