@@ -1,0 +1,184 @@
+---
+import { readFileSync } from 'node:fs';
+import Excerpt from '@src/components/howiwork/Excerpt.astro';
+import FactList from '@src/components/pages/FactList.astro';
+import PageHero from '@src/components/pages/PageHero.astro';
+import PageSection from '@src/components/pages/PageSection.astro';
+import { spell } from '@src/components/projects/_helpers/projects.functions';
+import { getPosts } from '@src/data/posts';
+import { postPath, routes } from '@src/data/routes';
+import { site } from '@src/data/site';
+import Base from '@src/layouts/Base.astro';
+import { lastModified } from '@src/lib/dates';
+import { routeSeo } from '@src/lib/seo/meta';
+
+interface LighthouseConfig {
+  ci: {
+    collect: { url: string[] };
+    assert: { assertions: Record<string, [string, { minScore?: number }]> };
+  };
+}
+
+const updated = lastModified(...routes['/how-i-work'].sources);
+const repo = `${site.links.github}/Amsozzer1`;
+const file = (path: string) => `${repo}/blob/main/${path}`;
+
+// The rules are read from AGENTS.md at build time, so the page can only quote what agents actually get.
+const agentsLines = readFileSync('AGENTS.md', 'utf8').split('\n');
+const rules = [
+  'TypeScript strict.',
+  'Data lives in',
+  'Zero JavaScript on pages',
+  'Accessibility is WCAG',
+  'No `Co-authored-by`',
+].map(start => {
+  const line = agentsLines.find(text => text.startsWith(`- ${start}`));
+  if (!line) throw new Error(`AGENTS.md no longer has a rule starting "${start}"`);
+  return line;
+});
+
+// Same for the Lighthouse bar: the numbers come from the config CI runs, not from memory.
+const lighthouse: LighthouseConfig = JSON.parse(readFileSync('lighthouserc.json', 'utf8'));
+const required = (category: string) => {
+  const [level, { minScore }] = lighthouse.ci.assert.assertions[`categories:${category}`] ?? [];
+  if (level !== 'error' || minScore === undefined) {
+    throw new Error(`lighthouserc.json no longer fails the build on ${category}`);
+  }
+  return Math.round(minScore * 100);
+};
+const lighthousePages = spell(lighthouse.ci.collect.url.length);
+const [accessibility, seo] = [required('accessibility'), required('seo')];
+const strictest = accessibility === seo ? accessibility : `${accessibility} and ${seo}`;
+
+const php2shell = (await getPosts()).find(
+  post => post.id === 'finding-the-php-versions-that-need-the-php2shell-fix',
+);
+if (!php2shell) throw new Error('The php2shell post is gone; rewrite the catch on /how-i-work');
+---
+
+<Base seo={routeSeo('/how-i-work')}>
+  <PageHero kicker="how i work" title="How I work with coding agents." updated={updated}>
+    <p>
+      Coding agents write a lot of my code, this site’s included. This page shows the setup they
+      work in here, quoted from <a href={repo}>the site’s public repository</a>, so you can check
+      each line against the source.
+    </p>
+  </PageHero>
+
+  <PageSection id="rules" title="The rules">
+    <p>
+      Every agent starts from <a href={file('AGENTS.md')}>AGENTS.md</a>. CLAUDE.md is one line,
+      <code class="keep">@AGENTS.md</code>, so Claude Code reads the same file. A few of its rules,
+      as written:
+    </p>
+    <Excerpt label="AGENTS.md" href={file('AGENTS.md')} lines={rules} />
+    <p>
+      Where a rule can be enforced, a check enforces it. The ESLint config turns inline
+      configuration off, so an agent can’t quiet a lint error with a comment.
+    </p>
+  </PageSection>
+
+  <PageSection id="gates" title="The gates">
+    <p>
+      Every pull request and every push to main runs these in order, in
+      <a href={file('.github/workflows/ci.yml')}>GitHub Actions</a>. When one fails, nothing after
+      it runs and nothing deploys.
+    </p>
+    <FactList>
+      <div>
+        <dt>format, lint, types</dt>
+        <dd>
+          Prettier, then ESLint and Stylelint with zero warnings allowed, then
+          <code class="keep">astro check</code> and the Worker’s TypeScript.
+        </dd>
+      </div>
+      <div>
+        <dt>résumé</dt>
+        <dd>Typst compiles the PDF résumé to the PDF/UA-1 accessibility standard.</dd>
+      </div>
+      <div>
+        <dt>build</dt>
+        <dd>
+          Astro builds the static site, and <a href={file('scripts/check-markdown.ts')}>a script</a>
+          fails it if any page the Worker serves is missing its Markdown twin.
+        </dd>
+      </div>
+      <div>
+        <dt>markup</dt>
+        <dd><span class="keep">html-validate</span> checks every built page.</dd>
+      </div>
+      <div>
+        <dt>content</dt>
+        <dd>
+          <a href={file('scripts/check-content.ts')}>A content check</a> reads every built file, the
+          résumé and the README, and fails on claims the site has retired and on names kept out of
+          the repo in a secret. It can fail on em dashes in the Markdown too.
+        </dd>
+      </div>
+      <div>
+        <dt>links</dt>
+        <dd>lychee checks every internal link in the build.</dd>
+      </div>
+      <div>
+        <dt>Lighthouse</dt>
+        <dd>
+          On {lighthousePages} pages, accessibility and SEO have to score {strictest}, and best
+          practices at least {required('best-practices')}.
+        </dd>
+      </div>
+      <div>
+        <dt>deploy</dt>
+        <dd>
+          Only main deploys, to Cloudflare Workers, after every gate above passes. A pull request
+          gets a preview of its own.
+        </dd>
+      </div>
+    </FactList>
+  </PageSection>
+
+  <PageSection id="catch" title="A catch this week">
+    <p>
+      While this site was being rewritten, <span class="keep">html-validate</span> failed the build:
+      the new <code>&lt;title&gt;</code> on <a href={postPath(php2shell.id)}>the php2shell post</a>
+      ran past its length limit for titles. It never shipped like that. The post went out titled
+      “{php2shell.data.title}”.
+    </p>
+  </PageSection>
+
+  <PageSection id="agents" title="For agents">
+    <p>
+      Every page here has a Markdown twin. Ask for <code class="keep">text/markdown</code> in the
+      <code class="keep">Accept</code> header and the same URL answers in Markdown, with
+      <code class="keep">Vary: Accept</code> so caches keep the two apart. HTML responses point to
+      the twin with a <code class="keep">Link</code> header,
+      <code class="keep">rel="alternate"</code>.
+    </p>
+    <Excerpt label="Try it" lines={[`curl -H 'Accept: text/markdown' ${site.url}/`]} />
+    <p>
+      <a href="/llms.txt">llms.txt</a> is the index and <a href="/llms-full.txt">llms-full.txt</a>
+      is every page in one file. <a href="/">The home page</a> has a switch that shows you its
+      Markdown in place, and this page’s twin is <a href="/how-i-work.md">how-i-work.md</a>.
+    </p>
+  </PageSection>
+
+  <PageSection id="this-version" title="This version">
+    <p>
+      I rebuilt this version of the site with Claude Code agents working in parallel git worktrees,
+      each one owning its own files so no two touched the same thing. Separate judge agents scored
+      every preview against written rubrics: an anti-slop ruleset for copy and UI, Vercel’s Web
+      Interface Guidelines, and a first-impression panel playing a CTO, a staff engineer and a
+      founder.
+    </p>
+    <p>
+      Every finding went into the next round’s brief, for several rounds. I set the direction, and I
+      review the pull request before it merges.
+    </p>
+  </PageSection>
+</Base>
+
+<style>
+  /* Short machine strings stay whole; a header name split across lines reads as two words. */
+  .keep {
+    white-space: nowrap;
+  }
+</style>
