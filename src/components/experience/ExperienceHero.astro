@@ -56,7 +56,6 @@ const contacts = [
 
 <style>
   .hero {
-    min-block-size: calc(100svh - var(--layout-header-height) - var(--layout-amber-band));
     padding-block: var(--space-xl) 0;
   }
   
@@ -78,36 +77,37 @@ const contacts = [
   .contacts {
     display: flex;
     flex-wrap: wrap;
-    column-gap: var(--space-s);
+    column-gap: var(--space-xs);
     margin-block-start: var(--space-xs);
     padding: 0;
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
     list-style: none;
   }
   
   .contacts li {
     display: flex;
-    gap: var(--space-s);
+    gap: var(--space-xs);
     align-items: baseline;
   }
   
-  /* 12px of padding each way makes the 44px touch target. */
   .contacts a {
-    display: inline-block;
-    padding-block: var(--space-xs);
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
     color: var(--fg);
+    text-decoration-color: var(--prose-underline-color);
     text-decoration-thickness: var(--rule-figure);
-    text-underline-offset: var(--space-2xs);
+    text-underline-offset: 0.3em;
   }
   
   .contacts a:hover {
-    text-decoration-color: var(--color-amber);
+    text-decoration-color: currentcolor;
   }
   
   .sep {
-    color: var(--rule-color);
+    color: var(--fg-caption);
   }
   
   /* Phone: the button runs edge to edge and sits flush on the amber band. */
@@ -115,13 +115,10 @@ const contacts = [
     margin-inline: calc(var(--layout-gutter) * -1);
   }
   
-  /* Desktop: copy left, the panel cropping past the right edge, the button hanging over the band. */
+  /* Desktop: copy left, the panel cropping past the right edge, the button closing the copy column. */
   @media (width >= 64rem) {
     .hero {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-block-size: calc(100svh - var(--layout-header-height) - var(--layout-amber-band));
+      padding-block: var(--space-2xl);
     }
   
     .grid {
@@ -152,14 +149,12 @@ const contacts = [
       z-index: 2;
       grid-area: cta;
       place-self: end start;
-      margin-block-end: calc((var(--layout-amber-band) + var(--space-m)) * -1);
       margin-inline: 0;
     }
   }
   
   @media print {
     .hero {
-      min-block-size: auto;
       padding-block: 0;
     }
   

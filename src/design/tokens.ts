@@ -1,6 +1,6 @@
 export const colors = {
   groundPaper: '#F4F3EF',
-  groundGrid: '#E6E4DE',
+  groundGrid: '#ECEAE5',
   groundBody: '#E9E7E1',
   groundStone: '#DDDAD2',
   groundInk: '#0A0A0A',
@@ -53,6 +53,7 @@ export const fontSizes = {
   mono: { min: 12.5, max: 13 },
   monoSmall: { min: 12, max: 12 },
   link: { min: 13, max: 13.5 },
+  label: { min: 14, max: 14.5 },
   code: { min: 12, max: 13.5 },
   note: { min: 14.5, max: 16 },
   stamp: { min: 12, max: 16 },
@@ -64,6 +65,8 @@ export const tracking = {
   h3: '-0.0126em',
   h4: '-0.0084em',
   wordmark: '-0.005em',
+  small: '0.006em',
+  label: '0.012em',
 } as const;
 
 export const leading = {

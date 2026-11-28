@@ -12,8 +12,9 @@ const { tag: Tag = 'p', class: className, ...rest } = Astro.props;
 <style>
   .kicker {
     color: var(--fg-label);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+    font-variant-numeric: tabular-nums;
   }
 </style>

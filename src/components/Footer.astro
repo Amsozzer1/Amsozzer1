@@ -51,7 +51,7 @@ const profiles = [site.links.github, site.links.linkedin, site.links.orcid].map(
           <a href="/accessibility">accessibility</a>
         </li>
         <li>
-          <a href="/colophon">How this site is built <span aria-hidden="true">→</span></a>
+          <a href="/colophon">How this site is built</a>
         </li>
       </ul>
     </div>
@@ -91,6 +91,7 @@ const profiles = [site.links.github, site.links.linkedin, site.links.orcid].map(
     margin-block: var(--space-s) 0;
     font-size: var(--size-small);
     line-height: var(--leading-body);
+    letter-spacing: var(--tracking-small);
     text-wrap: pretty;
   }
   
@@ -108,6 +109,7 @@ const profiles = [site.links.github, site.links.linkedin, site.links.orcid].map(
     color: var(--color-text);
     text-align: center;
     text-decoration: none;
+    overflow-wrap: anywhere;
   }
   
   .email:hover {
@@ -127,14 +129,16 @@ const profiles = [site.links.github, site.links.linkedin, site.links.orcid].map(
     margin: 0;
     padding: 0;
     list-style: none;
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
   }
   
   .list a {
-    display: inline-block;
-    padding-block: var(--space-xs);
+    display: inline-flex;
+    gap: 0.5ch;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
     color: var(--color-text-on-ink);
     text-decoration: none;
   }
@@ -165,6 +169,7 @@ const profiles = [site.links.github, site.links.linkedin, site.links.orcid].map(
     }
   
     .list a {
+      min-block-size: 0;
       padding-block: var(--space-3xs);
     }
   }

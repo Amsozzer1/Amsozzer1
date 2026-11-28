@@ -42,7 +42,7 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
 
     <footer class="post-footer">
       <div class="container">
-        <ArrowLink href="/writing" label="all writing" direction="left" />
+        <ArrowLink href="/writing" label="all writing" />
       </div>
     </footer>
   </article>
@@ -58,9 +58,9 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
     flex-wrap: wrap;
     padding: 0;
     color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
     list-style: none;
   }
   
@@ -71,13 +71,12 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
   
   .crumb-sep {
     padding-inline: var(--space-xs);
-    color: var(--rule-color);
   }
   
-  /* 12px of padding each way makes the 44px touch target. */
   .crumb-list a {
-    display: inline-block;
-    padding-block: var(--space-xs);
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
     color: var(--fg-caption);
   }
   
@@ -96,6 +95,7 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
     color: var(--fg-body);
     font-size: var(--size-lead);
     line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-small);
   }
   
   .post-body {
@@ -158,11 +158,42 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
     background-color: var(--color-ground-stone);
   }
   
+  /* Code sits on the body ground: a change of value, not a box. Shiki's classes come from the theme in astro.config.ts. */
   .post-body pre {
     padding: var(--space-m);
     overflow-x: auto;
+    background-color: var(--color-ground-body);
+    color: var(--color-text);
     font-size: var(--size-code);
     line-height: var(--leading-code);
+  }
+  
+  .post-body .code-comment {
+    color: var(--color-text-caption);
+    font-style: italic;
+  }
+  
+  .post-body .code-keyword {
+    font-weight: 700;
+  }
+  
+  .post-body .code-string {
+    color: var(--color-text-secondary);
+  }
+  
+  .post-body .code-function {
+    color: var(--color-link-underline-prose);
+  }
+  
+  .post-body .code-punctuation {
+    color: var(--color-text-caption);
+  }
+  
+  @media (width < 48rem) {
+    .post-body pre {
+      margin-inline: calc(var(--layout-gutter) * -1);
+      padding-inline: var(--layout-gutter);
+    }
   }
   
   .post-body table {
@@ -178,6 +209,11 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
     vertical-align: baseline;
   }
   
+  /* Long identifiers break so a narrow table fits the column; numbers and units stay whole. */
+  .post-body td code {
+    overflow-wrap: anywhere;
+  }
+  
   .post-body thead th {
     border-block-end: var(--rule-figure) solid var(--fg);
   }
@@ -191,9 +227,9 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
   .post-body figcaption {
     margin-block-start: var(--space-2xs);
     color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono-small);
-    line-height: var(--leading-mono);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
   }
   
   .post-body .bar-chart {
