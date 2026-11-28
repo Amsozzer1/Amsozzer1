@@ -2,6 +2,7 @@
 import AboutTeaser from '@src/components/home/AboutTeaser.astro';
 import Hero from '@src/components/home/Hero.astro';
 import Receipts from '@src/components/home/Receipts.astro';
+import Writing from '@src/components/home/Writing.astro';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
 ---
@@ -9,5 +10,13 @@ import { routeSeo } from '@src/lib/seo/meta';
 <Base page="index" seo={routeSeo('/')}>
   <Hero />
   <Receipts />
+  <Writing />
   <AboutTeaser />
 </Base>
+
+<style>
+  /* Reading as an agent swaps the whole page for its Markdown, which already holds every section. */
+  :global(main:has(agent-view[data-reader='agent']) > .band:not(.hero)) {
+    display: none;
+  }
+</style>

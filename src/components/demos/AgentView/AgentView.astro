@@ -76,6 +76,12 @@ const { page, twin, class: className } = Astro.props;
       </p>
       <div data-av="response" translate="no" hidden>
         <pre class="headers" data-av="headers"></pre>
+        <details class="frontmatter" data-av="frontmatter">
+          <summary class="frontmatter-summary">
+            frontmatter <span class="frontmatter-fields" data-av="frontmatter-fields"></span>
+          </summary>
+          <pre class="frontmatter-text" data-av="frontmatter-text"></pre>
+        </details>
         <pre class="body" data-av="body"></pre>
       </div>
     </div>
@@ -145,31 +151,23 @@ const { page, twin, class: className } = Astro.props;
     color: var(--fg);
   }
   
-  /* One box for both readers: the agent's text sits over the hidden copy, so nothing below moves. */
+  /* The twin keeps its natural height: it reads with the page's scroll, never in a box. */
   .stage {
-    position: relative;
     max-inline-size: var(--layout-hero-max);
   }
   
-  .agent-view[data-reader='agent'] .human {
-    visibility: hidden;
+  .human[hidden],
+  .agent[hidden] {
+    display: none;
   }
   
   .agent {
-    position: absolute;
-    inset: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding-block: var(--space-s);
+    padding-block: var(--space-s) var(--space-m);
     border-block: var(--rule-row) solid var(--rule-color);
     color: var(--fg-body);
     font-family: var(--font-mono);
     font-size: var(--size-code);
     line-height: var(--leading-mono);
-  }
-  
-  .agent[hidden] {
-    display: none;
   }
   
   .request {
@@ -187,6 +185,7 @@ const { page, twin, class: className } = Astro.props;
   }
   
   .headers,
+  .frontmatter-text,
   .body {
     font-size: inherit;
     white-space: pre-wrap;
@@ -198,10 +197,46 @@ const { page, twin, class: className } = Astro.props;
     color: var(--fg-caption);
   }
   
+  /* Folded, not removed: one line says it is there and what it holds. */
+  .frontmatter {
+    margin-block-start: var(--space-xs);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-caption);
+  }
+  
+  /* Keeps the native disclosure marker, padded out to a full touch target. */
+  .frontmatter-summary {
+    padding-block: var(--space-xs);
+    cursor: pointer;
+  }
+  
+  .frontmatter-summary:hover {
+    color: var(--fg);
+  }
+  
+  .frontmatter-fields {
+    color: var(--fg-secondary);
+  }
+  
+  .frontmatter-text {
+    margin-block-end: var(--space-xs);
+  }
+  
+  /* The body is what the agent reads, so it reads at text size, with headings in ink. */
   .body {
     margin-block-start: var(--space-s);
-    padding-block-start: var(--space-s);
+    padding-block-start: var(--space-m);
     border-block-start: var(--rule-row) solid var(--rule-color);
+    font-size: var(--size-note);
+  }
+  
+  .body :global(.heading) {
+    color: var(--fg);
+    font-weight: 700;
+  }
+  
+  .frontmatter[hidden] + .body {
+    margin-block-start: var(--space-xs);
   }
   
   @media (prefers-reduced-motion: no-preference) {
