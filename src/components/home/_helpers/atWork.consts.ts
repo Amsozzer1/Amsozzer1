@@ -21,7 +21,7 @@ export const atWork: Beat[] = [
   {
     title: "Women's health app",
     credit: 'with one other engineer',
-    line: 'Built the React Native app from zero and still own it, with its onboarding and community, front and back end.',
+    line: 'Built the React Native app from zero to launch, with its onboarding and community, front and back end.',
     href: '/experience#womens-health',
   },
 ];

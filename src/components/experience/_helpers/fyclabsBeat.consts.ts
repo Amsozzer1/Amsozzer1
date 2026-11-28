@@ -36,10 +36,10 @@ export const tracks: Track[] = [
     id: 'womens-health',
     name: 'Women’s health app',
     paragraphs: [
-      `I built the React Native app from zero to launch and still own it. The client came back for a second phase. Front end and back end, I built the onboarding that places each user in one of ${phenotypes} phenotypes, and the community where doctors, other users and an AI bot steered by the lead doctor answer each post.`,
+      `I built the React Native app from zero to launch and owned it after. The client came back for a second phase. Front end and back end, I built the onboarding that places each user in one of ${phenotypes} phenotypes, and the community where doctors, other users and an AI bot steered by the lead doctor answer each post.`,
     ],
   },
 ];
 
 export const alsoAtFyclabs =
-  'On other client projects I wired GoHighLevel, Zoho and HubSpot into their backends over REST and webhooks, and set up CI/CD on GCP. I ship to production several times a week.';
+  'On other client projects I wired GoHighLevel, Zoho and HubSpot into their backends over REST and webhooks, and set up CI/CD on GCP. I shipped to production several times a week.';

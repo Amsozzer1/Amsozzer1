@@ -6,7 +6,7 @@ import { site } from '@src/data/site';
 const headline = ['I write', 'the layer', 'most people', 'import.'];
 
 const actions = [
-  { href: site.resumePdf, label: 'resume (pdf)' },
+  { href: '/writing', label: 'writing' },
   { href: site.links.github, label: 'github' },
   { href: site.links.linkedin, label: 'linkedin' },
 ];
@@ -21,9 +21,13 @@ const actions = [
       </p>
       <p class="lead">{site.description}</p>
       <p class="availability">
-        {site.availability.label}
-        <span aria-hidden="true">·</span> {site.location.city}, {site.location.region}
-        <span aria-hidden="true">·</span> {site.availability.relocation}
+        {site.availability.open && (
+          <>{site.availability.label} <span aria-hidden="true">·</span> </>
+        )}
+        {site.location.city}, {site.location.region}
+        {site.availability.open && (
+          <> <span aria-hidden="true">·</span> {site.availability.relocation}</>
+        )}
       </p>
       <ul class="actions">
         <li>

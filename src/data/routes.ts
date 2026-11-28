@@ -20,7 +20,7 @@ export const routes = {
     name: 'Home',
     title: 'Ahmed Sozzer · Full Stack Engineer · Austin, TX',
     description:
-      'Ahmed Sozzer, full-stack engineer at FYCLabs in Austin, TX. Product work in Next.js, React Native, Node and PostgreSQL, and systems work in C++17 and Python on my own time.',
+      'Ahmed Sozzer, full-stack engineer at Ontic in Austin, TX. Product work in Next.js, React Native, Node and PostgreSQL, and systems work in C++17 and Python on my own time.',
     schema: 'ProfilePage',
     card: {
       kicker: 'austin, tx',
@@ -36,9 +36,9 @@ export const routes = {
   },
   '/experience': {
     name: 'Experience',
-    title: 'Experience · FYCLabs, Holiday Channel, Luminii · Ahmed Sozzer',
+    title: 'Experience · Ontic, FYCLabs, Holiday Channel, Luminii · Ahmed Sozzer',
     description:
-      'Full-stack engineer at FYCLabs since May 2025: an insurance platform, a sign-on used by 50,000+ people a day, and a women\u2019s health app. Before that, Holiday Channel and Luminii.',
+      'Full-stack engineer at Ontic. Before that, FYCLabs: an insurance platform, a sign-on used by 50,000+ people a day, and a women\u2019s health app. Earlier, Holiday Channel and Luminii.',
     schema: 'ProfilePage',
     card: { kicker: 'experience', headline: 'I get paid to delete the manual step.' },
     sources: ['src/pages/experience.astro', 'src/data/resume.json', 'src/data/facts.ts'],
@@ -63,7 +63,7 @@ export const routes = {
   },
   '/projects/pdf-redactor': {
     name: 'pdf-redactor',
-    title: 'pdf-redactor · a Terminal-Bench 3 task · Ahmed Sozzer',
+    title: 'pdf-redactor · a task submitted to Terminal-Bench 3 · Ahmed Sozzer',
     description:
       "A task written to Terminal-Bench 3's spec: build a redactor for court filings that leaves nothing recoverable under the box. Claude Code and Codex scored 0 on every run.",
     schema: 'WebPage',
