@@ -13,10 +13,6 @@ const { layers, classes, parameters } = facts.mnist;
 
 const shapeOf = (layer: (typeof layers)[number]) =>
   layer.name === 'softmax' ? `${count(classes)} classes` : layer.shape.map(count).join(' × ');
-
-// A funnel, not a measurement: each layer's bar is shorter than the one above it.
-const funnel = (index: number) => `${((layers.length - index) / layers.length) * 100}%`;
-const solid = (name: string) => name.startsWith('conv') || name === 'softmax';
 ---
 
 <Base page="project" seo={routeSeo('/projects/mnist')}>
@@ -33,25 +29,18 @@ const solid = (name: string) => name.startsWith('conv') || name === 'softmax';
         <thead>
           <tr>
             <th scope="col">layer</th>
-            <td class="bar-cell" aria-hidden="true"></td>
             <th scope="col" class="shape">output</th>
           </tr>
         </thead>
         <tbody>
-          {layers.map((layer, index) => <tr>
+          {layers.map(layer => <tr>
             <th scope="row">{layer.name}</th>
-            <td class="bar-cell" aria-hidden="true">
-              <svg class:list={['bar', { solid: solid(layer.name) }]}>
-                <rect width={funnel(index)} height="100%"></rect>
-              </svg>
-            </td>
             <td class="shape">{shapeOf(layer)}</td>
           </tr>)}
         </tbody>
         <tfoot>
           <tr>
             <th scope="row">parameters</th>
-            <td class="bar-cell" aria-hidden="true"></td>
             <td class="shape">{count(parameters)}</td>
           </tr>
         </tfoot>
@@ -104,8 +93,7 @@ const solid = (name: string) => name.startsWith('conv') || name === 'softmax';
     border-block-end: var(--rule-row) solid var(--color-rule-light);
   }
   
-  .layers thead th,
-  .layers thead td {
+  .layers thead th {
     color: var(--color-text-caption);
     font-family: var(--font-body);
     font-size: var(--size-label);
@@ -126,23 +114,6 @@ const solid = (name: string) => name.startsWith('conv') || name === 'softmax';
   .layers .shape {
     color: var(--color-text);
     text-align: end;
-  }
-  
-  .bar-cell {
-    inline-size: 50%;
-    padding-inline: var(--space-m);
-  }
-  
-  .bar {
-    display: block;
-    inline-size: 100%;
-    max-inline-size: var(--space-2xl);
-    block-size: var(--space-3xs);
-    fill: var(--color-rule-light);
-  }
-  
-  .bar.solid {
-    fill: var(--color-text);
   }
   
   .diagram-note {

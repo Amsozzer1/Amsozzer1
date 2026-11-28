@@ -167,9 +167,13 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
     font-size: var(--size-label);
   }
   
-  .table .mine {
+  /* One weight for every score; full ink against the body grey picks out Holdfast's column. */
+  .table tbody td {
+    color: var(--fg-body);
+  }
+  
+  .table tbody .mine {
     color: var(--fg);
-    font-weight: 700;
   }
   
   /* Narrow screens: one block per row, the row's name on top and every column under it as a label and its value, so no column is off-screen. The header row stays for screen readers. */

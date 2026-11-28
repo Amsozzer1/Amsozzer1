@@ -124,9 +124,7 @@ const notes = [
             <td class="num score" data-label="score">
               <span class="scored">
                 {row.score}
-                {row.note && (
-                  <Callout n={row.note} class="score-callout" label={` (note ${row.note})`} />
-                )}
+                {row.note && <Callout n={row.note} label={` (note ${row.note})`} />}
               </span>
             </td>
           </tr>)}
@@ -232,16 +230,20 @@ const notes = [
   }
   
   .table .num {
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
     font-variant-numeric: tabular-nums;
     text-align: end;
     white-space: nowrap;
   }
   
-  .table thead .num {
-    font-family: var(--font-body);
-    font-size: var(--size-label);
+  .runs {
+    color: var(--fg-body);
+  }
+  
+  /* The score is the result the figure exists for, so it is the strongest value in every row at every width. */
+  .table tbody .score {
+    color: var(--fg);
+    font-size: var(--size-body);
+    font-weight: 700;
   }
   
   /* Narrow screens: one block per run, the score beside the agent's name so the 0 the page is about is never off-screen. The header row stays for screen readers. */
@@ -282,9 +284,6 @@ const notes = [
     .table .score {
       grid-column: 2;
       grid-row: 1;
-      color: var(--fg);
-      font-size: var(--size-small);
-      font-weight: 600;
     }
   
     .table .runs,
@@ -308,25 +307,12 @@ const notes = [
     }
   }
   
-  /* A callout and a short leader point at each zero, and the notes under the table say what it means. The number comes first in the source so it is read first; the balloon is drawn to its left. */
+  /* A balloon beside a zero refers to the note under the table with the same number. The score comes first in the source so it is read first; the balloon is drawn to its left so the scores keep one column. */
   .scored {
     display: inline-flex;
     flex-direction: row-reverse;
+    gap: var(--space-xs);
     align-items: center;
-  }
-  
-  .table :global(.score-callout) {
-    position: relative;
-    margin-inline-end: calc(var(--space-s) + var(--space-3xs));
-  }
-  
-  .table :global(.score-callout)::after {
-    content: '';
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-start: 100%;
-    inline-size: var(--space-s);
-    border-block-start: var(--rule-row) solid var(--color-text);
   }
   
   .notes {

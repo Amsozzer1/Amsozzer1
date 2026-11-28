@@ -12,29 +12,10 @@ import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
 
 const project = projectBySlug('plusweb');
-const { stats, throughput, memoryMb, starved, ceiling, port } = facts.plusweb;
+const { throughput, starved, port } = facts.plusweb;
 const [smallest] = throughput;
 const largest = throughput[throughput.length - 1];
 const expressStart = Math.round(smallest.express / 1_000) * 1_000;
-
-const stat = [
-  {
-    figure: stats.speedup,
-    caption: `Express on a ${smallest.routes}-route app, which is Express’s best case.`,
-  },
-  {
-    figure: stats.requestsPerSecond,
-    caption: `Requests a second, flat from ${smallest.routes} routes to ${count(largest.routes)}. Express scans its route table and PlusWeb walks a trie.`,
-  },
-  {
-    figure: `${memoryMb.plusweb} MB`,
-    caption: `Resident with ${count(memoryMb.routes)} routes loaded, against ${memoryMb.express} MB for Express on the same box.`,
-  },
-  {
-    figure: ceiling.plusweb,
-    caption: `Of what a bare epoll server reaches here, while doing full parsing, a ${count(memoryMb.routes)}-route lookup and serialization. Express gets ${ceiling.express}.`,
-  },
-];
 ---
 
 <Base page="project" seo={routeSeo('/projects/plusweb')}>
@@ -74,20 +55,14 @@ app.serve();</code></pre>
       parser didn&rsquo;t help with that. What&rsquo;s still mine: the segment trie that routes, the
       middleware chain with <code>next()</code>, and the request and response API.
     </p>
-    <ul class="stats">
-      {stat.map(item => <li class="stat">
-        <span class="stat-figure">{item.figure}</span>
-        <span class="stat-caption">{item.caption}</span>
-      </li>)}
-    </ul>
   </ProjectSection>
 
   <ProjectSection id="express-title" title="Throughput as the route table grows">
     <p class="section-lead">
       Same machine, same handlers, the same load pointed at both. Go from {spell(smallest.routes)}
       routes to {spell(largest.routes)} and Express falls from {count(expressStart)} requests a
-      second to {count(largest.express)}. PlusWeb barely moves. With {count(memoryMb.routes)} routes
-      loaded it uses {memoryMb.plusweb} MB of memory, and Express uses {memoryMb.express} MB.
+      second to {count(largest.express)}. PlusWeb barely moves: Express scans its route table on
+      every request, and PlusWeb walks a trie.
     </p>
     <ExpressComparison />
   </ProjectSection>
@@ -120,48 +95,5 @@ app.serve();</code></pre>
   .file {
     color: var(--fg);
     font-weight: 700;
-  }
-  
-  .stats {
-    display: grid;
-    margin-block: var(--space-xl) 0;
-    padding: 0;
-    list-style: none;
-  }
-  
-  .stat {
-    display: grid;
-    gap: var(--space-2xs);
-    align-content: start;
-    padding-block: var(--space-m);
-    border-block-start: var(--rule-row) solid var(--rule-color);
-  }
-  
-  .stat-figure {
-    color: var(--fg);
-    font-family: var(--font-display);
-    font-size: var(--size-h3);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: var(--tracking-h3);
-  }
-  
-  .stat-caption {
-    max-inline-size: var(--layout-prose-max);
-    color: var(--fg-caption);
-    font-size: var(--size-small);
-  }
-  
-  @media (width >= 48rem) {
-    .stats {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--space-l);
-    }
-  }
-  
-  @media (width >= 80rem) {
-    .stats {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
   }
 </style>
