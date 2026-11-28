@@ -1,10 +1,10 @@
 ---
 import { projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
 import Callout from '@src/components/projects/Callout.astro';
-import FigLabel from '@src/components/projects/FigLabel.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
 import ProjectSection from '@src/components/projects/ProjectSection.astro';
+import RedactionDetail from '@src/components/projects/RedactionDetail.astro';
 import ProjectWriting from '@src/components/projects/ProjectWriting.astro';
 import TableScroll from '@src/components/projects/TableScroll.astro';
 import { facts } from '@src/data/facts';
@@ -70,32 +70,7 @@ const notes = [
     highlight="its own tests"
     intro={`The agent gets a written redaction policy, ${spell(samples)} sample filings and one job: build redact.py so every listed name ends up under an opaque black box, nothing under the box can be recovered, and nothing else on the page changes. It is graded on ${documents} hidden documents made the ways real filings get made: word-processor exports, scans with OCR layers, filled-in forms, tagged reports and old print-driver PDFs. One miss anywhere fails the run.`}
   >
-    <figure slot="figure" class="mechanism">
-      <figcaption class="mechanism-title">
-        <FigLabel kind="detail" n="A" />The document that beat all six runs
-      </figcaption>
-      <dl class="states">
-        <div class="state">
-          <dt class="state-label">as redacted</dt>
-          <dd class="specimen">
-            <span class="box" role="img" aria-label="An opaque black box over the name"
-              >Jane Roe</span
-            >
-          </dd>
-        </div>
-        <div class="state">
-          <dt class="state-label">box deleted</dt>
-          <dd class="specimen exposed">
-            <span class="revealed"><span class="vh">The name is still there: </span>Jane Roe</span>
-            <span class="leader">outlines, not text</span>
-          </dd>
-        </div>
-      </dl>
-      <p class="mechanism-note">
-        A print driver drew the name as vector outlines (this one is a stand-in). It isn’t text, so
-        text extraction, string search and render comparison all pass, and it is still in the file.
-      </p>
-    </figure>
+    <RedactionDetail slot="figure" />
   </ProjectHero>
 
   <ProjectSection id="runs-title" title="The runs">
@@ -336,121 +311,6 @@ const notes = [
   }
   
   .note-text {
-    color: var(--fg-secondary);
-    font-size: var(--size-small);
-  }
-  
-  .mechanism {
-    container: detail / inline-size;
-    margin: 0;
-  }
-  
-  .mechanism-title {
-    padding-block: var(--space-xs);
-    border-block: var(--rule-row) solid var(--rule-color);
-    color: var(--fg);
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
-  }
-  
-  .states {
-    margin: 0;
-  }
-  
-  .state {
-    display: grid;
-    grid-template-columns: 7rem minmax(0, 1fr);
-    column-gap: var(--space-m);
-    align-items: center;
-    padding-block: var(--space-m);
-    border-block-end: var(--rule-row) solid var(--rule-color);
-  }
-  
-  .state-label {
-    color: var(--fg-caption);
-    font-size: var(--size-label);
-    letter-spacing: var(--tracking-label);
-  }
-  
-  .specimen {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--size-h3);
-    font-weight: 700;
-    line-height: var(--leading-heading);
-    letter-spacing: var(--tracking-h3);
-  }
-  
-  /* The box holds the same name in the same ink, so it covers exactly the footprint the name turns up in once the box is gone. */
-  .box,
-  .revealed {
-    display: inline-block;
-    padding-inline: 0.2em;
-  }
-  
-  .box {
-    background-color: var(--color-text);
-    color: var(--color-text);
-  }
-  
-  /* Outlines, not text: the name is drawn the way the print driver left it. */
-  .revealed {
-    outline: var(--rule-row) dashed var(--fg-caption);
-    color: transparent;
-    -webkit-text-stroke: var(--rule-row) var(--color-text);
-  }
-  
-  /* A leader from the outlines to what they are: across on a wide figure, straight down on a narrow one. */
-  .exposed {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs) 0;
-    align-items: center;
-  }
-  
-  .leader {
-    display: flex;
-    align-items: center;
-    color: var(--fg);
-    font-family: var(--font-body);
-    font-size: var(--size-label);
-    font-weight: 400;
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
-  }
-  
-  .leader::before {
-    content: '';
-    inline-size: var(--space-l);
-    margin-inline-end: var(--space-2xs);
-    border-block-start: var(--rule-row) solid var(--color-text);
-  }
-  
-  @container detail (width < 30rem) {
-    .exposed {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  
-    .leader {
-      flex-direction: column;
-      align-items: flex-start;
-      padding-inline-start: var(--space-s);
-    }
-  
-    .leader::before {
-      inline-size: 0;
-      block-size: var(--space-s);
-      margin: 0 0 var(--space-3xs);
-      border-block-start: 0;
-      border-inline-start: var(--rule-row) solid var(--color-text);
-    }
-  }
-  
-  .mechanism-note {
-    max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-s);
     color: var(--fg-secondary);
     font-size: var(--size-small);
   }
