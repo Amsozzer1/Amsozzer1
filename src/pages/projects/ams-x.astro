@@ -1,6 +1,7 @@
 ---
 import { swapSteps } from '@src/components/demos/AmsxSwap/_helpers/amsxSwap.consts';
 import Band from '@src/components/Band.astro';
+import ComingSoon from '@src/components/demos/ComingSoon.astro';
 import Tape from '@src/components/marks/Tape.astro';
 import {
   capitalize,
@@ -35,7 +36,7 @@ const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
 <Base page="project" seo={routeSeo('/projects/ams-x')}>
   <ProjectHero
     project={project}
-    lead="An open modular filament system, driven over MQTT."
+    lead="An open filament system that drives a Bambu printer over its own local MQTT."
     intro={`Bambu’s own AMS holds ${stockSpools} slots, ${hubSlots} with the hub, and every slot is Bambu hardware. Past that, a material change means a person at the printer. Bambu doesn’t document the local protocol. Community notes cover part of it, and I confirmed the rest on my own A1 mini and P1S.`}
   >
     <div slot="figure" class="artifact">
@@ -120,6 +121,9 @@ const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
       </p>
       {/* @TODO: film a swap cycle and put the player back */}
       <div class="footage-frame on-ink">
+        <div class="footage-note">
+          <ComingSoon id="swap-footage">a filmed swap, timed state by state</ComingSoon>
+        </div>
         <ol class="footage-strip">
           {states.map(state => <li class="footage-state">{state}</li>)}
         </ol>
@@ -293,8 +297,15 @@ const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
     margin-block-start: var(--space-2xl);
     max-inline-size: calc(var(--layout-prose-max) * 1.5);
     aspect-ratio: 16 / 9;
-    align-items: flex-end;
+    flex-direction: column;
     background-color: var(--color-ground-ink);
+  }
+  
+  .footage-note {
+    display: grid;
+    flex-grow: 1;
+    place-items: center;
+    padding: var(--space-s);
   }
   
   .footage-strip {
@@ -307,7 +318,8 @@ const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
   }
   
   .footage-state {
-    flex: 1 1 0;
+    flex: 1 1 auto;
+    white-space: nowrap;
     padding: var(--space-2xs) var(--space-xs);
     border-inline-start: var(--rule-row) solid var(--rule-color);
     color: var(--fg-caption);

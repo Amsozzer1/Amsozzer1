@@ -2,6 +2,7 @@
 import FactList from '@src/components/pages/FactList.astro';
 import PageHero from '@src/components/pages/PageHero.astro';
 import PageSection from '@src/components/pages/PageSection.astro';
+import { facts } from '@src/data/facts';
 import { routes } from '@src/data/routes';
 import Base from '@src/layouts/Base.astro';
 import { lastModified } from '@src/lib/dates';
@@ -18,12 +19,18 @@ interface Group {
   tools: Tool[];
 }
 
+const { box } = facts.plusweb;
+
 const groups: Group[] = [
   {
     id: 'hardware',
     title: 'Hardware',
     tools: [
-      { name: 'MacBook, M4, 16 GB', note: 'Everything is built and profiled on it.' },
+      { name: 'MacBook, M4, 16 GB', note: 'Where I write and run everything except benchmarks.' },
+      {
+        name: `${box.cpu}, ${box.cores} cores, ${box.os}`,
+        note: 'The benchmark box. PlusWeb\u2019s numbers against Express come from here, one process pinned to one core, not from the laptop.',
+      },
       {
         name: 'Samsung 34-inch ultrawide',
         note: 'One screen. Editor on the left, whatever it is talking to on the right.',
@@ -32,9 +39,13 @@ const groups: Group[] = [
   },
   {
     id: 'editor',
-    title: 'Editor and terminal',
+    title: 'Editor, agent and terminal',
     tools: [
       { name: 'VS Code', note: 'The editor.' },
+      {
+        name: 'Claude Code',
+        note: 'Every day. I review a spec before it writes any code, and hooks and CI check each change it makes.',
+      },
       { name: 'kitty', note: 'The terminal. zsh runs in it.' },
       { name: 'zsh', note: 'The default, largely unmodified.' },
     ],
@@ -73,8 +84,8 @@ const updated = lastModified(...routes['/uses'].sources);
 <Base seo={routeSeo('/uses')}>
   <PageHero kicker="uses" title="The hardware and software I work with." updated={updated}>
     <p>
-      One machine, one screen, and four printers that came in a lot I bought.
-      <a href="/projects/ams-x">AMS-X</a> was tested on two of them.
+      One laptop, one screen, a Linux box for benchmarks, and four printers that came in a lot I
+      bought. <a href="/projects/ams-x">AMS-X</a> was tested on two of them.
     </p>
   </PageHero>
 

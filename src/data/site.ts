@@ -6,7 +6,7 @@ export const site = {
   alternateNames: ['Ahmed M. Sozzer', 'amsozzer'],
   jobTitle: 'Full Stack Engineer',
   description:
-    'Full-stack engineer at Ontic in Austin. I work in Next.js, React Native, Node and Postgres, and on my own time in C++17 and Python.',
+    'Full-stack engineer at Ontic in Austin. AI agents write a lot of my code, and I build the checks that catch where it breaks before it reaches production.',
   email: 'ahmed@amsozzer.com',
   location: {
     city: 'Austin',
@@ -43,6 +43,11 @@ export const site = {
   resumePdf: '/resume.pdf',
   analyticsToken: '4604d8b7c03d4752b27d5baed3752359',
   knowsAbout: [
+    'AI coding agents',
+    'Claude Code',
+    'Agent evaluation',
+    'Supabase row level security',
+    'Firestore security rules',
     'TypeScript',
     'React',
     'React Native',

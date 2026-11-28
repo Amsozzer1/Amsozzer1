@@ -41,7 +41,8 @@ export const projects: Project[] = [
     number: '01',
     name: 'AMS-X',
     kind: 'a 3D printer protocol',
-    tagline: 'Filament swaps past Bambu\u2019s own AMS, driven over local MQTT.',
+    tagline:
+      'Filament swaps past Bambu\u2019s own AMS, driven over the printer\u2019s undocumented local MQTT.',
     summary:
       "Started for the print shop I ran. Any filament change past Bambu's own AMS needs a person at the printer. AMS-X plans each swap from the sliced 3MF and drives the printer over its local MQTT from a FastAPI server and a Next.js dashboard. A person still feeds the spool until the motor modules are mounted.",
     specs: [
@@ -63,7 +64,7 @@ export const projects: Project[] = [
     number: '02',
     name: 'PlusWeb',
     kind: 'a web framework',
-    tagline: 'An Express-style HTTP framework in C++17.',
+    tagline: 'An Express-style HTTP framework in C++17, published in Microsoft\u2019s vcpkg.',
     summary:
       "An Express-style HTTP framework in C++17, in Microsoft's vcpkg. I first wrote the whole path myself, a blocking accept loop and a parser that split strings, then moved the loop onto libuv and the parsing onto llhttp, the two pieces Node runs on. The trie router, the middleware chain and the request and response layer are mine. 4.8× Express at 5 routes, and throughput stays flat up to 10,000.",
     specs: [
@@ -91,9 +92,10 @@ export const projects: Project[] = [
     number: '03',
     name: 'pdf-redactor',
     kind: 'a benchmark task',
-    tagline: 'A benchmark task that frontier coding agents have not passed.',
+    tagline:
+      'A Terminal-Bench task Claude Opus 5.5 and GPT-6 Sol failed on every run, each sure it had passed.',
     summary:
-      "A task written to Terminal-Bench 3's spec: redact court filings so nothing under the box is recoverable and nothing else changes. Claude Code and Codex scored 0 on all six runs.",
+      "A task written to Terminal-Bench 3's spec: redact court filings so nothing under the box is recoverable and nothing else changes. Claude Code and Codex scored 0 on all six runs. Each agent tested its own redactor and stopped believing it had passed.",
     specs: [
       { label: 'graded on', value: `${pdfRedactor.documents} hidden documents, one miss fails` },
       { label: 'given', value: `a written policy and ${pdfRedactor.samples} sample filings` },
@@ -146,7 +148,7 @@ export const projects: Project[] = [
     number: '05',
     name: 'Emberlink',
     kind: 'a link for bad radio',
-    tagline: 'A robot-to-operator video link that keeps the picture current over a bad radio.',
+    tagline: 'Video from a robot that stays current when the radio goes bad.',
     summary:
       'When the link degrades it sends less instead of falling behind, so the operator never gets a frozen frame that looks live. A frame is four independently decodable strips, the pacer always sends from the newest frame, alerts and telemetry go ahead of pixels, and each strip shows its own age.',
     specs: [
@@ -172,7 +174,8 @@ export const projects: Project[] = [
     number: '06',
     name: 'Holdfast',
     kind: 'a tracker for broken video',
-    tagline: 'A drone-video tracker that keeps object IDs through blackouts and frozen frames.',
+    tagline:
+      'A tracker for drone video that keeps each object\u2019s ID when frames drop or freeze.',
     summary:
       'A multi-object tracker for drone video that holds each identity through frame blackouts, frozen feeds, detection dropout and a camera that is itself moving. Headless and CPU-only. Design decisions were tuned on three sequences and scored once on four held-out ones. One was reversed after it measured worse.',
     specs: [
@@ -202,8 +205,7 @@ export const projects: Project[] = [
     number: '07',
     name: 'Seamline',
     kind: 'a weld plan you can review',
-    tagline:
-      'A weld planner where the editor and the server validate plans with the same Rust core.',
+    tagline: 'Weld plans you can review in 3D before a simulated cell runs them.',
     summary:
       'A stiffened steel panel goes in and a reviewable weld plan comes out: seams found, put in a build order, checked in 3D, released, then run by a simulated cell that faults and recovers. The browser and the server share one compiled Rust check for a valid plan.',
     specs: [

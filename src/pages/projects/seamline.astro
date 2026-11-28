@@ -17,9 +17,9 @@ const { stages, wasmTargets, jointWeldsPerCrossing } = facts.seamline;
 <Base page="project" seo={routeSeo('/projects/seamline')}>
   <ProjectHero
     project={project}
-    kicker="A one-day prototype, built with Claude Code from my spec. The numbers below come from its own test runs."
+    kicker="A one-day prototype. I wrote the spec, Claude Code wrote the code, and the numbers below come from its own test runs."
     lead="A steel panel goes in, and a weld plan you can review comes out."
-    highlight="argue with"
+    highlight="review"
     intro={`It finds every seam, puts them in a build order, shows the plan in 3D for review, releases it, and runs it on a simulated cell that faults and recovers. The browser and the server share one compiled Rust core.`}
   >
     <div slot="figure" class="artifact">

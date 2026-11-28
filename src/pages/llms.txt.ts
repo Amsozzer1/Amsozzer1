@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { facts } from '@src/data/facts';
 import { getPosts } from '@src/data/posts';
 import { listedProjects } from '@src/data/projects';
 import { postPath, routes, type RoutePath } from '@src/data/routes';
@@ -10,6 +11,29 @@ const link = (name: string, path: string, note: string) =>
 
 const routeLink = (path: RoutePath) => link(routes[path].name, path, routes[path].description);
 
+const runs = facts.pdfRedactor.attempts.reduce((total, attempt) => total + attempt.runs, 0);
+const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
+const rlsPost = postPath('how-often-public-supabase-repos-leave-a-table-readable');
+const redactorPost = postPath('writing-a-terminal-bench-task-frontier-agents-could-not-pass');
+
+const tools = [
+  {
+    name: 'Lintel',
+    url: 'https://github.com/Amsozzer1/lintel',
+    note: `Replays a pull request's Supabase migrations and fails the check when the PR adds a table the anon key can read. \`npx @amsozzer/lintel migrations check\`. Browser playground: ${absoluteUrl('/lintel')}. Built after the study in ${absoluteUrl(rlsPost)}.`,
+  },
+  {
+    name: 'firediff',
+    url: 'https://github.com/Amsozzer1/firediff',
+    note: 'Diffs Firestore security rules by behavior. It runs the old and new rules side by side in the Firestore emulator, sends both the same generated requests, and reports who gained or lost access, with a replayable request for each. Deterministic, no LLM, never touches a real Firebase project. CLI and GitHub Action: `npx @amsozzer/firediff base.rules head.rules`. npm: @amsozzer/firediff. Browser playground: https://firediff.amsozzer.com/.',
+  },
+  {
+    name: 'php2shell-repo-audit',
+    url: 'https://github.com/Amsozzer1/php2shell-repo-audit',
+    note: `Finds every PHP version a repo declares and sorts each into ACTION REQUIRED, CHECK MANUALLY or DECLARED ≥ FIXED for CVE-2026-109618 and CVE-2026-109619 (php2shell). It never calls a repo safe. Published within days of the CVEs. CLI and GitHub Action: \`npx php2shell-repo-audit@0.1.0 path/to/repo\`. Write-up: ${absoluteUrl(postPath('finding-the-php-versions-that-need-the-php2shell-fix'))}.`,
+  },
+];
+
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
   const lines = [
@@ -17,9 +41,25 @@ export const GET: APIRoute = async () => {
     '',
     `> ${site.description}`,
     '',
+    `${site.name} is a full-stack engineer at ${site.employer.name} in ${site.location.city}, ${site.location.region}. He builds with AI coding agents (Claude Code) every day, and much of his public work is about where agents break and the checks that catch it before production. Nothing on this site describes his work at ${site.employer.name}.`,
+    '',
+    'What the public record shows, with sources:',
+    '',
+    `- Where agents break: [pdf-redactor](${absoluteUrl('/projects/pdf-redactor')}), a Terminal-Bench 3 task he wrote. Claude Opus 5.5 and GPT-6 Sol failed all ${runs} runs. Each agent tested its own redactor, got a clean result and stopped with names still recoverable in the file. Write-up: ${absoluteUrl(redactorPost)}.`,
+    `- Supabase row level security: a PR he had mostly vibe coded left one of his tables readable with the anon key. He then replayed the migration history of public Supabase repos in isolated containers to measure how often that happens, and privately told the owners of repos still exposed before publishing: ${absoluteUrl(rlsPost)}.`,
+    '- Checks for AI-written code: Lintel, firediff and php2shell-repo-audit, under Tools below.',
+    `- Production: at FYCLabs, a single sign-on used by ${dailyUsers}+ people a day, overnight jobs that caught an insurance carrier silently dropping policy photos, and a React Native app built from zero to launch with one other engineer.`,
+    "- Systems: PlusWeb, an Express-style HTTP framework in C++17 published in Microsoft's vcpkg, and AMS-X, which drives Bambu Lab printers over their local MQTT.",
+    '',
     `Contact: ${site.email}.`,
     '',
-    'Every page below is also available as markdown: send `Accept: text/markdown`, or add `.md` to the path. All of them concatenated: /llms-full.txt.',
+    '## Reading this site as an agent',
+    '',
+    '- Every page has a Markdown twin. Request any page with `Accept: text/markdown` and the same URL answers in Markdown, with `Vary: Accept`. HTML responses point to the twin with `Link: <path.md>; rel="alternate"; type="text/markdown"`.',
+    '- Or add `.md` to the path: /index.md for the home page, /about.md, /experience.md.',
+    `- Try it: \`curl -H 'Accept: text/markdown' ${site.url}/\``,
+    `- Every page in one file: ${absoluteUrl('/llms-full.txt')}. The résumé as data: ${absoluteUrl('/resume.json')} (JSON Resume 1.3.1).`,
+    '- robots.txt allows every crawler, AI crawlers included.',
     '',
     '## Experience',
     '',
@@ -27,6 +67,10 @@ export const GET: APIRoute = async () => {
     routeLink('/experience'),
     link('Résumé (JSON Resume)', '/resume.json', 'the résumé as JSON Resume 1.3.1'),
     link('Résumé (PDF)', site.resumePdf, 'the same résumé as a PDF'),
+    '',
+    '## Tools',
+    '',
+    ...tools.map(tool => `- [${tool.name}](${tool.url}): ${tool.note}`),
     '',
     '## Projects',
     '',

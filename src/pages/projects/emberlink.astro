@@ -22,7 +22,7 @@ const deep = links[0];
 <Base page="project" seo={routeSeo('/projects/emberlink')}>
   <ProjectHero
     project={project}
-    kicker="A one-day prototype, built with Claude Code from my spec. The numbers below come from its own test runs."
+    kicker="A one-day prototype. I wrote the spec, Claude Code wrote the code, and the numbers below come from its own test runs."
     lead="A robot-to-operator link that keeps the useful picture alive when the radio gets bad."
     highlight="useful picture"
     intro={`As the link degrades it sends less instead of falling behind, so the operator never gets a frozen frame that looks live. On a ${deep.detail} link the oldest thing on screen is ${deep.rows[0].age.split(' / ')[0]} old. TCP is ${deep.rows[1].age.split(' / ')[0]} behind and still climbing.`}
