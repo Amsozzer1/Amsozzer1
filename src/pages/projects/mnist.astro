@@ -1,9 +1,8 @@
 ---
-import Band from '@src/components/Band.astro';
 import { count, projectBySlug } from '@src/components/projects/_helpers/projects.functions';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
-import SectionHeading from '@src/components/SectionHeading.astro';
+import ProjectSection from '@src/components/projects/ProjectSection.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
@@ -17,199 +16,73 @@ const shapeOf = (layer: (typeof layers)[number]) =>
 // A funnel, not a measurement: each layer's bar is shorter than the one above it.
 const funnel = (index: number) => `${((layers.length - index) / layers.length) * 100}%`;
 const solid = (name: string) => name.startsWith('conv') || name === 'softmax';
-
-const boxWidth = 130;
-const boxGap = 26;
-const boxHeight = 56;
-const diagramWidth = layers.length * boxWidth + (layers.length - 1) * boxGap;
-const boxes = layers.map((layer, index) => {
-  const x = index * (boxWidth + boxGap);
-  return {
-    name: layer.name,
-    shape: shapeOf(layer),
-    solid: solid(layer.name),
-    x,
-    centre: x + boxWidth / 2,
-  };
-});
 ---
 
 <Base page="project" seo={routeSeo('/projects/mnist')}>
   <ProjectHero
     project={project}
-    back={{ href: '/', label: 'home' }}
     lead="A convnet in plain Python, still in progress."
     highlight="still in progress"
     intro="A convolutional network for handwritten digits with no framework underneath: every convolution, ReLU, pool, softmax and gradient is written by hand over plain Python lists. The forward pass runs end to end. The dense head trains, and its backprop is gradient-checked against central differences to about 1e-9. The conv backward pass isn't written yet, so the convolution filters stay at their random starting values and only the head learns. The in-browser demo comes once they train."
   />
 
-  <Band ground="body" labelledby="shape-title">
-    <div class="container">
-      <SectionHeading
-        id="shape-title"
-        kicker="01 · the shape of it"
-        title="The network, layer by layer"
-      />
+  <ProjectSection id="shape-title" title="The network, layer by layer">
+    <table class="layers">
+      <caption class="vh">
+        The network, layer by layer
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">layer</th>
+          <td class="bar-cell" aria-hidden="true"></td>
+          <th scope="col" class="shape">output</th>
+        </tr>
+      </thead>
+      <tbody>
+        {layers.map((layer, index) => <tr>
+          <th scope="row">{layer.name}</th>
+          <td class="bar-cell" aria-hidden="true">
+            <svg class:list={['bar', { solid: solid(layer.name) }]}>
+              <rect width={funnel(index)} height="100%"></rect>
+            </svg>
+          </td>
+          <td class="shape">{shapeOf(layer)}</td>
+        </tr>)}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">parameters</th>
+          <td class="bar-cell" aria-hidden="true"></td>
+          <td class="shape">{count(parameters)}</td>
+        </tr>
+      </tfoot>
+    </table>
 
-      <svg
-        class="diagram"
-        viewBox={`0 0 ${diagramWidth} ${boxHeight + 16}`}
-        width={diagramWidth}
-        height={boxHeight + 16}
-        aria-hidden="true"
-      >
-        {boxes.map(box => <g>
-          <rect
-            class:list={['box', { solid: box.solid }]}
-            x={box.x}
-            y="8"
-            width={boxWidth}
-            height={boxHeight}
-          ></rect>
-          <text class:list={['box-name', { 'on-solid': box.solid }]} x={box.centre} y="32"
-            >{box.name}</text
-          >
-          <text class:list={['box-shape', { 'on-solid': box.solid }]} x={box.centre} y="52"
-            >{box.shape}</text
-          >
-        </g>)}
-        {boxes.slice(0, -1).map(box => (
-          <path
-            class="arrow"
-            d={`M${box.x + boxWidth + 5} 36 H${box.x + boxWidth + boxGap - 5} M${box.x + boxWidth + boxGap - 11} 31.5 L${box.x + boxWidth + boxGap - 5} 36 L${box.x + boxWidth + boxGap - 11} 40.5`}
-          ></path>
-        ))}
-      </svg>
+    <p class="diagram-note">
+      Counted from the architecture. ReLU after each convolution, then 2&nbsp;×&nbsp;2 max pooling.
+    </p>
+  </ProjectSection>
 
-      <table class="layers">
-        <caption class="vh">
-          The network, layer by layer
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">layer</th>
-            <td class="bar-cell" aria-hidden="true"></td>
-            <th scope="col" class="shape">output</th>
-          </tr>
-        </thead>
-        <tbody>
-          {layers.map((layer, index) => <tr>
-            <th scope="row">{layer.name}</th>
-            <td class="bar-cell" aria-hidden="true">
-              <svg class:list={['bar', { solid: solid(layer.name) }]}>
-                <rect width={funnel(index)} height="100%"></rect>
-              </svg>
-            </td>
-            <td class="shape">{shapeOf(layer)}</td>
-          </tr>)}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">parameters</th>
-            <td class="bar-cell" aria-hidden="true"></td>
-            <td class="shape">{count(parameters)}</td>
-          </tr>
-        </tfoot>
-      </table>
-
-      <p class="diagram-note">
-        {count(parameters)} parameters, counted from the architecture. ReLU after each convolution,
-        then 2 × 2 max pooling.
-      </p>
-    </div>
-  </Band>
-
-  <Band ground="paper" labelledby="training-title">
-    <div class="container">
-      <SectionHeading id="training-title" kicker="02 · where it is" title="Where it is" />
-
-      <p class="section-lead">
-        Training so far is the dense head only, per-sample SGD on top of fixed random conv features.
-        The commit log has the run as it happened, including the commit where the loss got worse.
-      </p>
-    </div>
-  </Band>
+  <ProjectSection id="training-title" title="Where it is">
+    <p class="section-lead">
+      Training so far is the dense head only, per-sample SGD on top of fixed random conv features.
+      The commit log has the run as it happened, including the commit where the loss got worse.
+    </p>
+  </ProjectSection>
 
   <NextProject current="mnist" />
 </Base>
 
 <style>
-  .artifact {
-    position: relative;
-  }
-  
-  .tape-corner {
-    inset-block-start: calc(var(--space-xs) * -1);
-    inset-inline-start: calc(var(--space-l) * -1);
-    rotate: -30deg;
-  }
-  
-  .tape-edge {
-    display: none;
-    inset-block-end: var(--space-3xl);
-    inset-inline-end: calc(var(--space-l) * -1);
-    rotate: 25deg;
-  }
-  
   .section-lead {
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-m);
     color: var(--fg-body);
   }
   
-  .diagram {
-    display: none;
-    max-inline-size: 100%;
-    margin-block-start: var(--space-xl);
-    block-size: auto;
-  }
-  
-  .box {
-    fill: none;
-    stroke: var(--color-text);
-    stroke-width: var(--rule-row);
-  }
-  
-  .box.solid {
-    fill: var(--color-ground-ink);
-  }
-  
-  .box-name,
-  .box-shape {
-    font-family: var(--font-mono);
-    text-anchor: middle;
-  }
-  
-  .box-name {
-    fill: var(--color-text);
-    font-size: var(--size-mono);
-  }
-  
-  .box-shape {
-    fill: var(--color-text-caption);
-    font-size: var(--size-mono-small);
-  }
-  
-  .box-name.on-solid {
-    fill: var(--color-text-on-ink);
-  }
-  
-  .box-shape.on-solid {
-    fill: var(--color-text-on-ink-muted);
-  }
-  
-  .arrow {
-    fill: none;
-    stroke: var(--color-text-caption);
-    stroke-width: var(--rule-row);
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  
   .layers {
     inline-size: 100%;
-    margin-block-start: var(--space-xl);
-    border-block-start: var(--rule-major) solid var(--color-text);
+    max-inline-size: var(--layout-prose-max);
     border-collapse: collapse;
     font-family: var(--font-mono);
     font-size: var(--size-mono);
@@ -218,20 +91,24 @@ const boxes = layers.map((layer, index) => {
   
   .layers th,
   .layers td {
-    padding-block: var(--space-s);
+    padding-block: var(--space-xs);
     text-align: start;
     vertical-align: baseline;
   }
   
   .layers tr {
+    border-block-start: var(--rule-row) solid var(--color-rule-light);
+  }
+  
+  .layers tfoot tr {
     border-block-end: var(--rule-row) solid var(--color-rule-light);
   }
   
   .layers thead th,
   .layers thead td {
-    padding-block: var(--space-xs);
     color: var(--color-text-caption);
-    font-size: var(--size-mono-small);
+    font-family: var(--font-body);
+    font-size: var(--size-label);
     font-weight: 400;
   }
   
@@ -242,7 +119,8 @@ const boxes = layers.map((layer, index) => {
   
   .layers tfoot th {
     color: var(--color-text);
-    font-weight: 700;
+    font-family: var(--font-body);
+    font-weight: 600;
   }
   
   .layers .shape {
@@ -259,129 +137,18 @@ const boxes = layers.map((layer, index) => {
     display: block;
     inline-size: 100%;
     max-inline-size: var(--space-2xl);
-    block-size: var(--space-2xs);
+    block-size: var(--space-3xs);
     fill: var(--color-rule-light);
   }
   
   .bar.solid {
-    fill: var(--color-amber);
+    fill: var(--color-text);
   }
   
   .diagram-note {
+    max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-m);
-    color: var(--color-text-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-note);
-    font-style: italic;
-  }
-  
-  .section-head {
-    display: grid;
-    gap: var(--space-2xs);
-  }
-  
-  .head-label {
-    color: var(--color-text-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
-  }
-  
-  .training {
-    display: grid;
-    gap: var(--space-2xl);
-    align-items: start;
-  }
-  
-  .facts {
-    display: grid;
-    margin-block-start: var(--space-xl);
-    border-block-start: var(--rule-major) solid var(--color-text);
-  }
-  
-  .fact {
-    display: grid;
-    gap: var(--space-3xs);
-    padding-block: var(--space-s);
-    border-block-end: var(--rule-row) solid var(--color-rule-light);
-  }
-  
-  .fact-label {
-    color: var(--color-text-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
-  }
-  
-  .fact-value {
-    margin: 0;
-    color: var(--color-text);
+    color: var(--fg-caption);
     font-size: var(--size-small);
-  }
-  
-  .classes-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
-    justify-content: space-between;
-    margin-block-start: var(--space-m);
-    padding-block-start: var(--space-m);
-    border-block-start: var(--rule-row) solid var(--color-text);
-    color: var(--color-text);
-    font-family: var(--font-display);
-    font-size: var(--size-h2);
-    line-height: 1;
-    letter-spacing: var(--tracking-h4);
-  }
-  
-  .classes-note {
-    margin-block-start: var(--space-m);
-    color: var(--color-text-secondary);
-    font-family: var(--font-mono);
-    font-size: var(--size-note);
-    font-style: italic;
-  }
-  
-  @media (width >= 48rem) {
-    .section-head {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: var(--space-l);
-      align-items: baseline;
-    }
-  
-    .fact {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-      gap: var(--space-m);
-      align-items: baseline;
-    }
-  }
-  
-  @media (width >= 64rem) {
-    .tape-edge {
-      display: block;
-    }
-  
-    .training {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    }
-  }
-  
-  /* The pipeline needs its own width to stay legible; below that the table carries it. */
-  @media (width >= 75rem) {
-    .diagram {
-      display: block;
-    }
-  
-    .layers {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      margin: -1px;
-      padding: 0;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-      border: 0;
-    }
   }
 </style>

@@ -93,13 +93,13 @@ export const projects: Project[] = [
     name: 'pdf-redactor',
     kind: 'a benchmark task',
     tagline:
-      'A Terminal-Bench task Claude Opus 5.5 and GPT-6 Sol failed on every run, each sure it had passed.',
+      'A task submitted to Terminal-Bench 3. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) failed it on every run, each sure it had passed.',
     summary:
-      "A task written to Terminal-Bench 3's spec: redact court filings so nothing under the box is recoverable and nothing else changes. Claude Code and Codex scored 0 on all six runs. Each agent tested its own redactor and stopped believing it had passed.",
+      'A task submitted to Terminal-Bench 3: redact court filings so nothing under the box is recoverable and nothing else changes. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on all six runs. Each agent tested its own redactor, got a clean result, and stopped with names still recoverable.',
     specs: [
       { label: 'graded on', value: `${pdfRedactor.documents} hidden documents, one miss fails` },
       { label: 'given', value: `a written policy and ${pdfRedactor.samples} sample filings` },
-      { label: 'agents', value: 'Claude Code and Codex, three runs each' },
+      { label: 'agents', value: 'Claude Code (Opus 5.5) and Codex (GPT-6 Sol), three runs each' },
       {
         label: 'best run',
         value: `${Math.max(...pdfRedactor.attempts[0].passed)} of ${pdfRedactor.documents}`,
