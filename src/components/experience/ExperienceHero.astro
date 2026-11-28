@@ -20,16 +20,16 @@ const contacts = [
     <div class="intro">
       <h1 class="vh">{site.name} · Experience</h1>
       <p class="display" data-motion>
-        <span class="line">Where I've</span>
+        <span class="line">Where I’ve</span>
         <span class="line">worked, and</span>
-        <span class="line">what I built</span>
+        <span class="line">what I shipped</span>
         <span class="line">there.</span>
       </p>
       <p class="lead">
         Full-stack engineer at {site.employer.name} since {monthYearLong(current.startDate)}. Before
         that I was at FYCLabs, a studio that builds products for startups. I worked with the
         founders and the people using what we shipped, and built the frontend, the backend and the
-        pipeline.
+        pipeline that put it in production.
       </p>
       <ul class="contacts">
         {contacts.map(({ label, href }, index) => <li>

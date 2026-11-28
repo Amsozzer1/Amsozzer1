@@ -44,7 +44,7 @@ const stat = [
 <Base page="project" seo={routeSeo('/projects/plusweb')}>
   <ProjectHero
     project={project}
-    lead="An Express-style HTTP framework in C++17, on a libuv event loop and the llhttp parser."
+    lead="An Express-style HTTP framework in C++17, written to learn what sits between app.get() and a socket."
     highlight="C++17"
     intro={`${project.registry ? `Published in Microsoft\u2019s ${project.registry.name} registry. ` : ''}One event loop handles every connection, requests resolve through a segment trie keyed on method and path, and no connection went unanswered at any concurrency tested, including the ${starved.connections} where Express left ${starved.express} waiting.`}
   >
