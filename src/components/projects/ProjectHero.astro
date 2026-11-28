@@ -7,12 +7,13 @@ interface Props {
   project: Project;
   lead: string;
   highlight?: string;
-  intro: string;
-  kicker?: string;
+  intro?: string;
+  // How the thing was made, said before anything it claims: a label, then the plain account.
+  provenance?: { label: string; text: string };
   secondary?: { href: string; label: string };
 }
 
-const { project, lead, highlight = '', intro, kicker, secondary } = Astro.props;
+const { project, lead, highlight = '', intro, provenance, secondary } = Astro.props;
 
 // The lead arrives as text, not as a slot: the highlight has to be styled here, and scoped styles
 // never reach markup a page passes in.
@@ -20,20 +21,27 @@ const at = highlight ? lead.indexOf(highlight) : -1;
 const hasFigure = Astro.slots.has('figure');
 // The same marker ArrowLink puts on a link that leaves the site.
 const leaves = secondary ? /^https?:\/\//.test(secondary.href) : false;
+
+const and = (parts: string[]) =>
+  parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
 ---
 
+{/* Graph paper is the drawing area, so a hero gets it only when it holds a drawing. */}
 <Band
   ground="paper"
-  graph
+  graph={hasFigure}
   labelledby="project-title"
   class:list={['project-hero', { 'with-figure': hasFigure }]}
   data-motion-hero
 >
   <div class="container hero-inner">
-    <div class="hero-text">
+    <div class="hero-head">
       <a class="back-link" href="/#projects">back to projects</a>
       <h1 id="project-title" class="title" data-shared-title={project.slug}>{project.name}</h1>
-      {kicker && <p class="kicker">{kicker}</p>}
+      {provenance && <p class="provenance">
+        <strong class="provenance-label">{provenance.label}<span class="vh">:</span></strong>
+        {provenance.text}
+      </p>}
       <p class="lead">
         {at === -1
           ? lead
@@ -43,10 +51,16 @@ const leaves = secondary ? /^https?:\/\//.test(secondary.href) : false;
               lead.slice(at + highlight.length),
             ]}
       </p>
-      <p class="intro">{intro}</p>
-      <ul class="stack" aria-label="Built with">
-        {project.stack.map(item => <li>{item}</li>)}
-      </ul>
+    </div>
+    {hasFigure && <div class="hero-figure">
+      <slot name="figure" />
+    </div>}
+    <div class="hero-body">
+      {intro && <p class="intro">{intro}</p>}
+      <p class="materials">
+        <span class="materials-label">Built with</span>
+        {and(project.stack)}
+      </p>
       <ul class="actions">
         <li>
           <a class="source" href={project.repo}
@@ -61,9 +75,6 @@ const leaves = secondary ? /^https?:\/\//.test(secondary.href) : false;
         </li>}
       </ul>
     </div>
-    {hasFigure && <div class="hero-figure">
-      <slot name="figure" />
-    </div>}
   </div>
 </Band>
 <AmberRule class="hero-rule" />
@@ -80,7 +91,7 @@ const leaves = secondary ? /^https?:\/\//.test(secondary.href) : false;
   
   .hero-inner {
     display: grid;
-    row-gap: var(--space-xl);
+    row-gap: var(--space-l);
   }
   
   .back-link {
@@ -104,11 +115,17 @@ const leaves = secondary ? /^https?:\/\//.test(secondary.href) : false;
     margin-block-start: var(--space-m);
   }
   
-  .kicker {
+  .provenance {
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-s);
-    color: var(--fg-caption);
+    color: var(--fg-secondary);
     font-size: var(--size-small);
+  }
+  
+  .provenance-label {
+    margin-inline-end: var(--space-2xs);
+    color: var(--fg);
+    font-weight: 600;
   }
   
   .lead {
@@ -128,21 +145,20 @@ const leaves = secondary ? /^https?:\/\//.test(secondary.href) : false;
   
   .intro {
     max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-m);
+    margin-block-end: var(--space-m);
     color: var(--fg-secondary);
   }
   
-  .stack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3xs) var(--space-s);
-    margin-block-start: var(--space-m);
-    padding: 0;
+  /* A drawing's materials note: one line of plain words, quieter than the intro above it. */
+  .materials {
+    max-inline-size: var(--layout-prose-max);
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
+  }
+  
+  .materials-label {
+    margin-inline-end: var(--space-2xs);
     color: var(--fg-caption);
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
-    list-style: none;
   }
   
   .actions {
@@ -197,20 +213,32 @@ const leaves = secondary ? /^https?:\/\//.test(secondary.href) : false;
     text-decoration-color: currentcolor;
   }
   
+  /* A view on a drawing sheet sits on clear paper, so the grid stops a little short of its marks. The negative margin keeps the view's own edge on the text's. */
   .hero-figure {
     min-inline-size: 0;
+    margin-inline: calc(var(--space-s) * -1);
+    padding: var(--space-s);
+    background-color: var(--color-ground-paper);
   }
   
-  /* Desktop: the text on the left and the code beside it, starting level with the lead. */
+  /* Phones read the drawing right after the lead, before the longer intro. Desktop puts it beside the text, starting level with the lead. */
   @media (width >= 64rem) {
     .with-figure .hero-inner {
       grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+      grid-template-rows: auto 1fr;
       column-gap: var(--space-3xl);
       align-items: start;
     }
   
+    .with-figure .hero-head,
+    .with-figure .hero-body {
+      grid-column: 1;
+    }
+  
     .hero-figure {
-      padding-block-start: calc(var(--layout-target-min) + var(--space-m) + var(--space-xl));
+      grid-row: 1 / span 2;
+      grid-column: 2;
+      margin-block-start: calc(var(--layout-target-min) + var(--space-m) + var(--space-l));
     }
   }
 </style>

@@ -45,6 +45,16 @@ app.serve();</code></pre>
     </CodeFigure>
   </ProjectHero>
 
+  <ProjectSection id="express-title" title="Throughput as the route table grows">
+    <p class="section-lead">
+      Same machine, same handlers, the same load pointed at both. Go from {spell(smallest.routes)}
+      routes to {spell(largest.routes)} and Express falls from {count(expressStart)} requests a
+      second to {count(largest.express)}. PlusWeb barely moves: Express scans its route table on
+      every request, and PlusWeb walks a trie.
+    </p>
+    <ExpressComparison />
+  </ProjectSection>
+
   <ProjectSection id="parts-title" title="What I wrote, and what I swapped out">
     <p class="section-lead">
       Express hands you <code>app.get(path, handler)</code> and hides everything under it. I wanted
@@ -55,16 +65,6 @@ app.serve();</code></pre>
       parser didn&rsquo;t help with that. What&rsquo;s still mine: the segment trie that routes, the
       middleware chain with <code>next()</code>, and the request and response API.
     </p>
-  </ProjectSection>
-
-  <ProjectSection id="express-title" title="Throughput as the route table grows">
-    <p class="section-lead">
-      Same machine, same handlers, the same load pointed at both. Go from {spell(smallest.routes)}
-      routes to {spell(largest.routes)} and Express falls from {count(expressStart)} requests a
-      second to {count(largest.express)}. PlusWeb barely moves: Express scans its route table on
-      every request, and PlusWeb walks a trie.
-    </p>
-    <ExpressComparison />
   </ProjectSection>
 
   <ProjectSection id="playground-title" sectionId="playground" title="Try the router">

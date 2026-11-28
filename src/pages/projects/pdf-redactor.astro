@@ -66,17 +66,28 @@ const notes = [
 <Base page="project" seo={routeSeo('/projects/pdf-redactor')}>
   <ProjectHero
     project={project}
-    lead="A task I submitted to Terminal-Bench 3. Every agent failed it while its own tests said it had passed."
+    provenance={{ label: 'Status', text: 'Submitted to Terminal-Bench 3, under review.' }}
+    lead="A benchmark task every agent failed while its own tests said it had passed."
     highlight="its own tests"
-    intro={`The agent gets a written redaction policy, ${spell(samples)} sample filings and one job: build redact.py so every listed name ends up under an opaque black box, nothing under the box can be recovered, and nothing else on the page changes. It is graded on ${documents} hidden documents made the ways real filings get made: word-processor exports, scans with OCR layers, filled-in forms, tagged reports and old print-driver PDFs. One miss anywhere fails the run.`}
   >
-    <RedactionDetail slot="figure" />
+    <RedactionDetail slot="figure" kind="fig." n={1} />
   </ProjectHero>
+
+  <ProjectSection id="task-title" title="The task">
+    <p class="section-lead">
+      The agent gets a written redaction policy, {spell(samples)} sample filings and one job: build
+      <code>redact.py</code> so every listed name ends up under an opaque black box, nothing under
+      the box can be recovered, and nothing else on the page changes. It is graded on {documents}
+      hidden documents made the ways real filings get made: word-processor exports, scans with OCR
+      layers, filled-in forms, tagged reports and old print-driver PDFs. One miss anywhere fails the
+      run.
+    </p>
+  </ProjectSection>
 
   <ProjectSection id="runs-title" title="The runs">
     <TableScroll
       label="Every run and its score"
-      fig={1}
+      fig={2}
       caption={`Claude Code and Codex, ${spell(attempts[0].runs)} runs each. A run scores 1 only if all ${documents} documents pass.`}
     >
       <table class="table">
@@ -91,17 +102,15 @@ const notes = [
         <tbody>
           {rows.map(row => <tr>
             <th scope="row">
-              {row.name}
+              <span class="agent">
+                {row.name}
+                {row.note && <Callout n={row.note} label={` (note ${row.note})`} />}
+              </span>
               {row.detail && <span class="detail">{row.detail}</span>}
             </th>
             <td class="num runs" data-label="runs">{row.runs}</td>
             <td class="passed" data-label="documents passed">{row.passed}</td>
-            <td class="num score" data-label="score">
-              <span class="scored">
-                {row.score}
-                {row.note && <Callout n={row.note} label={` (note ${row.note})`} />}
-              </span>
-            </td>
+            <td class="num score" data-label="score">{row.score}</td>
           </tr>)}
         </tbody>
       </table>
@@ -214,11 +223,9 @@ const notes = [
     color: var(--fg-body);
   }
   
-  /* The score is the result the figure exists for, so it is the strongest value in every row at every width. */
+  /* The score is what the figure exists for, so it takes full ink; one weight for every value, as the caption says nothing a weight could stand for. */
   .table tbody .score {
     color: var(--fg);
-    font-size: var(--size-body);
-    font-weight: 700;
   }
   
   /* Narrow screens: one block per run, the score beside the agent's name so the 0 the page is about is never off-screen. The header row stays for screen readers. */
@@ -282,11 +289,11 @@ const notes = [
     }
   }
   
-  /* A balloon beside a zero refers to the note under the table with the same number. The score comes first in the source so it is read first; the balloon is drawn to its left so the scores keep one column. */
-  .scored {
+  /* A balloon follows the name of the row its note is about, never a number, so it can't be read as a digit. */
+  .agent {
     display: inline-flex;
-    flex-direction: row-reverse;
-    gap: var(--space-xs);
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-xs);
     align-items: center;
   }
   

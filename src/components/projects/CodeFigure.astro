@@ -9,6 +9,9 @@ interface Props {
 }
 
 const { title, meta, note, code = false, class: className, ...rest } = Astro.props;
+// Aligned code scrolls sideways instead of wrapping, and a region that scrolls has to take focus
+// or a keyboard can never reach its cut-off end.
+const scrollFocus = 0;
 ---
 
 <figure class:list={['code-figure', className]} {...rest}>
@@ -16,9 +19,9 @@ const { title, meta, note, code = false, class: className, ...rest } = Astro.pro
     {code ? <code class="title" translate="no">{title}</code> : <span class="title">{title}</span>}
     {meta && <span class="meta">{meta}</span>}
   </figcaption>
-  <div class="body" translate="no">
+  <section class="body" translate="no" aria-label={title} tabindex={scrollFocus}>
     <slot />
-  </div>
+  </section>
   {note && <p class="note">{note}</p>}
 </figure>
 
@@ -54,15 +57,18 @@ const { title, meta, note, code = false, class: className, ...rest } = Astro.pro
     font-family: var(--font-mono);
     font-size: var(--size-code);
     line-height: var(--leading-code);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
   }
   
-  /* Long lines wrap instead of scrolling, so nothing is cut off at 320px and no extra tab stop is needed. */
+  /* Columns lined up with spaces only mean something unwrapped, so a long line scrolls at 320px. */
   .body :global(pre) {
+    inline-size: max-content;
+    min-inline-size: 100%;
     margin: 0;
     font-size: inherit;
     line-height: inherit;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    white-space: pre;
   }
   
   .body :global(.muted) {

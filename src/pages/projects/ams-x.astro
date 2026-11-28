@@ -34,7 +34,22 @@ const specs = [
     project={project}
     lead="An open filament system that drives a Bambu printer over its own local MQTT."
     intro={`Bambu’s own AMS holds ${stockSpools} slots, ${hubSlots} with the hub, and every slot is Bambu hardware. Past that, a material change means a person at the printer. Bambu doesn’t document the local protocol. Community notes cover part of it, and I confirmed the rest on my own A1 mini and P1S.`}
-  />
+  >
+    <figure slot="figure" class="sequence">
+      <figcaption class="sequence-caption">
+        <FigLabel n={1}
+          >One swap, in order. It starts again at 1 on the plan’s next material change.</FigLabel
+        >
+      </figcaption>
+      <ol class="steps">
+        {swapSteps.map((step, position) => <li class="step">
+          <Callout n={position + 1} label={`Step ${position + 1}: `} />
+          <code class="step-key">{step.key}</code>
+          <span class="step-actor">{step.actor}</span>
+        </li>)}
+      </ol>
+    </figure>
+  </ProjectHero>
 
   <ProjectSection id="slots-title" title="Swapping spools instead of adding slots">
     <p class="section-lead">
@@ -73,9 +88,9 @@ const specs = [
 
   <ProjectSection id="swap-title" title="Each step waits to be confirmed">
     <p class="section-lead">
-      One swap is {spell(states.length)} states. The server sends one message at a time and moves on
-      only when the machine’s own report says that state’s guard holds, never because time has
-      passed.
+      One swap is the {spell(states.length)} states in fig. 1. The server sends one message at a
+      time and moves on only when the machine’s own report says that state’s guard holds, never
+      because time has passed.
     </p>
     <p class="section-lead">
       The timers are in the module firmware. Each leg of a filament move has its own timeout, so a
@@ -83,19 +98,6 @@ const specs = [
       a load is only a timer.
     </p>
     {/* @TODO: numbers pass - print each state's duration here once a full swap has been filmed and timed */}
-    <figure class="sequence">
-      <ol class="steps">
-        {swapSteps.map((step, position) => <li class="step">
-          <Callout n={position + 1} />
-          <code class="step-key">{step.key}</code>
-          <span class="step-actor">{step.actor}</span>
-        </li>)}
-      </ol>
-      <figcaption class="sequence-caption">
-        <FigLabel n={1} />One swap, in order. It starts again at 1 on the plan’s next material
-        change.
-      </figcaption>
-    </figure>
     {/* @TODO: film a swap cycle and put the player back */}
     <p class="footage">A filmed swap, timed state by state, is coming.</p>
   </ProjectSection>
@@ -196,9 +198,10 @@ const specs = [
   
   .sequence {
     max-inline-size: var(--layout-prose-max);
-    margin: var(--space-l) 0 0;
+    margin: 0;
   }
   
+  /* The caption's hairline already opens the figure, so the first step draws no rule of its own. */
   .steps {
     margin: 0;
     padding: 0;
@@ -225,6 +228,10 @@ const specs = [
     border-inline-start: var(--rule-row) solid var(--color-text);
   }
   
+  .step:first-child {
+    border-block-start: 0;
+  }
+  
   .step:first-child::before {
     inset-block-start: 50%;
   }
@@ -236,14 +243,6 @@ const specs = [
   .step :global(.callout) {
     position: relative;
     background-color: var(--color-ground-paper);
-  }
-  
-  .sequence-caption {
-    margin-block-start: var(--space-xs);
-    color: var(--fg-caption);
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
   }
   
   .step-key {
