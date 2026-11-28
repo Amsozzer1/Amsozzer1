@@ -1,0 +1,218 @@
+---
+import { curlLine } from '@src/components/demos/AgentView/_helpers/agentView.consts';
+import { site } from '@src/data/site';
+
+interface Props {
+  page: string;
+  twin: string;
+  class?: string;
+}
+
+const { page, twin, class: className } = Astro.props;
+---
+
+<agent-view class:list={['agent-view', className]} data-page={page} data-twin={twin}>
+  {/* Without the script there is no switch, only the link to the same Markdown. noscript also
+  keeps the link out of that Markdown, which would otherwise point at itself. */}
+  <div class="switch" data-av="fallback">
+    <noscript><a class="fallback" href={twin}>Read the Markdown an agent gets</a></noscript>
+  </div>
+
+  <div class="stage" data-av="stage">
+    <div class="human" id="agent-view-human" data-av="human">
+      <slot />
+    </div>
+  </div>
+
+  <p class="vh" role="status" aria-live="polite" data-av="status"></p>
+
+  {/* Built only when the script runs, so the page's own Markdown never contains the control. */}
+  <template data-av="switch-template">
+    <div class="switch">
+      <span class="switch-label" id="agent-view-label">Read this page as</span>
+      <div class="tabs" role="tablist" aria-labelledby="agent-view-label">
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          id="agent-view-tab-person"
+          data-av="tab-person"
+          data-reader="person"
+          aria-selected="true"
+          aria-controls="agent-view-human"
+        >
+          a person
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          id="agent-view-tab-agent"
+          data-av="tab-agent"
+          data-reader="agent"
+          aria-selected="false"
+          aria-controls="agent-view-agent"
+          tabindex="-1"
+        >
+          an agent
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <template data-av="agent-template">
+    <div
+      class="agent"
+      id="agent-view-agent"
+      data-av="agent"
+      role="tabpanel"
+      aria-labelledby="agent-view-tab-agent"
+      hidden
+    >
+      <p class="request" translate="no"><code>{curlLine(`${site.url}${page}`)}</code></p>
+      <p class="note" data-av="loading" hidden>Fetching the Markdown…</p>
+      <p class="note" data-av="failed" hidden>
+        The Markdown did not load. <a href={twin}>Open {twin}</a> instead.
+      </p>
+      <div data-av="response" translate="no" hidden>
+        <pre class="headers" data-av="headers"></pre>
+        <pre class="body" data-av="body"></pre>
+      </div>
+    </div>
+  </template>
+</agent-view>
+
+<script>
+  import '@src/components/demos/AgentView/AgentView';
+</script>
+
+<style>
+  .agent-view {
+    display: grid;
+    row-gap: var(--space-l);
+  }
+  
+  .switch {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-xs);
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+    font-size: var(--size-small);
+    line-height: var(--leading-tight);
+  }
+  
+  .fallback {
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .fallback:hover {
+    text-decoration-color: var(--color-amber);
+  }
+  
+  .switch-label {
+    color: var(--fg-caption);
+  }
+  
+  .tabs {
+    display: flex;
+    gap: var(--space-2xs);
+  }
+  
+  /* The underline is the selection, so it never depends on color alone. */
+  .tab {
+    min-block-size: var(--layout-target-min);
+    padding: 0 var(--space-2xs);
+    border: 0;
+    border-block-end: var(--rule-figure) solid transparent;
+    background: none;
+    color: var(--fg-secondary);
+    line-height: var(--leading-tight);
+    touch-action: manipulation;
+  }
+  
+  .tab:hover {
+    border-block-end-color: var(--rule-color);
+    color: var(--fg);
+  }
+  
+  .tab:active {
+    border-block-end-color: var(--fg-caption);
+  }
+  
+  .tab[aria-selected='true'] {
+    border-block-end-color: var(--fg);
+    color: var(--fg);
+  }
+  
+  /* One box for both readers: the agent's text sits over the hidden copy, so nothing below moves. */
+  .stage {
+    position: relative;
+    max-inline-size: var(--layout-hero-max);
+  }
+  
+  .agent-view[data-reader='agent'] .human {
+    visibility: hidden;
+  }
+  
+  .agent {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding-block: var(--space-s);
+    border-block: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-body);
+    font-family: var(--font-mono);
+    font-size: var(--size-code);
+    line-height: var(--leading-mono);
+  }
+  
+  .agent[hidden] {
+    display: none;
+  }
+  
+  .request {
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+  
+  .request code {
+    font-size: inherit;
+  }
+  
+  .note {
+    margin-block-start: var(--space-s);
+    color: var(--fg-secondary);
+  }
+  
+  .headers,
+  .body {
+    font-size: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  
+  .headers {
+    margin-block-start: var(--space-xs);
+    color: var(--fg-caption);
+  }
+  
+  .body {
+    margin-block-start: var(--space-s);
+    padding-block-start: var(--space-s);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+  }
+  
+  @media (prefers-reduced-motion: no-preference) {
+    .agent:not([hidden]) {
+      animation: agent-view-in 180ms var(--motion-ease-slide);
+    }
+  }
+  
+  @keyframes agent-view-in {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

@@ -1,0 +1,132 @@
+---
+import Band from '@src/components/Band.astro';
+import { groups } from '@src/components/home/_helpers/receipts.consts';
+
+const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+
+<Band ground="paper" id="projects" labelledby="receipts-title" class="receipts">
+  <div class="container">
+    <h2 id="receipts-title" class="title">Work I can point to</h2>
+
+    <div class="groups">
+      {groups.map(({ label, receipts }) => <section
+        class="group"
+        aria-labelledby={`receipts-${slug(label)}`}
+      >
+        <h3 class="label" id={`receipts-${slug(label)}`}>{label}</h3>
+        <ul class="items">
+          {receipts.map(({ name, href, line, code, links }) => <li class="item">
+            <a class="name" href={href}>{name}</a>
+            <p class="line">
+              {line}
+              {code && (
+                <>
+                  {' '}
+                  <code translate="no">{code}</code>
+                </>
+              )}
+              {links?.map(link => (
+                <>
+                  {' '}
+                  <a class="more" href={link.href}>{link.label}</a>
+                </>
+              ))}
+            </p>
+          </li>)}
+        </ul>
+      </section>)}
+    </div>
+  </div>
+</Band>
+
+<style>
+  .receipts {
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  
+  .title {
+    font-size: var(--size-h3);
+    letter-spacing: var(--tracking-h3);
+  }
+  
+  .groups {
+    margin-block-start: var(--space-l);
+    border-block-end: var(--rule-row) solid var(--rule-color);
+  }
+  
+  /* A rule between groups, only space between the items in one: two levels without a box. */
+  .group {
+    display: grid;
+    row-gap: var(--space-s);
+    padding-block: var(--space-m) var(--space-l);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .label {
+    color: var(--fg-caption);
+    font-family: var(--font-body);
+    font-size: var(--size-small);
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: normal;
+  }
+  
+  .items {
+    display: grid;
+    row-gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  
+  .item {
+    display: grid;
+    row-gap: var(--space-3xs);
+  }
+  
+  .name {
+    justify-self: start;
+    font-family: var(--font-display);
+    font-size: var(--size-h4);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-h4);
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .name:hover {
+    text-decoration-color: var(--color-amber);
+  }
+  
+  .line {
+    max-inline-size: var(--layout-prose-max);
+    color: var(--fg-body);
+    font-size: var(--size-small);
+  }
+  
+  .line code {
+    color: var(--fg);
+  }
+  
+  .more {
+    color: var(--fg-secondary);
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .more:hover {
+    color: var(--fg);
+    text-decoration-color: var(--color-amber);
+  }
+  
+  @media (width >= 64rem) {
+    .group {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
+      column-gap: var(--space-2xl);
+      padding-block: var(--space-m);
+    }
+  
+    .label {
+      padding-block-start: var(--space-3xs);
+    }
+  }
+</style>
