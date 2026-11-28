@@ -67,9 +67,10 @@ export const routes = {
   },
   '/projects/pdf-redactor': {
     name: 'pdf-redactor',
-    title: 'pdf-redactor · a task submitted to Terminal-Bench 3 · Ahmed Sozzer',
+    // Under html-validate's 70-character title limit only without the name suffix.
+    title: 'pdf-redactor · submitted to Terminal-Bench 3, under review',
     description:
-      'Submitted to Terminal-Bench 3: redact court filings so nothing under the box survives. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on every run.',
+      'Submitted to Terminal-Bench 3, under review: redact court filings so nothing under the box survives. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on every run.',
     schema: 'WebPage',
     card: {
       kicker: '03 · pdf-redactor',
@@ -131,18 +132,18 @@ export const routes = {
   },
   '/about': {
     name: 'About',
-    title: 'About · how I work, and how I got here · Ahmed Sozzer',
+    title: 'About · how I got here · Ahmed Sozzer',
     description:
-      'How Ahmed Sozzer works with coding agents, where he has seen their code fail, and the checks he built for it. Then the road from Pakistan to Illinois.',
+      'Ahmed Sozzer\u2019s road from Pakistan to a two-year college in Illinois, paid for with his own shifts, then a CS degree from UIUC and his first job.',
     schema: 'ProfilePage',
-    card: { kicker: 'about', headline: 'How I work, and how I got here.' },
-    sources: ['src/pages/about.astro', 'src/data/facts.ts'],
+    card: { kicker: 'about', headline: 'How I got here.' },
+    sources: ['src/pages/about.astro', 'src/data/facts.ts', 'src/data/resume.json'],
   },
   '/how-i-work': {
     name: 'How I work',
     title: 'How I work with coding agents, shown on this site · Ahmed Sozzer',
     description:
-      'The setup coding agents work in on this site, quoted from its public repo: the AGENTS.md rules, the CI gates every change passes, and one real catch.',
+      'How Ahmed Sozzer works with coding agents: the AGENTS.md rules and CI gates on this site\u2019s public repo, and what a hidden test caught that theirs missed.',
     schema: 'WebPage',
     card: {
       kicker: 'how i work',
@@ -151,6 +152,7 @@ export const routes = {
     sources: [
       'src/pages/how-i-work.astro',
       'src/components/howiwork/Excerpt.astro',
+      'src/data/facts.ts',
       'AGENTS.md',
       'CLAUDE.md',
       '.github/workflows/ci.yml',

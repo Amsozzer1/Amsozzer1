@@ -15,7 +15,7 @@ const contacts = [
 ];
 ---
 
-<Band ground="paper" graph labelledby="experience-title" class="hero" data-motion-hero>
+<Band ground="paper" labelledby="experience-title" class="hero" data-motion-hero>
   <div class="container grid">
     <div class="intro">
       <h1 id="experience-title" class="headline" data-motion>
@@ -119,14 +119,16 @@ const contacts = [
     text-decoration-color: currentcolor;
   }
   
-  /* Desktop: copy left, the before-and-after rows on the right, every rule stopping at the content edge. */
   @media (width >= 64rem) {
     .hero {
       padding-block: var(--space-2xl);
     }
+  }
   
+  /* Wide desktop: copy left, the before-and-after rows on the right, every rule stopping at the content edge. Narrower than this, the headline's first line would break after two words, so the rows sit under the copy instead. */
+  @media (width >= 80rem) {
     .grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
       column-gap: var(--space-2xl);
       align-items: start;
     }

@@ -1,7 +1,7 @@
 ---
 interface Props {
   ground: 'paper' | 'body' | 'stone' | 'ink';
-  // Graph paper marks a drawing area: heroes only, never body sections.
+  // Graph paper sits behind a drawing, so only a hero that holds a figure turns it on.
   graph?: boolean;
   id?: string;
   labelledby?: string;

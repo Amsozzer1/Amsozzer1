@@ -25,7 +25,7 @@ const sheet = {
 
 <Base seo={seo} page="post" sheet={sheet}>
   <article class="post" aria-labelledby="post-title">
-    <header class="post-header graph-paper">
+    <header class="post-header">
       <div class="container">
         <nav class="crumbs" aria-label="Breadcrumb">
           <ol class="crumb-list">
@@ -106,7 +106,9 @@ const sheet = {
     letter-spacing: var(--tracking-small);
   }
   
+  /* The measure goes on each block instead of the column, so a wide figure can take the whole content column. */
   .post-body {
+    max-inline-size: none;
     padding-block: var(--space-2xl);
   }
   
@@ -131,6 +133,14 @@ const sheet = {
 
 <style is:global>
   /* Global because the post's Markdown renders outside this component's scope. */
+  .post-body > * {
+    max-inline-size: var(--layout-prose-max);
+  }
+  
+  .post-body > .wide {
+    max-inline-size: none;
+  }
+  
   .post-body h2 {
     margin-block-start: var(--space-2xl);
     font-size: var(--size-h3);
@@ -225,65 +235,168 @@ const sheet = {
     border-block-start: var(--rule-major) solid var(--fg);
   }
   
-  .post-body figcaption {
-    margin-block-start: var(--space-2xs);
-    color: var(--fg-caption);
+  /* Every figure, table or chart, opens the same way as the project pages: a hairline, then "fig. n" in ink and the caption beside it in grey. */
+  .post-body .post-figure {
+    margin-block: var(--space-l);
+  }
+  
+  .post-body .post-figure > figcaption:first-child {
+    margin-block: 0 var(--space-s);
+    padding-block-start: var(--space-xs);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-secondary);
     font-size: var(--size-label);
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-label);
   }
   
-  .post-body .bar-chart {
-    margin-block: var(--space-l);
+  .post-body .post-figure .fig-label {
+    margin-inline-end: var(--space-2xs);
+    white-space: nowrap;
   }
   
-  /* No viewBox: widths are percentages and heights are ems, so the type never scales with the column. Overflow stays visible so enlarged text runs into the gutter, not off the edge. */
-  .post-body .bar-chart-plot {
+  /* Exposure durations, drawn the way the home page draws the same study: thin bars, ended filled and still open as an outline, values in the text face. Bars are percent across and pixels down, so the lines stay hairline at every width. */
+  .post-body .duration-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-m);
+    align-items: center;
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .post-body .duration-swatch {
+    display: inline-block;
+    inline-size: var(--space-m);
+    block-size: var(--space-2xs);
+    margin-inline-end: var(--space-2xs);
+    border: var(--rule-row) solid var(--fg);
+    vertical-align: middle;
+  }
+  
+  .post-body .duration-swatch-ended {
+    background-color: var(--fg);
+  }
+  
+  .post-body :is(.duration-scale, .duration-bars) {
     display: block;
     inline-size: 100%;
     overflow: visible;
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
+    font-family: var(--font-body);
+    font-size: var(--size-label);
     font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-label);
   }
   
-  .post-body .bar-chart-plot text {
-    fill: var(--fg);
+  .post-body .duration-scale {
+    block-size: var(--space-m);
+    margin-block-start: var(--space-s);
   }
   
-  .post-body .bar-count {
+  .post-body .duration-scale line {
+    stroke: var(--fg-caption);
+    stroke-width: var(--rule-row);
+    shape-rendering: crispedges;
+  }
+  
+  .post-body .duration-scale use {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: var(--rule-figure);
+    stroke-linecap: square;
+  }
+  
+  .post-body .duration-scale text {
+    fill: var(--fg-secondary);
     dominant-baseline: central;
   }
   
-  .post-body .bar-chart-plot .bar-series {
-    fill: var(--fg-caption);
+  .post-body .duration-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   
-  /* Ended is solid and still open is a hairline outline, so the two never depend on color. */
-  .post-body .bar-ended {
+  .post-body .duration-row {
+    margin-block-start: var(--space-xs);
+  }
+  
+  .post-body .duration-bin {
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .post-body .duration-bars {
+    block-size: var(--space-m);
+    margin-block-start: var(--space-3xs);
+  }
+  
+  .post-body .duration-bars text {
     fill: var(--fg);
-    stroke: var(--fg);
-    stroke-width: var(--rule-row);
+    dominant-baseline: central;
   }
   
-  .post-body .bar-open {
+  .post-body .duration-ended {
+    fill: var(--fg);
+  }
+  
+  .post-body .duration-open {
     fill: none;
     stroke: var(--fg);
     stroke-width: var(--rule-row);
+    shape-rendering: crispedges;
+  }
+  
+  /* A leader from the bin the median falls in: its dot sits on the end of the bin's name, its line stops just short of the note. */
+  .post-body .duration-median {
+    display: inline-flex;
+    gap: var(--space-3xs);
+    align-items: center;
+    margin-inline-start: var(--space-3xs);
+    color: var(--fg);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+    vertical-align: baseline;
+  }
+  
+  .post-body .duration-leader {
+    position: relative;
+    inline-size: var(--layout-leader);
+    border-block-start: var(--rule-row) solid var(--fg-caption);
+  }
+  
+  .post-body .duration-leader::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(var(--space-3xs) / -2 - var(--rule-row) / 2);
+    inset-inline-start: 0;
+    inline-size: var(--space-3xs);
+    block-size: var(--space-3xs);
+    border-radius: 50%;
+    background-color: var(--fg);
   }
   
   @media (forced-colors: active) {
-    .post-body .bar-chart-plot :is(text, .bar-series) {
+    .post-body :is(.duration-bars, .duration-scale) text {
       fill: canvastext;
     }
   
-    .post-body .bar-ended {
+    .post-body .duration-ended {
       fill: canvastext;
+    }
+  
+    .post-body :is(.duration-open, .duration-scale line) {
       stroke: canvastext;
     }
   
-    .post-body .bar-open {
-      stroke: canvastext;
+    .post-body .duration-swatch-ended,
+    .post-body .duration-leader::before {
+      background-color: canvastext;
     }
   }
   
@@ -305,5 +418,41 @@ const sheet = {
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+  }
+  
+  /* Wide desktop: the label column every other sheet uses. Each section heading sits in it, level with the section's first paragraph; the text runs in the content column at the reading measure, and a wide figure takes the whole column. */
+  @media (width >= 80rem) {
+    .post-body {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
+      column-gap: var(--space-2xl);
+      align-items: start;
+    }
+  
+    .post-body > :not(h2) {
+      grid-column: 2;
+    }
+  
+    .post-body > h2 {
+      grid-column: 1;
+      grid-row: span 3;
+      letter-spacing: var(--tracking-h3);
+    }
+  
+    .post-body > h2,
+    .post-body > h2 + *,
+    .post-body > h2 + .post-figure {
+      margin-block-start: var(--space-2xl);
+    }
+  
+    /* Grid items keep both margins, so the figure's own space is enough. */
+    .post-body > .post-figure + :not(h2) {
+      margin-block-start: 0;
+    }
+  
+    .post-body > h2:first-child,
+    .post-body > h2:first-child + * {
+      margin-block-start: 0;
+    }
   }
 </style>

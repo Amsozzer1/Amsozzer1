@@ -3,6 +3,7 @@ import { facts } from '@src/data/facts';
 import { getPosts } from '@src/data/posts';
 import { listedProjects } from '@src/data/projects';
 import { postPath, routes, type RoutePath } from '@src/data/routes';
+import resume from '@src/data/resume.json';
 import { site } from '@src/data/site';
 import { absoluteUrl } from '@src/lib/seo/meta';
 
@@ -17,6 +18,23 @@ const { everReadable, stillReadable } = facts.supabaseStudy;
 const repos = facts.supabaseStudy.repos.toLocaleString('en-US');
 const rlsPost = postPath('how-often-public-supabase-repos-leave-a-table-readable');
 const redactorPost = postPath('writing-a-terminal-bench-task-frontier-agents-could-not-pass');
+
+// The stack line is picked from the résumé's skills, so it fails the build instead of drifting.
+const skills = resume.skills.flatMap(skill => skill.keywords);
+const coreStack = [
+  'TypeScript',
+  'React',
+  'Next.js',
+  'React Native',
+  'Node.js',
+  'PostgreSQL',
+  'Python',
+];
+const missing = coreStack.filter(name => !skills.includes(name));
+if (missing.length > 0) throw new Error(`resume.json skills no longer list ${missing.join(', ')}`);
+const [uiuc] = resume.education;
+const graduated = uiuc.endDate?.slice(0, 4);
+if (!graduated) throw new Error('resume.json has no graduation date for the first school');
 
 const tools = [
   {
@@ -45,9 +63,11 @@ export const GET: APIRoute = async () => {
     '',
     `${site.name} is a full-stack engineer at ${site.employer.name} in ${site.location.city}, ${site.location.region}. He builds with Claude Code every day, and much of his public work is about where AI-written code fails and the checks that catch it before production. Nothing on this site describes his work at ${site.employer.name}.`,
     '',
+    `Core stack: ${coreStack.join(', ')}. UIUC CS, ${graduated}.`,
+    '',
     'What the public record shows, with sources:',
     '',
-    `- Where agents break: [pdf-redactor](${absoluteUrl('/projects/pdf-redactor')}), a task he wrote and submitted to Terminal-Bench 3. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on all ${runs} runs. Each agent tested its own redactor, got a clean result and stopped with names still recoverable in the file. Write-up: ${absoluteUrl(redactorPost)}.`,
+    `- Where agents break: [pdf-redactor](${absoluteUrl('/projects/pdf-redactor')}), a task he wrote and submitted to Terminal-Bench 3, under review. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on all ${runs} runs. Each agent tested its own redactor, got a clean result and stopped with names still recoverable in the file. Write-up: ${absoluteUrl(redactorPost)}.`,
     `- Supabase row level security: a PR he had mostly vibe coded left one of his tables readable with the anon key. He then sampled ${repos} public Supabase repos and replayed their migrations in isolated containers. Of the repos with a commit that replayed, ${everReadable} had a table the anon key could read at some point. Of those whose latest commit replayed, ${stillReadable} still did. The write-up measures how common the leak is and does not attribute it to AI coding tools. Owners of repos still exposed were told privately before publishing: ${absoluteUrl(rlsPost)}.`,
     '- Checks he built: Lintel fails a pull request that leaves a Supabase table readable with the anon key, and firediff shows who gained or lost access when Firestore rules change. Both are under Tools below.',
     `- How he works: [How I work](${absoluteUrl('/how-i-work')}) uses this site's own repository as the example, with the AGENTS.md rules his coding agents work to and the CI gates every change passes before it deploys.`,
@@ -65,10 +85,13 @@ export const GET: APIRoute = async () => {
     `- Every page in one file: ${absoluteUrl('/llms-full.txt')}. The résumé as data: ${absoluteUrl('/resume.json')} (JSON Resume 1.3.1).`,
     '- robots.txt allows every crawler, AI crawlers included.',
     '',
-    '## Experience',
+    '## About',
     '',
     routeLink('/about'),
     routeLink('/how-i-work'),
+    '',
+    '## Experience',
+    '',
     routeLink('/experience'),
     link('Résumé (JSON Resume)', '/resume.json', 'the résumé as JSON Resume 1.3.1'),
     link('Résumé (PDF)', site.resumePdf, 'the same résumé as a PDF'),
