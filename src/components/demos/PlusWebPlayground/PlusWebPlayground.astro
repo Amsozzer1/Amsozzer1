@@ -13,7 +13,7 @@ const routes = routesFrom(source);
 ---
 
 <plusweb-playground class="playground" data-module={plusweb.base}>
-  <form class="request" data-pw="form">
+  <form class="request" action="#playground" data-pw="form">
     <label class="vh" for="playground-method">Method</label>
     <select id="playground-method" class="method" name="method" data-pw="method">
       {methods.map(method => <option value={method} selected={method === sampleRequest.method}>
@@ -35,10 +35,11 @@ const routes = routesFrom(source);
     <button type="submit" class="send">Match</button>
   </form>
 
-  <p class="result" data-pw="result" role="status">
-    <span class="match" data-pw="match">send a path</span>
+  <p class="result" data-pw="result">
+    <span class="match" data-pw="match">the router needs JavaScript</span>
     <span class="ns" data-pw="ns"></span>
   </p>
+  <p class="vh" role="status" data-pw="status"></p>
 
   <p class="examples">
     Try
@@ -93,6 +94,10 @@ const routes = routesFrom(source);
     margin-block-start: var(--space-l);
   }
   
+  .routes {
+    min-inline-size: 0;
+  }
+  
   .bar {
     display: flex;
     gap: var(--space-s);
@@ -118,13 +123,21 @@ const routes = routesFrom(source);
     color: var(--fg);
     font-family: var(--font-mono);
   
-    /* 16px minimum, so iOS does not zoom when the field takes focus. */
+    /* 16px on touch screens, so iOS does not zoom on focus. A route is wider than a phone at that size, so lines wrap and the field grows to fit them. */
     font-size: var(--size-body);
     line-height: var(--leading-code);
-    white-space: pre;
-    overflow-wrap: normal;
-    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    field-sizing: content;
     resize: vertical;
+  }
+  
+  /* With a mouse there is no focus zoom, so the routes take the same size as the code in the hero. */
+  @media (pointer: fine) {
+    .source {
+      padding: var(--space-xs) var(--space-s);
+      font-size: var(--size-code);
+    }
   }
   
   .trie {

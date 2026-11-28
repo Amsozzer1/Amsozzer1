@@ -3,6 +3,7 @@ import { count, projectBySlug } from '@src/components/projects/_helpers/projects
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
 import ProjectSection from '@src/components/projects/ProjectSection.astro';
+import TableScroll from '@src/components/projects/TableScroll.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
@@ -27,36 +28,38 @@ const solid = (name: string) => name.startsWith('conv') || name === 'softmax';
   />
 
   <ProjectSection id="shape-title" title="The network, layer by layer">
-    <table class="layers">
-      <caption class="vh">
-        The network, layer by layer
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">layer</th>
-          <td class="bar-cell" aria-hidden="true"></td>
-          <th scope="col" class="shape">output</th>
-        </tr>
-      </thead>
-      <tbody>
-        {layers.map((layer, index) => <tr>
-          <th scope="row">{layer.name}</th>
-          <td class="bar-cell" aria-hidden="true">
-            <svg class:list={['bar', { solid: solid(layer.name) }]}>
-              <rect width={funnel(index)} height="100%"></rect>
-            </svg>
-          </td>
-          <td class="shape">{shapeOf(layer)}</td>
-        </tr>)}
-      </tbody>
-      <tfoot>
-        <tr>
-          <th scope="row">parameters</th>
-          <td class="bar-cell" aria-hidden="true"></td>
-          <td class="shape">{count(parameters)}</td>
-        </tr>
-      </tfoot>
-    </table>
+    <TableScroll label="Layer output shapes">
+      <table class="layers">
+        <caption class="vh">
+          The network, layer by layer
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">layer</th>
+            <td class="bar-cell" aria-hidden="true"></td>
+            <th scope="col" class="shape">output</th>
+          </tr>
+        </thead>
+        <tbody>
+          {layers.map((layer, index) => <tr>
+            <th scope="row">{layer.name}</th>
+            <td class="bar-cell" aria-hidden="true">
+              <svg class:list={['bar', { solid: solid(layer.name) }]}>
+                <rect width={funnel(index)} height="100%"></rect>
+              </svg>
+            </td>
+            <td class="shape">{shapeOf(layer)}</td>
+          </tr>)}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">parameters</th>
+            <td class="bar-cell" aria-hidden="true"></td>
+            <td class="shape">{count(parameters)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </TableScroll>
 
     <p class="diagram-note">
       Counted from the architecture. ReLU after each convolution, then 2&nbsp;×&nbsp;2 max pooling.

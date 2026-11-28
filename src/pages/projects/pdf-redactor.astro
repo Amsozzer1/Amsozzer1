@@ -5,6 +5,7 @@ import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
 import ProjectSection from '@src/components/projects/ProjectSection.astro';
 import ProjectWriting from '@src/components/projects/ProjectWriting.astro';
+import TableScroll from '@src/components/projects/TableScroll.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
@@ -63,30 +64,32 @@ reward 0.0 <span class="muted">·</span> {best}/{documents} documents</code></pr
   </ProjectHero>
 
   <ProjectSection id="runs-title" title="The runs">
-    <table class="table">
-      <caption class="caption">
-        {`Claude Code and Codex, ${spell(attempts[0].runs)} runs each. A run scores 1 only if all ${documents} documents pass.`}
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">agent</th>
-          <th scope="col" class="num">runs</th>
-          <th scope="col">documents passed</th>
-          <th scope="col" class="num">score</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(row => <tr>
-          <th scope="row">
-            {row.name}
-            {row.detail && <span class="detail">{row.detail}</span>}
-          </th>
-          <td class="num">{row.runs}</td>
-          <td class="passed">{row.passed}</td>
-          <td class="num">{row.score}</td>
-        </tr>)}
-      </tbody>
-    </table>
+    <TableScroll label="Every run and its score">
+      <table class="table">
+        <caption class="caption">
+          {`Claude Code and Codex, ${spell(attempts[0].runs)} runs each. A run scores 1 only if all ${documents} documents pass.`}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">agent</th>
+            <th scope="col" class="num">runs</th>
+            <th scope="col">documents passed</th>
+            <th scope="col" class="num">score</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(row => <tr>
+            <th scope="row">
+              {row.name}
+              {row.detail && <span class="detail">{row.detail}</span>}
+            </th>
+            <td class="num">{row.runs}</td>
+            <td class="passed">{row.passed}</td>
+            <td class="num">{row.score}</td>
+          </tr>)}
+        </tbody>
+      </table>
+    </TableScroll>
   </ProjectSection>
 
   <ProjectSection id="why-title" title="Why they fail">

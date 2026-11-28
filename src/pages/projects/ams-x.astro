@@ -73,8 +73,14 @@ const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
 
   <ProjectSection id="swap-title" title="Each step waits to be confirmed">
     <p class="section-lead">
-      One swap is {spell(states.length)} states. The server sends one message at a time and watches
-      the machine’s own reports until the guard for that state holds. Nothing runs on a timer.
+      One swap is {spell(states.length)} states. The server sends one message at a time and moves on
+      only when the machine’s own report says that state’s guard holds, never because time has
+      passed.
+    </p>
+    <p class="section-lead">
+      The timers are in the module firmware. Each leg of a filament move has its own timeout, so a
+      stuck move fails with a cause. Until the firmware reads the module’s sensor, the first leg of
+      a load is only a timer.
     </p>
     {/* @TODO: numbers pass - print each state's duration here once a full swap has been filmed and timed */}
     <ol class="steps">

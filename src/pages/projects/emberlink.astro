@@ -1,9 +1,9 @@
 ---
 import { projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
-import CodeFigure from '@src/components/projects/CodeFigure.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
 import ProjectSection from '@src/components/projects/ProjectSection.astro';
+import TableScroll from '@src/components/projects/TableScroll.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
@@ -15,6 +15,8 @@ const { scene, strip, ladder, kbps, alert, stallMs, links, recovery, rampSeconds
 const [top] = ladder;
 const bottom = ladder[ladder.length - 1];
 const deep = links[0];
+const ageOf = (sender: string) =>
+  deep.rows.find(row => row.sender === sender)?.age.split(' / ')[0] ?? '';
 ---
 
 <Base page="project" seo={routeSeo('/projects/emberlink')}>
@@ -23,17 +25,22 @@ const deep = links[0];
     kicker="A one-day prototype: my spec, built with Claude Code. The numbers below are from its own test runs."
     lead="A robot-to-operator link that keeps the useful picture alive when the radio gets bad."
     highlight="useful picture"
-    intro={`As the link degrades it sends less instead of falling behind, so the operator never gets a frozen frame that looks live. On a ${deep.detail} link the oldest thing on screen is ${deep.rows[0].age.split(' / ')[0]} old. TCP is ${deep.rows[1].age.split(' / ')[0]} behind and still climbing.`}
+    intro={`As the link degrades it sends less instead of falling behind, so the operator never gets a frozen frame that looks live.`}
   >
-    <CodeFigure slot="figure" title={`The ${deep.name} preset`} meta="C++20, UDP">
-      <pre><code>$ scripts/link.sh {deep.name}      <span class="muted"># {deep.detail}</span>
-
-stepping down on queueing delay, never on loss
-  {ladder.join(' → ')} strips/s
-
-picture age   {deep.rows[0].age}   <span class="muted">p50 / p95</span>
-alert         {deep.rows[0].alert}</code></pre>
-    </CodeFigure>
+    <figure slot="figure" class="age">
+      <p class="age-row">
+        <span class="age-figure">{ageOf('TCP')}</span>
+        <span class="age-sender">TCP, and still climbing</span>
+      </p>
+      <p class="age-row age-mine">
+        <span class="age-figure">{ageOf('Emberlink')}</span>
+        <span class="age-sender">Emberlink</span>
+      </p>
+      <figcaption class="age-caption">
+        How old the oldest part of the operator&rsquo;s screen is, p50, on the{' '}
+        <code>{deep.name}</code> preset: {deep.detail}.
+      </figcaption>
+    </figure>
   </ProjectHero>
 
   <ProjectSection id="design-title" title="What it sends, and in what order">
@@ -71,26 +78,28 @@ alert         {deep.rows[0].alert}</code></pre>
     </p>
 
     <div class="tables">
-      {links.map(link => <table class="table">
-        <caption class="caption">
-          <code class="caption-title">{link.name}</code>
-          <span class="caption-detail">{link.detail}</span>
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">sender</th>
-            <th scope="col" class="num">picture age</th>
-            <th scope="col" class="num">alert latency</th>
-          </tr>
-        </thead>
-        <tbody>
-          {link.rows.map(row => <tr class={row.sender === 'Emberlink' ? 'mine' : undefined}>
-            <th scope="row">{row.sender}</th>
-            <td class="num">{row.age}</td>
-            <td class="num">{row.alert}</td>
-          </tr>)}
-        </tbody>
-      </table>)}
+      {links.map(link => <TableScroll label={`${link.name} preset, ${link.detail}`}
+        ><table class="table">
+          <caption class="caption">
+            <code class="caption-title">{link.name}</code>
+            <span class="caption-detail">{link.detail}</span>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">sender</th>
+              <th scope="col" class="num">picture age</th>
+              <th scope="col" class="num">alert latency</th>
+            </tr>
+          </thead>
+          <tbody>
+            {link.rows.map(row => <tr class={row.sender === 'Emberlink' ? 'mine' : undefined}>
+              <th scope="row">{row.sender}</th>
+              <td class="num">{row.age}</td>
+              <td class="num">{row.alert}</td>
+            </tr>)}
+          </tbody>
+        </table></TableScroll
+      >)}
     </div>
     <p class="table-note">Both columns are p50 / p95.</p>
 
@@ -115,6 +124,51 @@ alert         {deep.rows[0].alert}</code></pre>
 </Base>
 
 <style>
+  /* One number set the way the home hero sets its two lines: the slow one grey, the answer in ink. */
+  .age {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+  }
+  
+  .age-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-s);
+    align-items: baseline;
+    color: var(--fg-caption);
+  }
+  
+  .age-figure {
+    font-family: var(--font-display);
+    font-size: var(--size-h2);
+    font-weight: 400;
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-h2);
+    font-variant-numeric: tabular-nums;
+  }
+  
+  .age-sender {
+    font-size: var(--size-small);
+  }
+  
+  .age-mine {
+    color: var(--fg);
+  }
+  
+  .age-mine .age-figure {
+    font-weight: 700;
+  }
+  
+  .age-caption {
+    max-inline-size: var(--layout-prose-max);
+    margin-block-start: var(--space-s);
+    padding-block-start: var(--space-s);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
+  }
+  
   .section-lead {
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-m);
