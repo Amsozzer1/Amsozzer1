@@ -29,7 +29,8 @@ export const routes = {
     sources: [
       'src/pages/index.astro',
       'src/components/home/Hero.astro',
-      'src/components/home/Projects.astro',
+      'src/components/home/Receipts.astro',
+      'src/components/home/_helpers/receipts.consts.ts',
       'src/components/home/AboutTeaser.astro',
       'src/data/site.ts',
     ],
