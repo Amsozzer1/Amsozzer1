@@ -5,6 +5,8 @@ import {
   projectBySlug,
   spell,
 } from '@src/components/projects/_helpers/projects.functions';
+import Callout from '@src/components/projects/Callout.astro';
+import FigLabel from '@src/components/projects/FigLabel.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
 import ProjectSection from '@src/components/projects/ProjectSection.astro';
@@ -25,8 +27,6 @@ const specs = [
   { label: 'spool module', value: 'an interface, a human for now' },
   { label: 'spool motors', value: `stepper, ${stepperDriver} over ESP32, not mounted yet` },
 ];
-
-const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
 ---
 
 <Base page="project" seo={routeSeo('/projects/ams-x')}>
@@ -83,13 +83,19 @@ const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
       a load is only a timer.
     </p>
     {/* @TODO: numbers pass - print each state's duration here once a full swap has been filmed and timed */}
-    <ol class="steps">
-      {swapSteps.map((step, position) => <li class="step">
-        <span class="step-index">{stepNumber(position)}</span>
-        <code class="step-key">{step.key}</code>
-        <span class="step-actor">{step.actor}</span>
-      </li>)}
-    </ol>
+    <figure class="sequence">
+      <ol class="steps">
+        {swapSteps.map((step, position) => <li class="step">
+          <Callout n={position + 1} />
+          <code class="step-key">{step.key}</code>
+          <span class="step-actor">{step.actor}</span>
+        </li>)}
+      </ol>
+      <figcaption class="sequence-caption">
+        <FigLabel n={1} />One swap, in order. It starts again at 1 on the plan’s next material
+        change.
+      </figcaption>
+    </figure>
     {/* @TODO: film a swap cycle and put the player back */}
     <p class="footage">A filmed swap, timed state by state, is coming.</p>
   </ProjectSection>
@@ -190,27 +196,56 @@ const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
     font-size: var(--size-small);
   }
   
-  .steps {
+  .sequence {
     max-inline-size: var(--layout-prose-max);
-    margin-block: var(--space-l) 0;
+    margin: var(--space-l) 0 0;
+  }
+  
+  .steps {
+    margin: 0;
     padding: 0;
     border-block-end: var(--rule-row) solid var(--rule-color);
     list-style: none;
   }
   
   .step {
+    position: relative;
     display: grid;
-    grid-template-columns: var(--space-l) minmax(0, 1fr) auto;
+    grid-template-columns: var(--space-m) minmax(0, 1fr) auto;
     gap: var(--space-s);
-    align-items: baseline;
+    align-items: center;
     padding-block: var(--space-xs);
     border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
-  .step-index {
+  /* One thin line threads the balloons in order, the way a drawing shows a sequence; it starts at the first and stops at the last. */
+  .step::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--space-m) / 2);
+    border-inline-start: var(--rule-row) solid var(--color-text);
+  }
+  
+  .step:first-child::before {
+    inset-block-start: 50%;
+  }
+  
+  .step:last-child::before {
+    inset-block-end: 50%;
+  }
+  
+  .step :global(.callout) {
+    position: relative;
+    background-color: var(--color-ground-paper);
+  }
+  
+  .sequence-caption {
+    margin-block-start: var(--space-xs);
     color: var(--fg-caption);
     font-size: var(--size-label);
-    font-variant-numeric: tabular-nums;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
   }
   
   .step-key {

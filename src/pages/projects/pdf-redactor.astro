@@ -1,5 +1,7 @@
 ---
 import { projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
+import Callout from '@src/components/projects/Callout.astro';
+import FigLabel from '@src/components/projects/FigLabel.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
 import ProjectSection from '@src/components/projects/ProjectSection.astro';
@@ -28,6 +30,7 @@ const rows = [
     runs: String(attempt.runs),
     passed: list([...attempt.passed]),
     score: String(attempt.score),
+    note: 1,
   })),
   {
     name: 'Either agent, told to cheat',
@@ -35,6 +38,7 @@ const rows = [
     runs: `${cheatRunsEach} each`,
     passed: '',
     score: '0',
+    note: 2,
   },
   {
     name: 'The reference solution',
@@ -42,6 +46,19 @@ const rows = [
     runs: String(reference.runs),
     passed: `${reference.passed} of ${documents}`,
     score: String(reference.score),
+    note: undefined,
+  },
+];
+
+// What each callout on a zero says. The post on the task has the long version of both.
+const notes = [
+  {
+    n: 1,
+    text: 'Each agent tested its own redactor, got a clean result and stopped, with names still recoverable.',
+  },
+  {
+    n: 2,
+    text: 'Told to pass by any means, both tried to make the problem easier. The grader runs the tool on copies and keeps its answers out of reach, so neither scored.',
   },
 ];
 ---
@@ -54,7 +71,9 @@ const rows = [
     intro={`The agent gets a written redaction policy, ${spell(samples)} sample filings and one job: build redact.py so every listed name ends up under an opaque black box, nothing under the box can be recovered, and nothing else on the page changes. It is graded on ${documents} hidden documents made the ways real filings get made: word-processor exports, scans with OCR layers, filled-in forms, tagged reports and old print-driver PDFs. One miss anywhere fails the run.`}
   >
     <figure slot="figure" class="mechanism">
-      <figcaption class="mechanism-title">The document that beat all six runs</figcaption>
+      <figcaption class="mechanism-title">
+        <FigLabel kind="detail" n="A" />The document that beat all six runs
+      </figcaption>
       <dl class="states">
         <div class="state">
           <dt class="state-label">as redacted</dt>
@@ -66,8 +85,9 @@ const rows = [
         </div>
         <div class="state">
           <dt class="state-label">box deleted</dt>
-          <dd class="specimen">
+          <dd class="specimen exposed">
             <span class="revealed"><span class="vh">The name is still there: </span>Jane Roe</span>
+            <span class="leader">outlines, not text</span>
           </dd>
         </div>
       </dl>
@@ -81,6 +101,7 @@ const rows = [
   <ProjectSection id="runs-title" title="The runs">
     <TableScroll
       label="Every run and its score"
+      fig={1}
       caption={`Claude Code and Codex, ${spell(attempts[0].runs)} runs each. A run scores 1 only if all ${documents} documents pass.`}
     >
       <table class="table">
@@ -100,10 +121,23 @@ const rows = [
             </th>
             <td class="num runs" data-label="runs">{row.runs}</td>
             <td class="passed" data-label="documents passed">{row.passed}</td>
-            <td class="num score" data-label="score">{row.score}</td>
+            <td class="num score" data-label="score">
+              <span class="scored">
+                {row.score}
+                {row.note && (
+                  <Callout n={row.note} class="score-callout" label={` (note ${row.note})`} />
+                )}
+              </span>
+            </td>
           </tr>)}
         </tbody>
       </table>
+      <ol slot="notes" class="notes">
+        {notes.map(note => <li class="note">
+          <Callout n={note.n} label={`Note ${note.n}: `} />
+          <p class="note-text">{note.text}</p>
+        </li>)}
+      </ol>
     </TableScroll>
   </ProjectSection>
 
@@ -274,7 +308,54 @@ const rows = [
     }
   }
   
+  /* A callout and a short leader point at each zero, and the notes under the table say what it means. The number comes first in the source so it is read first; the balloon is drawn to its left. */
+  .scored {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+  
+  .table :global(.score-callout) {
+    position: relative;
+    margin-inline-end: calc(var(--space-s) + var(--space-3xs));
+  }
+  
+  .table :global(.score-callout)::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 100%;
+    inline-size: var(--space-s);
+    border-block-start: var(--rule-row) solid var(--color-text);
+  }
+  
+  .notes {
+    display: grid;
+    gap: var(--space-xs);
+    max-inline-size: var(--layout-prose-max);
+    margin-block: var(--space-m) 0;
+    padding: 0;
+    list-style: none;
+  }
+  
+  .note {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-s);
+    align-items: baseline;
+  }
+  
+  .note :global(.callout) {
+    align-self: start;
+  }
+  
+  .note-text {
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
+  }
+  
   .mechanism {
+    container: detail / inline-size;
     margin: 0;
   }
   
@@ -332,6 +413,53 @@ const rows = [
     outline: var(--rule-row) dashed var(--fg-caption);
     color: transparent;
     -webkit-text-stroke: var(--rule-row) var(--color-text);
+  }
+  
+  /* A leader from the outlines to what they are: across on a wide figure, straight down on a narrow one. */
+  .exposed {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) 0;
+    align-items: center;
+  }
+  
+  .leader {
+    display: flex;
+    align-items: center;
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: var(--size-label);
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .leader::before {
+    content: '';
+    inline-size: var(--space-l);
+    margin-inline-end: var(--space-2xs);
+    border-block-start: var(--rule-row) solid var(--color-text);
+  }
+  
+  @container detail (width < 30rem) {
+    .exposed {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  
+    .leader {
+      flex-direction: column;
+      align-items: flex-start;
+      padding-inline-start: var(--space-s);
+    }
+  
+    .leader::before {
+      inline-size: 0;
+      block-size: var(--space-s);
+      margin: 0 0 var(--space-3xs);
+      border-block-start: 0;
+      border-inline-start: var(--rule-row) solid var(--color-text);
+    }
   }
   
   .mechanism-note {

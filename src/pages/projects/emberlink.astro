@@ -1,5 +1,7 @@
 ---
 import { projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
+import Dimension from '@src/components/projects/Dimension.astro';
+import FigLabel from '@src/components/projects/FigLabel.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
 import ProjectSection from '@src/components/projects/ProjectSection.astro';
@@ -17,6 +19,15 @@ const bottom = ladder[ladder.length - 1];
 const deep = links[0];
 const ageOf = (sender: string) =>
   deep.rows.find(row => row.sender === sender)?.age.split(' / ')[0] ?? '';
+
+// Each figure in the hero sits on a dimension line drawn to one scale, TCP's p50 the full width,
+// so the gap between the two reads at a glance. Ages are stored as "5.0 s" or "206 ms".
+const seconds = (age: string) => {
+  const [value, unit] = age.split(' ');
+  return Number.parseFloat(value) / (unit === 'ms' ? 1_000 : 1);
+};
+const scaleTo = seconds(ageOf('TCP'));
+const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
 ---
 
 <Base page="project" seo={routeSeo('/projects/emberlink')}>
@@ -32,13 +43,15 @@ const ageOf = (sender: string) =>
         <span class="age-figure">{ageOf('TCP')}</span>
         <span class="age-sender">TCP, and still climbing</span>
       </p>
+      <Dimension class="age-scale" tone="quiet" from={0} to={toScale('TCP')} />
       <p class="age-row age-mine">
         <span class="age-figure">{ageOf('Emberlink')}</span>
         <span class="age-sender">Emberlink</span>
       </p>
+      <Dimension class="age-scale" from={0} to={toScale('Emberlink')} />
       <figcaption class="age-caption">
-        How old the oldest part of the operator&rsquo;s screen is, p50, on the{' '}
-        <code>{deep.name}</code> preset: {deep.detail}.
+        <FigLabel n={1} />How old the oldest part of the operator&rsquo;s screen is, p50, on
+        the{' '} <code>{deep.name}</code> preset: {deep.detail}.
       </figcaption>
     </figure>
   </ProjectHero>
@@ -78,9 +91,10 @@ const ageOf = (sender: string) =>
     </p>
 
     <div class="tables">
-      {links.map(link => <TableScroll label={`${link.name} preset, ${link.detail}`}
+      {links.map((link, index) => <TableScroll label={`${link.name} preset, ${link.detail}`}
         ><table class="table">
           <caption class="caption">
+            <FigLabel n={index + 2} />
             <code class="caption-title">{link.name}</code>
             <span class="caption-detail">{link.detail}</span>
           </caption>
@@ -166,6 +180,11 @@ const ageOf = (sender: string) =>
   
   .age-mine .age-figure {
     font-weight: 700;
+  }
+  
+  /* Each line sits right under its own figure, the way dimension text sits on its line. */
+  .age :global(.age-scale) {
+    margin-block: calc(var(--space-xs) * -1) var(--space-xs);
   }
   
   .age-caption {

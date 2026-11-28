@@ -10,6 +10,9 @@ interface Props {
 }
 
 const { posts } = Astro.props;
+// Posts are a drawing series of their own, numbered oldest first so a new post never renumbers
+// the others. The list runs newest first.
+const sheet = (index: number) => `W-${String(posts.length - index).padStart(2, '0')}`;
 ---
 
 <Band ground="paper" labelledby="written-up" class="written-up">
@@ -18,8 +21,11 @@ const { posts } = Astro.props;
 
     {posts.length > 0 ? (
       <ol class="posts">
-        {posts.map(post => <li class="post">
-          <PostMeta class="meta" post={post} />
+        {posts.map((post, index) => <li class="post">
+          <div class="index">
+            <span class="sheet" translate="no"><span class="vh">Sheet </span>{sheet(index)}</span>
+            <PostMeta class="meta" post={post} />
+          </div>
           <div class="text">
             <h3 class="title">
               <a href={postPath(post.id)}>{post.data.displayTitle ?? post.data.title}</a>
@@ -67,6 +73,21 @@ const { posts } = Astro.props;
   
   .post:first-child {
     border-block-start: 0;
+  }
+  
+  /* The sheet code is the post's number in the drawing set, set in mono like the codes in a drawing index. */
+  .index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-s);
+    align-items: baseline;
+  }
+  
+  .sheet {
+    color: var(--fg-caption);
+    font-family: var(--font-mono);
+    font-size: var(--size-mono);
+    font-variant-numeric: tabular-nums;
   }
   
   .text {
@@ -129,7 +150,8 @@ const { posts } = Astro.props;
       column-gap: var(--space-2xl);
     }
   
-    .meta {
+    .index {
+      align-content: start;
       padding-block-start: var(--space-2xs);
     }
   }
