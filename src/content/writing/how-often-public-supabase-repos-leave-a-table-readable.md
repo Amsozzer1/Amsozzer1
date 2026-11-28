@@ -10,7 +10,7 @@ While going through some of my older projects, I found a Supabase table with row
 
 Then I wanted to know how common that is. So I replayed the migration history of 1,000 public Supabase repos into throwaway local databases and checked every table, commit by commit.
 
-Short version: 18.8% of the repos I could replay had a fully readable table at some point, and 10.9% still have one at their latest commit.
+Of the 777 repos I could replay, 146 (18.8%) had a fully readable table at some point. Of the 393 whose latest commit replays, 43 (10.9%) still have one there.
 
 ## Why this happens
 

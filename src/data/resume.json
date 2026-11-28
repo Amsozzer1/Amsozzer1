@@ -56,7 +56,7 @@
           "stack": "Next.js, PostgreSQL, Prisma, AWS Amplify",
           "highlights": [
             "Built one login across 3 new portals and 4 legacy ones, used by 50,000+ people a day. The SSO is its own Next.js app that checks each Firebase-signed token with Firebase, confirms the user can access that portal, and redirects them in",
-            "Talked the PM and senior engineers out of a repo per portal, since the portals share one theme, and built one monorepo on a single Amplify deployment where subdomains split each portal's routes"
+            "Argued for one monorepo over a repo per portal, since the portals share one theme, and built it on a single Amplify deployment where subdomains split each portal's routes"
           ],
           "credit": "SSO mine, portals with a team",
           "creditWeb": "the sign-on and the deployment were mine; the portals were built by a small team I was on"

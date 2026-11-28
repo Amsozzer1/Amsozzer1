@@ -117,7 +117,7 @@ const contacts = [
     text-decoration-color: currentcolor;
   }
   
-  /* Desktop: copy left, the before-and-after rows on the right with their rules running off the edge. */
+  /* Desktop: copy left, the before-and-after rows on the right, every rule stopping at the content edge. */
   @media (width >= 64rem) {
     .hero {
       padding-block: var(--space-2xl);
@@ -130,14 +130,7 @@ const contacts = [
     }
   
     .exhibit {
-      margin-inline-end: calc(var(--layout-gutter) * -1);
       padding-block-start: var(--space-s);
-    }
-  
-    /* The rules bleed to the edge; the text in every row stops at the gutter. */
-    .exhibit :global(.label),
-    .exhibit :global(.shift) {
-      padding-inline-end: var(--layout-gutter);
     }
   }
   

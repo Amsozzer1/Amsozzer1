@@ -19,7 +19,7 @@ export const tracks: Track[] = [
     name: 'Insurance platform',
     heading: 'The carrier was dropping our photos',
     paragraphs: [
-      'I called the carrier’s endpoints directly in Postman, POST and GET, and went through the whole response, which listed every image attached to a policy. When I pulled the images themselves, most were empty structures with nothing stored in them, so the carrier was silently dropping the photos we sent. After that I ran the weekly call with the carrier myself.',
+      'I was the only engineer on the platform. I called the carrier’s endpoints directly in Postman, POST and GET, and went through the whole response, which listed every image attached to a policy. When I pulled the images themselves, most were empty structures with nothing stored in them, so the carrier was silently dropping the photos we sent. After that I ran the weekly call with the carrier myself.',
       `On our side, I built overnight BullMQ jobs that re-check every policy against the carrier and resubmit whatever it dropped. They caught about ${brokenPolicies} broken policies out of roughly ${policiesChecked} that nobody had noticed, and anything odd now emails the team with its logs.`,
       'I found the slow queries with EXPLAIN ANALYZE and fixed them with composite indexes and raw SQL.',
     ],
@@ -29,7 +29,7 @@ export const tracks: Track[] = [
     name: 'Education network single sign-on',
     paragraphs: [
       `One login across ${newPortals} new portals and ${legacyPortals} legacy ones, used by ${count(dailyUsers)}+ students, teachers, principals, district leaders and admins a day. The sign-on is its own Next.js app: it checks each Firebase-signed token with Firebase, confirms the user can open that portal, and redirects them in.`,
-      'The plan was a repo per portal. The portals share one theme, so I talked the PM and the senior engineers out of it, and built one monorepo on a single Amplify deployment where subdomains split each portal’s routes.',
+      'The plan was a repo per portal. The portals share one theme, so I argued for one monorepo, and the team went with it. I built it on a single Amplify deployment where subdomains split each portal’s routes.',
     ],
   },
   {
