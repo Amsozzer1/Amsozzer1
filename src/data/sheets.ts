@@ -27,6 +27,6 @@ export interface Sheet {
   // No number: the page sits outside the set, like the 404.
   number?: string;
   title: string;
-  // ISO 8601, from git.
-  modified: string;
+  // A post's own publication date. Other pages have no date of their own beyond the revision.
+  date?: Date;
 }

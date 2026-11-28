@@ -16,11 +16,11 @@ interface NavItem {
 const { path, class: className, ...attrs } = Astro.props;
 
 const items: NavItem[] = [
-  { label: 'projects', href: '/#projects', section: '/projects' },
-  { label: 'writing', href: '/writing', section: '/writing' },
-  { label: 'experience', href: '/experience', section: '/experience' },
+  { label: 'Projects', href: '/#projects', section: '/projects' },
+  { label: 'Writing', href: '/writing', section: '/writing' },
+  { label: 'Experience', href: '/experience', section: '/experience' },
   // The footer's contact section, not a bare mailto: a link should not open a mail client unannounced.
-  { label: 'contact', href: '#contact', wide: true },
+  { label: 'Contact', href: '#contact', wide: true },
 ];
 
 // 'page' marks the exact page; 'true' marks the section a deeper page (a post, a project) belongs to.
@@ -45,7 +45,7 @@ const current = ({ href, section }: NavItem) => {
         download="ahmed-sozzer-resume.pdf"
         aria-label="Résumé (PDF)"
       >
-        resume <span aria-hidden="true">↓</span>
+        Résumé <span aria-hidden="true">↓</span>
       </a>
     </li>
   </ul>

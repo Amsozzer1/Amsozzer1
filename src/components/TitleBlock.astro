@@ -7,21 +7,25 @@ interface Props {
   sheet: Sheet;
 }
 
-const { number, title, modified } = Astro.props.sheet;
+const { number, title, date } = Astro.props.sheet;
 
-// A build outside a git checkout still renders; it just cannot say which commit it came from.
-const revision = (() => {
+// The commit the site was built from and that commit's date: one revision for the whole set. A
+// build outside a git checkout still renders; it just cannot say which commit it came from.
+const git = (...args: string[]) => {
   try {
-    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
+    return execFileSync('git', args, { encoding: 'utf8' }).trim();
   } catch {
     return '';
   }
-})();
+};
+const revision = git('rev-parse', '--short', 'HEAD');
+const revisedAt = git('log', '-1', '--format=%cI', 'HEAD') || new Date().toISOString();
+const day = (iso: string) => iso.slice(0, 10);
 ---
 
 <section class="title-block" aria-labelledby="title-block-label">
   <h2 id="title-block-label" class="vh">About this page</h2>
-  <dl class="cells">
+  <dl class:list={['cells', { dated: date }]}>
     <div class="cell sheet">
       <dt>Sheet</dt>
       <dd class="tabular">{number ?? 'none'}</dd>
@@ -30,29 +34,47 @@ const revision = (() => {
       <dt>Title</dt>
       <dd>{title}</dd>
     </div>
+    {date && <div class="cell date">
+      <dt>Date</dt>
+      <dd class="tabular">
+        <time datetime={day(date.toISOString())}>{day(date.toISOString())}</time>
+      </dd>
+    </div>}
     <div class="cell rev">
       <dt><abbr title="Revision">Rev</abbr></dt>
       <dd>{revision ? <code>{revision}</code> : 'local'}</dd>
     </div>
-    <div class="cell date">
-      <dt>Date</dt>
-      <dd class="tabular"><time datetime={modified}>{modified.slice(0, 10)}</time></dd>
+    <div class="cell rev-date">
+      <dt><abbr title="Revision">Rev</abbr> date</dt>
+      <dd class="tabular"><time datetime={revisedAt}>{day(revisedAt)}</time></dd>
     </div>
     <div class="cell drawn">
-      <dt>Drawn by</dt>
+      <dt>Drawn</dt>
+      <dd>Claude Code</dd>
+    </div>
+    <div class="cell checked">
+      <dt>Checked</dt>
       <dd>{site.name}</dd>
     </div>
   </dl>
 </section>
 
 <style>
-  /* The corner block of a drawing, set as rules on the content grid: a heavy line on top, light ones between cells, no outer frame. Phone: the title gets a row, the rest pair up. */
+  /* The corner block of a drawing, set as rules on the content grid: a heavy line on top, light ones between cells, no outer frame. Below the widest layout the cells wrap, and the grid is pulled left by one cell's padding and divider so the first column's divider falls outside the clip. */
+  .title-block {
+    --cell-pad: var(--space-s);
+  
+    overflow: clip;
+    border-block-start: var(--rule-figure) solid var(--fg);
+    border-block-end: var(--rule-row) solid var(--rule-color);
+    container-type: inline-size;
+  }
+  
   .cells {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 0;
-    border-block-start: var(--rule-figure) solid var(--fg);
-    border-block-end: var(--rule-row) solid var(--rule-color);
+    margin-block: calc(var(--rule-row) * -1) 0;
+    margin-inline: calc((var(--cell-pad) + var(--rule-row)) * -1) 0;
   }
   
   .cell {
@@ -62,19 +84,15 @@ const revision = (() => {
     gap: var(--space-3xs);
     min-inline-size: 0;
     padding-block: var(--space-xs);
+    padding-inline-start: var(--cell-pad);
     border-block-start: var(--rule-row) solid var(--rule-color);
+    border-inline-start: var(--rule-row) solid var(--rule-color);
   }
   
-  .title {
+  /* Phone: a post's long title takes its own row. A page's name is short, so it sits beside the sheet number and the cells still pair up. */
+  .dated .title {
     grid-column: 1 / -1;
     order: -1;
-    border-block-start: 0;
-  }
-  
-  .rev,
-  .drawn {
-    padding-inline-start: var(--space-s);
-    border-inline-start: var(--rule-row) solid var(--rule-color);
   }
   
   /* Uppercase only here: it is how a title block labels its cells. */
@@ -95,31 +113,46 @@ const revision = (() => {
     color: var(--fg);
     font-size: var(--size-small);
     line-height: var(--leading-tight);
-    overflow-wrap: anywhere;
   }
   
-  /* Tablet: the title keeps its row, the four short cells share one. */
-  @media (width >= 40rem) {
+  .title dd {
+    text-wrap: pretty;
+  }
+  
+  /* The hash keeps the text face's line, so it sits on the same baseline as the cells beside it. */
+  code {
+    line-height: inherit;
+  }
+  
+  /* Tablet and small desktop: the title keeps its row, the short cells share one. */
+  @container (inline-size >= 40rem) {
     .cells {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
   
-    .date {
-      padding-inline-start: var(--space-s);
-      border-inline-start: var(--rule-row) solid var(--rule-color);
+    .cells.dated {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  
+    .title {
+      grid-column: 1 / -1;
+      order: -1;
     }
   }
   
-  /* Desktop: one row. The sheet number takes the label column the footer and every section use, and each divider sits in the middle of its gap, so the title starts on the same line as the body copy above it. */
-  @media (width >= 64rem) {
+  /* Wide: one row. The sheet number takes the label column the footer and every section use, so the title starts on the same line as the body copy above it; the short cells sit closer together, each divider in the middle of its gap. */
+  @container (inline-size >= 75rem) {
     .cells {
-      --gap: var(--space-2xl);
+      --gap: var(--space-l);
+      --label-column: calc((100% - var(--space-2xl)) * 3 / 13 + var(--space-2xl) - var(--gap));
   
-      grid-template-columns:
-        calc((100% - var(--gap)) * 3 / 13)
-        minmax(0, 1fr)
-        repeat(3, max-content);
+      grid-template-columns: var(--label-column) minmax(0, 1fr) repeat(4, max-content);
       column-gap: var(--gap);
+      margin: 0;
+    }
+  
+    .cells.dated {
+      grid-template-columns: var(--label-column) minmax(0, 1fr) repeat(5, max-content);
     }
   
     .cell {
@@ -128,7 +161,8 @@ const revision = (() => {
       border-inline-start: 0;
     }
   
-    .title {
+    .title,
+    .dated .title {
       grid-column: auto;
       order: 0;
     }

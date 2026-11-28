@@ -98,6 +98,7 @@ export const layout = {
   markCropInset: '1.625rem',
   markCropGap: '0.375rem',
   dimTick: '0.5rem',
+  stationDot: '0.4375rem',
   leader: '2rem',
   callout: '1.6em',
   footnoteMax: '22rem',

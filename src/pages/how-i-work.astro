@@ -1,6 +1,7 @@
 ---
 import { readFileSync } from 'node:fs';
 import Excerpt from '@src/components/howiwork/Excerpt.astro';
+import GatePipeline from '@src/components/howiwork/GatePipeline.astro';
 import FactList from '@src/components/pages/FactList.astro';
 import PageHero from '@src/components/pages/PageHero.astro';
 import PageSection from '@src/components/pages/PageSection.astro';
@@ -55,7 +56,7 @@ const { stillExposed, notified } = facts.supabaseStudy;
 ---
 
 <Base seo={routeSeo('/how-i-work')}>
-  <PageHero kicker="how i work" title="How I work with coding agents." updated={updated}>
+  <PageHero kicker="How I work" title="How I work with coding agents." updated={updated}>
     <p>
       Coding agents write a lot of my code, this site’s included. This page shows the setup they
       work in here, quoted from <a href={repo}>the site’s public repository</a>, so you can check
@@ -99,37 +100,38 @@ const { stillExposed, notified } = facts.supabaseStudy;
     </p>
   </PageSection>
 
-  <PageSection id="gates" title="The gates">
-    <p>
+  <PageSection id="gates" title="The gates" wide>
+    <p class="gates-text">
       Every pull request and every push to main runs these in order, in
       <a href={file('.github/workflows/ci.yml')}>GitHub Actions</a>. When one fails, nothing after
       it runs and nothing deploys.
     </p>
-    <FactList>
+    <GatePipeline n={1} />
+    <FactList class="gate-notes">
       <div>
-        <dt>format, lint, types</dt>
+        <dt><span class="gate-number">1 to 3</span> Format, lint, types</dt>
         <dd>
           Prettier, then ESLint and Stylelint with zero warnings allowed, then
           <code class="keep">astro check</code> and the Worker’s TypeScript.
         </dd>
       </div>
       <div>
-        <dt>résumé</dt>
+        <dt><span class="gate-number">4</span> Résumé</dt>
         <dd>Typst compiles the PDF résumé to the PDF/UA-1 accessibility standard.</dd>
       </div>
       <div>
-        <dt>build</dt>
+        <dt><span class="gate-number">5</span> Build</dt>
         <dd>
           Astro builds the static site, and <a href={file('scripts/check-markdown.ts')}>a script</a>
           fails it if any page the Worker serves is missing its Markdown twin.
         </dd>
       </div>
       <div>
-        <dt>markup</dt>
+        <dt><span class="gate-number">6</span> Markup</dt>
         <dd><span class="keep">html-validate</span> checks every built page.</dd>
       </div>
       <div>
-        <dt>content</dt>
+        <dt><span class="gate-number">7</span> Content</dt>
         <dd>
           <a href={file('scripts/check-content.ts')}>A content check</a> reads every built file, the
           résumé and the README. It fails on any claim from a list of retired ones, which keeps
@@ -137,18 +139,18 @@ const { stillExposed, notified } = facts.supabaseStudy;
         </dd>
       </div>
       <div>
-        <dt>links</dt>
+        <dt><span class="gate-number">8</span> Links</dt>
         <dd>lychee checks every internal link in the build.</dd>
       </div>
       <div>
-        <dt>Lighthouse</dt>
+        <dt><span class="gate-number">9</span> Lighthouse</dt>
         <dd>
           On {lighthousePages} pages, accessibility and SEO have to score {strictest}, and best
           practices at least {required('best-practices')}.
         </dd>
       </div>
       <div>
-        <dt>deploy</dt>
+        <dt>Deploy</dt>
         <dd>
           Only main deploys, to Cloudflare Workers, after every gate above passes. A pull request
           gets a preview of its own.
@@ -209,5 +211,18 @@ const { stillExposed, notified } = facts.supabaseStudy;
   /* Short machine strings stay whole; a header name split across lines reads as two words. */
   .keep {
     white-space: nowrap;
+  }
+  
+  /* The gates section takes the whole column for its drawing; the text around it keeps the reading measure. */
+  .gates-text,
+  :global(.gate-notes) {
+    max-inline-size: var(--layout-prose-max);
+  }
+  
+  /* A gate's number is the station's number in fig. 1, set over its name. */
+  .gate-number {
+    display: block;
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
   }
 </style>

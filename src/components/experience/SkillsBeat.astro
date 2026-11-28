@@ -7,11 +7,11 @@ import resume from '@src/data/resume.json';
   <div class="container">
     <div class="head">
       <h2 id="skills" class="title">Skills</h2>
-      <p class="note">the same list as the résumé</p>
+      <p class="note">The same list as the résumé</p>
     </div>
     <dl class="skills">
       {resume.skills.map(({ name, keywords }) => <div class="row">
-        <dt>{name.toLowerCase()}</dt>
+        <dt>{name}</dt>
         <dd>
           <ul class="keywords">
             {keywords.map((keyword, index) => <li>
@@ -33,7 +33,7 @@ import resume from '@src/data/resume.json';
     align-items: baseline;
     justify-content: space-between;
     padding-block: var(--space-m);
-    border-block-start: var(--rule-row) solid var(--fg);
+    border-block-start: var(--rule-figure) solid var(--fg);
   }
   
   .title {

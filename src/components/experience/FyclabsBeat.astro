@@ -14,7 +14,6 @@ interface Props {
 
 const { job, number } = Astro.props;
 const id = `job-${number}`;
-const focus = job.summary ? `. ${job.summary}` : '';
 
 // The stack line for each track is the one on the résumé, so the two cannot drift. The résumé
 // spells apostrophes straight; the page sets them curly.
@@ -32,7 +31,7 @@ const stackOf = (name: string) =>
         <hgroup class="heading">
           <BeatKicker place={job.location} start={job.startDate} end={job.endDate} />
           <h2 id={id} class="company">{job.name}</h2>
-          <p class="position">{job.position}{focus}</p>
+          <p class="position">{job.position}</p>
         </hgroup>
       </div>
 
@@ -46,7 +45,6 @@ const stackOf = (name: string) =>
             <TechList items={stackOf(track.name)} class="track-stack" />
           </div>
           <div class="track-body">
-            {track.heading && <h4 class="track-heading">{track.heading}</h4>}
             {track.paragraphs.map(paragraph => <p class="track-text">{paragraph}</p>)}
           </div>
         </section>)}
@@ -70,7 +68,7 @@ const stackOf = (name: string) =>
     display: grid;
     gap: var(--space-s);
     padding-block-start: var(--space-m);
-    border-block-start: var(--rule-row) solid var(--fg);
+    border-block-start: var(--rule-figure) solid var(--fg);
   }
   
   .heading {
@@ -111,14 +109,6 @@ const stackOf = (name: string) =>
   
   .track-name + :global(.track-stack) {
     margin-block-start: var(--space-2xs);
-  }
-  
-  .track-heading {
-    margin-block-start: var(--space-m);
-    color: var(--fg);
-    font-family: var(--font-body);
-    font-size: var(--size-small);
-    font-weight: 600;
   }
   
   .track-text {

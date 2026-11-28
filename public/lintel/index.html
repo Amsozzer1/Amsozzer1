@@ -22,11 +22,11 @@
         <a class="wordmark" href="/">Ahmed Sozzer</a>
         <nav class="nav" aria-label="Primary">
           <ul class="nav-list">
-            <li><a class="nav-link" href="/#projects" aria-current="true">projects</a></li>
-            <li><a class="nav-link" href="/writing">writing</a></li>
-            <li><a class="nav-link" href="/experience">experience</a></li>
-            <li class="nav-wide"><a class="nav-link" href="/#contact">contact</a></li>
-            <li><a class="nav-link nav-resume" href="/resume.pdf" download="ahmed-sozzer-resume.pdf" aria-label="Résumé (PDF)">resume <span aria-hidden="true">↓</span></a></li>
+            <li><a class="nav-link" href="/#projects" aria-current="true">Projects</a></li>
+            <li><a class="nav-link" href="/writing">Writing</a></li>
+            <li><a class="nav-link" href="/experience">Experience</a></li>
+            <li class="nav-wide"><a class="nav-link" href="#contact">Contact</a></li>
+            <li><a class="nav-link nav-resume" href="/resume.pdf" download="ahmed-sozzer-resume.pdf" aria-label="Résumé (PDF)">Résumé <span aria-hidden="true">↓</span></a></li>
           </ul>
         </nav>
       </div>
@@ -36,8 +36,8 @@
       <div class="masthead">
         <nav class="crumbs" aria-label="Breadcrumb">
           <ol class="crumb-list">
-            <li><a href="/">home</a></li>
-            <li><span class="crumb-sep" aria-hidden="true">/</span><a href="/#projects">projects</a></li>
+            <li><a href="/">Home</a></li>
+            <li><span class="crumb-sep" aria-hidden="true">/</span><a href="/#projects">Projects</a></li>
           </ol>
         </nav>
         <h1 class="title"><span class="title-quiet">Lintel playground.</span> <span class="title-ink">What can the anon key read?</span></h1>
@@ -101,32 +101,64 @@
           </div>
         </section>
       </div>
+
+      <div class="colophon">
+        <p class="limits">
+          The CLI does more than this page can. It compares your branch against main, replays into
+          Supabase’s real Postgres image instead of PGlite, and runs extensions like
+          <span class="inline-code">pg_cron</span> for real. Here they are stubs that do nothing. On a
+          repo:
+          <span class="inline-code">npx @amsozzer/lintel migrations check</span>
+        </p>
+        <p class="credits">
+          <a href="https://github.com/Amsozzer1/lintel">Lintel</a>, MIT. Set in Redaction, Uncut Sans
+          and Sozzer Mono. Postgres runs as <a href="https://pglite.dev">PGlite</a>.
+          <a href="/lintel/licenses/README.txt">Third-party licenses</a>.
+        </p>
+      </div>
     </main>
 
-    <footer class="colophon">
-      <p class="limits">
-        The CLI does more than this page can. It compares your branch against main, replays into
-        Supabase’s real Postgres image instead of PGlite, and runs extensions like
-        <span class="inline-code">pg_cron</span> for real. Here they are stubs that do nothing. On a
-        repo:
-        <span class="inline-code">npx @amsozzer/lintel migrations check</span>
-      </p>
-      <p class="credits">
-        <a href="https://github.com/Amsozzer1/lintel">Lintel</a>, MIT. Set in Redaction, Uncut Sans
-        and Sozzer Mono. Postgres runs as <a href="https://pglite.dev">PGlite</a>.
-        <a href="/lintel/licenses/README.txt">Third-party licenses</a>.
-      </p>
-      <section class="title-block" aria-labelledby="title-block-label">
-        <h2 id="title-block-label" class="vh">About this page</h2>
-        <dl class="cells">
-          <div class="cell cell-sheet"><dt>Sheet</dt><dd>L-01 / 01</dd></div>
-          <div class="cell cell-title"><dt>Title</dt><dd>Lintel playground</dd></div>
-          <div class="cell cell-rev"><dt><abbr title="Revision">Rev</abbr></dt><dd><code>4291ebe</code></dd></div>
-          <div class="cell cell-date"><dt>Date</dt><dd><time datetime="2026-10-13">2026-10-13</time></dd></div>
-          <div class="cell cell-drawn"><dt>Drawn by</dt><dd>Ahmed Sozzer</dd></div>
-        </dl>
-        <span class="crop-marks crop-bottom" aria-hidden="true"><span class="corner start"></span><span class="corner end"></span></span>
-      </section>
+    <!-- The site footer, as src/components/Footer.astro and TitleBlock.astro draw it. -->
+    <footer id="contact" class="site-footer" aria-labelledby="contact-label">
+      <div class="footer-inner">
+        <h2 id="contact-label" class="footer-label">Contact</h2>
+        <div class="footer-body">
+          <p class="footer-line">Email me about a production problem, or about anything on this site.</p>
+          <p class="footer-reach">
+            <a class="footer-email" href="mailto:ahmed@amsozzer.com">ahmed@amsozzer.com</a>
+            <span class="footer-place">Austin, TX</span>
+          </p>
+          <div class="footer-links">
+            <ul class="footer-list" aria-label="Profiles">
+              <li><a href="https://github.com/Amsozzer1" rel="me">github.com/Amsozzer1</a></li>
+              <li><a href="https://www.linkedin.com/in/amsozzer1" rel="me">linkedin.com/in/amsozzer1</a></li>
+              <li><a href="https://orcid.org/0009-0005-3599-6156" rel="me">orcid.org/0009-0005-3599-6156</a></li>
+            </ul>
+            <ul class="footer-list" aria-label="This site">
+              <li><a href="/resume.pdf" download="ahmed-sozzer-resume.pdf" aria-label="Résumé (PDF)">Résumé (PDF) <span aria-hidden="true">↓</span></a></li>
+              <li><a href="/about">About</a></li>
+              <li><a href="/how-i-work">How I work</a></li>
+              <li><a href="/uses">Uses</a></li>
+              <li><a href="/accessibility">Accessibility</a></li>
+              <li><a href="/colophon">How this site is built</a></li>
+            </ul>
+          </div>
+        </div>
+        <section class="title-block" aria-labelledby="title-block-label">
+          <h2 id="title-block-label" class="vh">About this page</h2>
+          <dl class="cells">
+            <div class="cell cell-sheet"><dt>Sheet</dt><dd class="tabular">L-01 / 01</dd></div>
+            <div class="cell cell-title"><dt>Title</dt><dd>Lintel playground</dd></div>
+            <!-- revision: scripts/stamp-lintel.ts swaps in the site build's revision; until then these are the playground's own. -->
+            <div class="cell cell-rev"><dt>Lintel <abbr title="Revision">rev</abbr></dt><dd><code>4291ebe</code></dd></div>
+            <div class="cell cell-rev-date"><dt>Vendored</dt><dd class="tabular"><time datetime="2026-10-13">2026-10-13</time></dd></div>
+            <!-- /revision -->
+            <div class="cell cell-drawn"><dt>Drawn</dt><dd>Claude Code</dd></div>
+            <div class="cell cell-checked"><dt>Checked</dt><dd>Ahmed Sozzer</dd></div>
+          </dl>
+        </section>
+      </div>
+      <span class="crop-marks crop-bottom" aria-hidden="true"><span class="corner start"></span><span class="corner end"></span></span>
     </footer>
   </body>
 </html>

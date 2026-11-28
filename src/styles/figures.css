@@ -11,7 +11,7 @@
   color: var(--fg);
   font-family: var(--font-body);
   font-size: var(--size-label);
-  font-weight: 600;
+  font-weight: 500;
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-label);
   font-variant-numeric: tabular-nums;

@@ -9,23 +9,24 @@ interface Props {
 
 const { class: className, ...rest } = Astro.props;
 const { newPortals, legacyPortals, dailyUsers } = facts.experience.fyclabs;
+const capitalize = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 const shifts = [
   {
-    before: 'an insurance carrier silently dropping policy photos',
-    after: 'nightly jobs that catch and resubmit them',
+    before: 'An insurance carrier silently dropping policy photos',
+    after: 'Nightly jobs that catch and resubmit them',
     href: '#insurance',
     part: 'Insurance platform',
   },
   {
-    before: `${spell(newPortals)} new school portals to build and ${spell(legacyPortals)} legacy ones to keep`,
-    after: `one sign-on in front of all ${spell(newPortals + legacyPortals)}, used by ${dailyUsers.toLocaleString('en-US')}+ people a day`,
+    before: `${capitalize(spell(newPortals))} new school portals to build and ${spell(legacyPortals)} legacy ones to keep`,
+    after: `One sign-on in front of all ${spell(newPortals + legacyPortals)}, used by ${dailyUsers.toLocaleString('en-US')}+ people a day`,
     href: '#sign-on',
     part: 'Education network single sign-on',
   },
   {
-    before: 'a store that existed only as Figma designs',
-    after: 'a React Native app in the App Store, on my own',
+    before: 'A store that existed only as Figma designs',
+    after: 'A React Native app in the App Store, on my own',
     href: '#holiday-channel',
     part: 'Holiday Channel',
   },
@@ -33,7 +34,7 @@ const shifts = [
 ---
 
 <div class:list={['through-line', className]} {...rest}>
-  <p class="label">the problem, and what I built</p>
+  <p class="label">The problem, and what I built</p>
   <ul class="shifts">
     {shifts.map(({ before, after, href, part }, index) => <li class="shift">
       <Callout n={index + 1} href={href} label={`${part}, further down`} class="ref" />
@@ -47,7 +48,7 @@ const shifts = [
 <style>
   .through-line {
     padding-block-start: var(--space-s);
-    border-block-start: var(--rule-major) solid var(--fg);
+    border-block-start: var(--rule-figure) solid var(--fg);
   }
   
   .label {
