@@ -16,22 +16,37 @@
     <link rel="stylesheet" href="/lintel/sheet.css">
   </head>
   <body>
-    <header class="site">
-      <a class="site-name" href="/">Ahmed Sozzer</a>
-      <a class="site-back" href="/#projects">back to projects</a>
+    <header class="site-header">
+      <span class="crop-marks crop-top" aria-hidden="true"><span class="corner start"></span><span class="corner end"></span></span>
+      <div class="bar">
+        <a class="wordmark" href="/">Ahmed Sozzer</a>
+        <nav class="nav" aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="/#projects" aria-current="true">projects</a></li>
+            <li><a class="nav-link" href="/writing">writing</a></li>
+            <li><a class="nav-link" href="/experience">experience</a></li>
+            <li class="nav-wide"><a class="nav-link" href="/#contact">contact</a></li>
+            <li><a class="nav-link nav-resume" href="/resume.pdf" download="ahmed-sozzer-resume.pdf" aria-label="Résumé (PDF)">resume <span aria-hidden="true">↓</span></a></li>
+          </ul>
+        </nav>
+      </div>
     </header>
 
     <main>
-      <div class="drawing">
       <div class="masthead">
-        <h1 class="title">Lintel <span class="title-sub">playground</span></h1>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol class="crumb-list">
+            <li><a href="/">home</a></li>
+            <li><span class="crumb-sep" aria-hidden="true">/</span><a href="/#projects">projects</a></li>
+          </ol>
+        </nav>
+        <h1 class="title"><span class="title-quiet">Lintel playground.</span> <span class="title-ink">What can the anon key read?</span></h1>
         <p class="lede">
           Paste a Supabase migration and a few seed rows. Lintel applies them to Postgres, runs
           Supabase’s linter, then reads every table as the public anon key.
         </p>
         <p class="privacy">Runs entirely in this tab. Nothing you paste is sent anywhere.</p>
         <a class="repo" href="https://github.com/Amsozzer1/lintel"><span class="repo-label">Source on GitHub</span><span aria-hidden="true">↗</span></a>
-      </div>
       </div>
       <div class="amber-band" aria-hidden="true"></div>
 
@@ -104,10 +119,13 @@
       <section class="title-block" aria-labelledby="title-block-label">
         <h2 id="title-block-label" class="vh">About this page</h2>
         <dl class="cells">
-          <div class="cell cell-sheet"><dt>Sheet</dt><dd>L-01</dd></div>
+          <div class="cell cell-sheet"><dt>Sheet</dt><dd>L-01 / 01</dd></div>
           <div class="cell cell-title"><dt>Title</dt><dd>Lintel playground</dd></div>
+          <div class="cell cell-rev"><dt><abbr title="Revision">Rev</abbr></dt><dd><code>4291ebe</code></dd></div>
+          <div class="cell cell-date"><dt>Date</dt><dd><time datetime="2026-10-13">2026-10-13</time></dd></div>
           <div class="cell cell-drawn"><dt>Drawn by</dt><dd>Ahmed Sozzer</dd></div>
         </dl>
+        <span class="crop-marks crop-bottom" aria-hidden="true"><span class="corner start"></span><span class="corner end"></span></span>
       </section>
     </footer>
   </body>

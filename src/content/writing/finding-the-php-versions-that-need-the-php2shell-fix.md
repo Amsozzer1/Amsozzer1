@@ -14,12 +14,17 @@ So the work splits in two: find every place a repo declares PHP, then work out w
 
 From php.net's [advisory](https://www.php.net/archive/2026.php#2026-10-21-5):
 
+<figure class="post-figure">
+<figcaption><span class="fig-label">fig. 1</span> The first PHP release on each branch with the php2shell fix</figcaption>
+
 | Branch | Fixed in |
 | ------ | -------- |
 | 8.5    | 8.5.12   |
 | 8.4    | 8.4.27   |
 | 8.3    | 8.3.36   |
 | 8.2    | 8.2.35   |
+
+</figure>
 
 8.1 and older get no official release. php.net published source backport branches for 7.4, 8.0 and 8.1 (`PHP-8.1-CVE-2026-109618-109619` in php-src, and the same pattern for the other two), and some distros and LTS vendors backport.
 
@@ -70,10 +75,15 @@ Six repos were the tuning set. On the first run the tool found 58 of 69 labeled 
 
 After fixing those gaps, the tuning set went to 70 of 70. That's tuned on the same repos, so it doesn't count. (It's 70 now because the labeling pass missed one declaration, which was added after the first run.) Then 4 more repos were labeled the same way and measured once:
 
+<figure class="post-figure">
+<figcaption><span class="fig-label">fig. 2</span> Declarations found on the 4 held-out repos, against the usual Dockerfile grep</figcaption>
+
 | Held out: 4 repos, 42 labels, one run | Found         | False positives |
 | ------------------------------------- | ------------- | --------------- |
 | php2shell-repo-audit                  | 36 / 42 (86%) | 1               |
 | `grep -rnE "FROM +php:"`              | 16 / 42 (38%) | 0               |
+
+</figure>
 
 The 6 held-out misses were setup-php referenced by full URL (`uses: https://github.com/shivammathur/setup-php@v2`, common on Forgejo), an Arch `pacman -S` install, and Debian's `libapache2-mod-php`. That last one is mod_php, one of the two highest-risk setups in the advisory, and its package name doesn't start with `php`. All 6 are fixed in the release, so 36 of 42 measures the code from before those fixes.
 

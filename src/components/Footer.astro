@@ -1,5 +1,6 @@
 ---
 import TitleBlock from '@src/components/TitleBlock.astro';
+import CropMarks from '@src/components/marks/CropMarks.astro';
 import type { Sheet } from '@src/data/sheets';
 import { site } from '@src/data/site';
 
@@ -66,14 +67,19 @@ const profiles = [site.links.github, site.links.linkedin, site.links.orcid].map(
     </div>
     <TitleBlock sheet={sheet} />
   </div>
+  <CropMarks edge="bottom" />
 </footer>
 
 <style>
-  /* Quiet on purpose: the home page already has the one filled email button. */
+  .site-footer {
+    position: relative;
+  }
+  
+  /* Quiet on purpose: the home page already has the one filled email button. The space under the title block is the bottom crop marks' height, so their arms land on its lower rule. */
   .inner {
     display: grid;
     gap: var(--space-s);
-    padding-block: var(--space-l) var(--space-m);
+    padding-block: var(--space-l) var(--layout-mark-crop-inset);
   }
   
   /* The sheet's title block closes the page, under the contact lines rather than in a box of its own. */

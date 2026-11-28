@@ -17,10 +17,10 @@ const id = `job-${number}`;
 <Band ground="paper" id="holiday-channel" labelledby={id} class="beat">
   <div class="container">
     <hgroup class="heading">
-      <BeatKicker number={number} place={job.location} start={job.startDate} end={job.endDate} />
+      <BeatKicker place={job.location} start={job.startDate} end={job.endDate} />
       <h2 id={id} class="headline">
-        <Callout n={3} class="headline-callout" />
         {job.name}
+        <Callout n={3} class="headline-callout" />
       </h2>
     </hgroup>
 
@@ -57,7 +57,7 @@ const id = `job-${number}`;
   }
   
   .headline :global(.headline-callout) {
-    margin-inline-end: var(--space-xs);
+    margin-inline-start: var(--space-xs);
   }
   
   .story {

@@ -40,7 +40,7 @@
   border-block-start: var(--rule-row) solid var(--color-rule-light);
 }
 
-/* Graph paper marks the drawing area, so it only sits behind heroes. Hard stops make ruled lines, not a gradient, and the grid starts on the content edge so its lines fall where the type aligns. */
+/* Graph paper sits behind a drawing and nowhere else: a hero with no figure stays plain paper. Hard stops make ruled lines, not a gradient, and the grid starts on the content edge so its lines fall where the type aligns. */
 .graph-paper {
   background-image:
     repeating-linear-gradient(

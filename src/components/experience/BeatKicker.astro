@@ -3,18 +3,17 @@ import Kicker from '@src/components/Kicker.astro';
 import { periodLabels } from '@src/lib/dates';
 
 interface Props {
-  number: string;
   place: string;
   start: string;
   end?: string;
 }
 
-const { number, place, start, end } = Astro.props;
+const { place, start, end } = Astro.props;
 const period = periodLabels(start, end);
 ---
 
 <Kicker>
-  {number}{' '}<span aria-hidden="true">·</span> {end ? '' : 'current, '}{place.toLowerCase()}{' '}
+  {end ? '' : 'current, '}{place.toLowerCase()}{' '}
   <span aria-hidden="true">·</span>
   <time datetime={start}>{period.start}</time>
   to

@@ -5,7 +5,7 @@ import FactList from '@src/components/pages/FactList.astro';
 import PageHero from '@src/components/pages/PageHero.astro';
 import PageSection from '@src/components/pages/PageSection.astro';
 import { spell } from '@src/components/projects/_helpers/projects.functions';
-import { getPosts } from '@src/data/posts';
+import { facts } from '@src/data/facts';
 import { postPath, routes } from '@src/data/routes';
 import { site } from '@src/data/site';
 import Base from '@src/layouts/Base.astro';
@@ -50,10 +50,8 @@ const lighthousePages = spell(lighthouse.ci.collect.url.length);
 const [accessibility, seo] = [required('accessibility'), required('seo')];
 const strictest = accessibility === seo ? accessibility : `${accessibility} and ${seo}`;
 
-const php2shell = (await getPosts()).find(
-  post => post.id === 'finding-the-php-versions-that-need-the-php2shell-fix',
-);
-if (!php2shell) throw new Error('The php2shell post is gone; rewrite the catch on /how-i-work');
+const runs = spell(facts.pdfRedactor.attempts.reduce((total, attempt) => total + attempt.runs, 0));
+const { stillExposed, notified } = facts.supabaseStudy;
 ---
 
 <Base seo={routeSeo('/how-i-work')}>
@@ -64,6 +62,29 @@ if (!php2shell) throw new Error('The php2shell post is gone; rewrite the catch o
       each line against the source.
     </p>
   </PageHero>
+
+  <PageSection id="day-to-day" title="Day to day">
+    <p>
+      Claude Code writes a lot of my code. I review the spec before it writes any, and CI checks
+      every change before it deploys (<a href="#gates">the gates below</a> are that setup on this
+      site’s own repository). It’s fast, and sometimes it’s wrong in ways its own tests can’t see.
+    </p>
+    <p>
+      I found a Supabase table of mine that anyone with the anon key could read. It came in with a
+      PR I’d mostly vibe coded. So I
+      <a href={postPath('how-often-public-supabase-repos-leave-a-table-readable')}
+        >replayed the migrations of public Supabase repos</a
+      >
+      to see how often that happens, and privately told the owners of {notified} of the
+      {stillExposed} still exposed before I published.
+    </p>
+    <p>
+      After the Supabase one, I wrote <a href="https://github.com/Amsozzer1/lintel">Lintel</a>, so a
+      PR that leaves a table readable with the anon key fails CI. For Firestore I wrote
+      <a href="https://github.com/Amsozzer1/firediff">firediff</a>, which runs the old and new rules
+      in the emulator and lists who gained or lost access.
+    </p>
+  </PageSection>
 
   <PageSection id="rules" title="The rules">
     <p>
@@ -111,8 +132,8 @@ if (!php2shell) throw new Error('The php2shell post is gone; rewrite the catch o
         <dt>content</dt>
         <dd>
           <a href={file('scripts/check-content.ts')}>A content check</a> reads every built file, the
-          résumé and the README, and fails on claims the site has retired and on names kept out of
-          the repo in a secret. It can fail on em dashes in the Markdown too.
+          résumé and the README. It fails on any claim from a list of retired ones, which keeps
+          stale claims off the site, and on names kept out of the repo in a secret.
         </dd>
       </div>
       <div>
@@ -136,12 +157,22 @@ if (!php2shell) throw new Error('The php2shell post is gone; rewrite the catch o
     </FactList>
   </PageSection>
 
-  <PageSection id="catch" title="A catch this week">
+  <PageSection id="catch" title="What a hidden test caught">
     <p>
-      While this site was being rewritten, <span class="keep">html-validate</span> failed the build:
-      the new <code>&lt;title&gt;</code> on <a href={postPath(php2shell.id)}>the php2shell post</a>
-      ran past its length limit for titles. It never shipped like that. The post went out titled
-      “{php2shell.data.title}”.
+      I wrote <a href="/projects/pdf-redactor">a PDF redaction task</a> and submitted it to
+      Terminal-Bench 3, where it is under review. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) each
+      wrote a redactor, generated their own test documents, ran them, got a clean result and
+      stopped. The task’s hidden tests failed all {runs} runs: names were still recoverable in the
+      file.
+    </p>
+    <p>
+      Each agent checked its output with the same kinds of checks it had used to find the names, so
+      anything its search missed, its verification missed too. When an agent’s tests share a blind
+      spot with its code, it stops with a wrong answer and a passing test suite.
+      <a href={postPath('writing-a-terminal-bench-task-frontier-agents-could-not-pass')}
+        >The write-up</a
+      >
+      has how I built the task.
     </p>
   </PageSection>
 
@@ -165,8 +196,7 @@ if (!php2shell) throw new Error('The php2shell post is gone; rewrite the catch o
     <p>
       I rebuilt this version of the site with Claude Code agents working in parallel git worktrees,
       each one owning its own files so no two touched the same thing. Separate agents reviewed every
-      preview against written rubrics: an anti-slop ruleset for copy and UI, and Vercel’s Web
-      Interface Guidelines.
+      preview against written rubrics, Vercel’s Web Interface Guidelines among them.
     </p>
     <p>
       Every finding went into the next round’s brief, for several rounds. I set the direction, and I

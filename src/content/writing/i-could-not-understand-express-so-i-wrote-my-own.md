@@ -37,11 +37,16 @@ routes exist.
 That difference is most of the performance story against Express. One pinned core, identical
 handlers, identical payloads:
 
+<figure class="post-figure">
+<figcaption><span class="fig-label">fig. 1</span> Requests a second as the route table grows, one pinned core</figcaption>
+
 | Routes registered | PlusWeb    | Express    |      |
 | ----------------- | ---------- | ---------- | ---- |
 | 5                 | 91,950 rps | 19,236 rps | 4.8× |
 | 1,000             | 90,085 rps | 5,639 rps  | 16×  |
 | 10,000            | 89,636 rps | 355 rps    | 253× |
+
+</figure>
 
 The honest row is the first one. A five-route app is what most apps are, and it is the case
 Express looks best under. PlusWeb sits at about 90,000 across every row, so the larger multiples
@@ -94,16 +99,24 @@ static const std::map<int, std::string>& defaultResponseCodes();
 I measured it afterward rather than trusting the memory of it, compiling the commit and its
 parent with the same flags and running each 200,000 times:
 
-|                             | before   | after   |          |
-| --------------------------- | -------- | ------- | -------- |
-| construct an `HttpResponse` | 3,390 ns | 10.0 ns | **339×** |
-| full response path          | 3,400 ns | 255 ns  | 13×      |
+<figure class="post-figure">
+<figcaption><span class="fig-label">fig. 2</span> The response path before and after the fix, 200,000 runs each</figcaption>
+
+|                             | before   | after   |      |
+| --------------------------- | -------- | ------- | ---- |
+| construct an `HttpResponse` | 3,390 ns | 10.0 ns | 339× |
+| full response path          | 3,400 ns | 255 ns  | 13×  |
+
+</figure>
 
 Both versions emit byte-identical responses. The constructor is 339 times faster because it went
 from eighty-five allocations to none. The full path improved 13×, since what's left once the map
 is gone is work that has to happen anyway.
 
 ## Where the time goes now
+
+<figure class="post-figure">
+<figcaption><span class="fig-label">fig. 3</span> Where the profile’s samples land now, by symbol</figcaption>
 
 | flat % | symbol                                |
 | ------ | ------------------------------------- |
@@ -112,6 +125,8 @@ is gone is work that has to happen anyway.
 | 1.8%   | `HttpParser::Impl::onMessageComplete` |
 | 0.5%   | `HttpResponse::serialize`             |
 | 0.5%   | `Node::find`, the routing trie        |
+
+</figure>
 
 The router I spent most of my time on is half a percent. The framework as a whole is under ten
 percent and the rest is the kernel moving bytes. PlusWeb runs at 55% of what a bare epoll server

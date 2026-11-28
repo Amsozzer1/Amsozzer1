@@ -30,12 +30,7 @@ const stackOf = (name: string) =>
     <div class="container">
       <div class="head">
         <hgroup class="heading">
-          <BeatKicker
-            number={number}
-            place={job.location}
-            start={job.startDate}
-            end={job.endDate}
-          />
+          <BeatKicker place={job.location} start={job.startDate} end={job.endDate} />
           <h2 id={id} class="company">{job.name}</h2>
           <p class="position">{job.position}{focus}</p>
         </hgroup>
@@ -45,8 +40,8 @@ const stackOf = (name: string) =>
         {tracks.map(track => <section class="track" aria-labelledby={track.id}>
           <div class="track-head">
             <h3 id={track.id} class="track-name">
-              {track.callout && <Callout n={track.callout} class="track-callout" />}
               {track.name}
+              {track.callout && <Callout n={track.callout} class="track-callout" />}
             </h3>
             <TechList items={stackOf(track.name)} class="track-stack" />
           </div>
@@ -108,8 +103,9 @@ const stackOf = (name: string) =>
     font-size: var(--size-h4);
   }
   
+  /* After the name, never next to a digit, so it reads as a balloon and not as part of a number. */
   .track-name :global(.track-callout) {
-    margin-inline-end: var(--space-2xs);
+    margin-inline-start: var(--space-2xs);
     vertical-align: text-bottom;
   }
   
