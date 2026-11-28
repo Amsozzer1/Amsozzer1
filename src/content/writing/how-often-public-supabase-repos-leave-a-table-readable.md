@@ -45,7 +45,7 @@ So the same table is safe or open depending on whether you made it in the UI or 
 
 The denominators differ because not every commit replays (more on that below). 777 repos had at least one commit that replays, and 393 had a latest commit that does.
 
-When an exposure ended, it usually wasn't a quick fix in the next commit. 67% of the ones that ended lasted more than a day and 37% more than a week. Counting exposures that are still open, the median was 47 days (Kaplan–Meier, since open ones haven't finished yet). 22 of the 75 that ended did so at the very next migration commit.
+When an exposure ended, it usually wasn't a quick fix in the next commit. 67% of the ones that ended lasted more than a day and 37% more than a week. Counting exposures that are still open, the median was 47 days (Kaplan-Meier, since open ones haven't finished yet). 22 of the 75 that ended did so at the very next migration commit.
 
 <figure class="bar-chart">
 <svg class="bar-chart-plot" height="27.3em" role="img" aria-labelledby="exposure-durations-title" aria-describedby="exposure-durations-desc">
@@ -87,25 +87,25 @@ When an exposure ended, it usually wasn't a quick fix in the next commit. 67% of
 <rect class="bar-open" x="0.5" y="26.4em" width="3.64%" height="0.8em"></rect>
 <text class="bar-count" x="3.64%" y="26.8em" dx="0.5em">1</text>
 </svg>
-<figcaption>How long exposures lasted, per repo. ‘Still open’ is the time so far at the last commit that replays. 161 exposures in 146 repos.</figcaption>
+<figcaption>How long exposures lasted, per repo. "Still open" is the time so far at the last commit that replays. 161 exposures in 146 repos.</figcaption>
 </figure>
 
 ## A few results worth a closer look
 
-**Starred repos did worse.** Repos with 1 to 9 stars were exposed at their latest commit 20.3% of the time, against 8.3% for repos with no stars, and the intervals don't overlap. I wouldn't read that as cause. Starred repos tend to have longer histories, and every extra commit is another chance to add a table.
+Starred repos did worse. Repos with 1 to 9 stars were exposed at their latest commit 20.3% of the time, against 8.3% for repos with no stars, and the intervals don't overlap. I wouldn't read that as cause. Starred repos tend to have longer histories, and every extra commit is another chance to add a table.
 
-**Older repos weren't safer.** Repos created before 2026 were at 16.7% at their latest commit and 2026 repos at 9.5%, and that difference is within the intervals. If you wanted to pin this on AI coding tools, this data doesn't support it.
+Older repos weren't safer. Repos created before 2026 were at 16.7% at their latest commit and 2026 repos at 9.5%, and that difference is within the intervals. If you wanted to pin this on AI coding tools, this data doesn't support it.
 
-**Most latest commits don't replay at all.** Only 39% of repos had a latest commit that applies cleanly on a fresh database. Of the ones that fail, 69% fail because a migration refers to a table, column or function that doesn't exist yet, almost always because it was made in the dashboard. For those projects, the migration folder can't rebuild the database it's supposed to describe.
+Most latest commits don't replay at all. Only 39% of repos had a latest commit that applies cleanly on a fresh database. Of the ones that fail, 69% fail because a migration refers to a table, column or function that doesn't exist yet, almost always because it was made in the dashboard.
 
-**Public reads are everywhere, and that's mostly fine.** 48.6% of repos had a `SELECT` policy for `anon` with `using (true)` on a table that does have RLS on. That's how a public profile page or a blog works. Supabase's own linter skips that pattern on purpose and only flags always-true write policies, which showed up in 9.3% of repos.
+Public reads are everywhere, and that's mostly fine. 48.6% of repos had a `SELECT` policy for `anon` with `using (true)` on a table that does have RLS on. That's how a public profile page or a blog works. Supabase's own linter skips that pattern on purpose and only flags always-true write policies, which showed up in 9.3% of repos.
 
 ## Limits
 
-- **Migrations aren't the live database.** A project can turn RLS on in the dashboard without a migration. Then it looks exposed here when it isn't. The reverse happens too.
-- **The sample is young and small.** 72% of the repos were created in 2026 and 79% have no stars. Public repos lean toward hobby, demo and portfolio projects even after filtering.
-- **The frame is whatever order GitHub search returns.** Repos outside those 8 size bands, or past the first 1,000 hits in a band, had no chance of being picked.
-- **The 30-commit cap** can catch an exposure's start late. I replayed 25 capped repos again with no cap (3,026 commits). No repo changed classification, and start times moved by at most about a day.
+- Migrations aren't the live database. A project can turn RLS on in the dashboard without a migration. Then it looks exposed here when it isn't. The reverse happens too.
+- The sample is young and small. 72% of the repos were created in 2026 and 79% have no stars. Public repos lean toward hobby, demo and portfolio projects even after filtering.
+- The frame is whatever order GitHub search returns. Repos outside those 8 size bands, or past the first 1,000 hits in a band, had no chance of being picked.
+- The 30-commit cap can catch an exposure's start late. I replayed 25 capped repos again with no cap (3,026 commits). No repo changed classification, and start times moved by at most about a day.
 
 ## The 43
 

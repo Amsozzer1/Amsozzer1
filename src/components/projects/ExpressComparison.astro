@@ -7,14 +7,14 @@ import { facts } from '@src/data/facts';
 const { throughput, box, connections, p99Ms, memoryMb, starved, worstCaseMs, narrows, ceiling } =
   facts.plusweb;
 
-const method = `Both servers single-threaded and pinned to one core of a ${spell(box.cores)}-core ${box.cpu} box, identical routes, handlers and payloads. Same event loop, same parser, same I/O model on both sides.`;
+const method = `Both servers single-threaded and pinned to one core of a ${spell(box.cores)}-core ${box.cpu} box, identical routes, handlers and payloads. Both run on libuv and llhttp, so the event loop, parser and I/O model are the same.`;
 
 const fastest = Math.max(...throughput.map(row => row.plusweb));
 const share = (value: number) => `${((value / fastest) * 100).toFixed(1)}%`;
 
 const others = [
   {
-    label: 'p99 while it is serving you',
+    label: 'p99 latency',
     plusweb: `${p99Ms.plusweb.toFixed(2)} ms`,
     express: `${p99Ms.express.toFixed(2)} ms`,
     ratio: p99Ms.ratio,
@@ -98,17 +98,17 @@ const others = [
 
     <div class="next-work">
       <p>
-        Under load the difference stops being throughput and becomes reliability. At
-        {starved.connections} concurrent connections Express left
-        <strong class="bright">{starved.express} of them with no response at all</strong> and its
-        slowest request took {worstCaseMs.express.toLocaleString('en-US')} ms, against
-        {worstCaseMs.plusweb} ms here. PlusWeb starved no connections at any level tested.
+        Under heavy load Express starts leaving connections unanswered. At {starved.connections}
+        concurrent connections it left
+        <strong class="bright">{starved.express} of them with no response</strong> and its slowest
+        request took {worstCaseMs.express.toLocaleString('en-US')} ms, against {worstCaseMs.plusweb}
+        ms here. PlusWeb starved no connections at any level tested.
       </p>
       <p>
         Where it narrows:
-        {narrows.map(({ case: name, ratio }) => `${name} bring it to ${ratio}`).join(', ')}. And the
-        framework is no longer the cost — at {ceiling.plusweb} of what a bare epoll server reaches
-        on the same box, parsing and routing together are under a tenth of the CPU.
+        {narrows.map(({ case: name, ratio }) => `${name} bring it to ${ratio}`).join(', ')}. The
+        framework is no longer the main cost. At {ceiling.plusweb} of what a bare epoll server
+        reaches on the same box, parsing and routing together are under a tenth of the CPU.
       </p>
       <ArrowLink
         class="write-up"

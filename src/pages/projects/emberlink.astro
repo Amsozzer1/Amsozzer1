@@ -25,10 +25,10 @@ const deep = links[0];
     kicker="A one-day prototype, built with Claude Code from my spec. The numbers below come from its own test runs."
     lead="A robot-to-operator link that keeps the useful picture alive when the radio gets bad."
     highlight="useful picture"
-    intro={`A frozen frame that looks live is the worst thing you can put in front of an operator. So as the link degrades this one sends less rather than falling behind: on a ${deep.detail} link the oldest thing on screen is ${deep.rows[0].age.split(' / ')[0]} old, where TCP is ${deep.rows[1].age.split(' / ')[0]} behind and still climbing.`}
+    intro={`As the link degrades it sends less instead of falling behind, so the operator never gets a frozen frame that looks live. On a ${deep.detail} link the oldest thing on screen is ${deep.rows[0].age.split(' / ')[0]} old. TCP is ${deep.rows[1].age.split(' / ')[0]} behind and still climbing.`}
   >
     <div slot="figure" class="artifact">
-      <Terminal class="code-panel" title="operator — udp/47001" meta="C++20">
+      <Terminal class="code-panel" title="operator · udp/47001" meta="C++20">
         <pre><code>$ scripts/link.sh deep      <span class="muted"># {deep.detail}</span>
 
 stepping down on queueing delay, never on loss
@@ -44,33 +44,28 @@ alert         {deep.rows[0].alert}</code></pre>
 
   <Band ground="body" labelledby="design-title">
     <div class="container">
-      <SectionHeading id="design-title" class="h3" title="Freshness beats completeness" />
+      <SectionHeading id="design-title" class="h3" title="What it sends, and in what order" />
       <p class="section-lead">
         The sender never queues. A frame is {spell(strip.perFrame)} independently decodable
         {strip.bytes.toLocaleString('en-US')}-byte strips, and the pacer sends one strip per token,
-        always from the newest frame. A lost packet costs exactly its own strip — the old pixels
-        stay on screen, visibly ageing, instead of the whole picture stalling.
+        always from the newest frame. A lost packet costs only its own strip. The old pixels stay on
+        screen and show their age, and the rest of the picture keeps updating.
       </p>
       <ul class="points">
         <li>
-          <strong>Alerts and telemetry go before pixels.</strong> They come off the robot's
-          full-precision frame, before any quantization, and are sent {spell(alert.repeats)} times
-          {alert.spacingMs} ms apart, then retried until the operator acks. An empty send queue is
-          what makes that ordering mean anything.
+          Alerts and telemetry go before pixels. They come off the robot's full-precision frame,
+          before any quantization, and are sent {spell(alert.repeats)} times {alert.spacingMs} ms
+          apart, then retried until the operator acks. The ordering only works because the send
+          queue stays empty.
         </li>
         <li>
-          <strong>The ladder steps down on queueing delay, never on random loss.</strong> {top} down
-          to {bottom} strips a second, about {kbps.max} to {kbps.min} kbps. Loss on a radio is
-          noise; a growing queue is the signal that you are sending faster than the link can carry.
+          The ladder steps down on queueing delay, never on random loss: {top} down to {bottom}
+          strips a second, about {kbps.max} to {kbps.min} kbps. Random loss on a radio says little
+          about capacity. A growing queue means the sender is going faster than the link can carry.
         </li>
         <li>
-          <strong>Silence is treated as failure.</strong> If the operator's reports stop for
-          {stallMs} ms the sender drops to the lowest rung rather than keep spending a link that may
-          not be there.
-        </li>
-        <li>
-          <strong>Every part of the picture carries its own age.</strong> The operator sees which
-          strips are stale rather than a uniform image that might be seconds old.
+          If the operator's reports stop for {stallMs} ms, the sender drops to the lowest rung and
+          stops spending a link that may be gone.
         </li>
       </ul>
     </div>
@@ -83,8 +78,7 @@ alert         {deep.rows[0].alert}</code></pre>
         One seeded {scene.width}×{scene.height} walkthrough at {scene.hz} Hz, replayed on all{' '}
         {links.length} link presets for Emberlink and two baselines, in two network namespaces on
         one Linux host so both ends read the same clock. <strong>Picture age</strong> is the age of
-        the oldest part of what the operator is looking at — the number that says how stale the
-        worst of it is.
+        the oldest part of the operator's screen.
       </p>
 
       {links.map(link => <table class="table">
@@ -113,16 +107,15 @@ alert         {deep.rows[0].alert}</code></pre>
         {' '}{recovery.emberlink}. TCP {recovery.tcp} recovers inside the run.
       </p>
       <p class="section-lead">
-        On the good link it loses, and the last table says so. With 10 Mbps of headroom the right
-        answer is to send everything the moment it is captured, which is what naive UDP does.
-        Emberlink opens at the second-lowest rung and takes about {spell(rampSeconds)} seconds to
-        climb, and that climb is the whole of its p95. Starting cautiously is what stops it drowning
-        a bad link, and a good link is not the one it is for.
+        It loses on the good link, in the last table. With 10 Mbps of headroom the right answer is
+        to send everything the moment it's captured, which is what naive UDP does. Emberlink opens
+        at the second-lowest rung and takes about {spell(rampSeconds)} seconds to climb, and that
+        climb is all of its p95. It starts low so it doesn't flood a bad link.
       </p>
       <p class="section-lead">
         CI reruns the deep and blackout presets on every push and fails the build if Emberlink
-        misses its bounds — which it did on the first real run, because the controller had only ever
-        been tested against a simulator.
+        misses its bounds. It did on the first real run, because the controller had only been tested
+        against a simulator.
       </p>
     </div>
   </Band>

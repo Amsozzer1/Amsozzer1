@@ -12,10 +12,8 @@ build twice.
 So when I joined FYCLabs and found that everything ran on Express, I had a problem. The low-level
 pieces I was fine with: sockets, buffers, what the kernel is actually doing. Express itself was
 opaque. Middleware chaining in particular. Handlers calling `next()`, error handlers taking four
-arguments instead of three, ordering that mattered in ways nobody wrote down. I could use it. I
-could not have told you what it did.
-
-The sensible response was to read the source. I wrote my own instead.
+arguments instead of three, ordering that mattered in ways nobody wrote down. I could use it
+without being able to tell you what it did. Instead of reading the source, I wrote my own.
 
 ## The first attempt was pointless
 
@@ -23,21 +21,18 @@ I started in JavaScript. That lasted about an evening. I was reimplementing the 
 to understand, in the same language, at the same level of abstraction, and learning nothing except
 that I could produce something Express-shaped if I squinted.
 
-So I started again in C++, where nothing can be borrowed and every piece has to be built. You
-cannot hand-wave a socket.
+So I started again in C++, where I had to write the socket code myself.
 
 ## What I found in Express
 
-The first real discovery had nothing to do with middleware. It was routing.
-
-Express matches a request by walking its layer stack in registration order, testing each one until
-something matches. That is a linear scan, which means the cost of routing depends on where your
+The first surprise was routing, not middleware. Express matches a request by walking its layer
+stack in registration order, testing each one until something matches. That is a linear scan, which means the cost of routing depends on where your
 route happens to sit in the file. I would not have guessed a mature framework had that property.
 
 A trie made more sense. My first version put one node per character, which is the trie everybody
-draws first and the wrong one here. URLs are not arbitrary strings. They are a small number of
-segments separated by slashes. One node per segment, keyed on `METHOD:/path`, and a lookup costs
-one step per segment however many routes exist.
+draws first and the wrong one for URLs, since a URL is a few segments separated by slashes. One
+node per segment, keyed on `METHOD:/path`, and a lookup costs one step per segment however many
+routes exist.
 
 That difference is most of the performance story against Express. One pinned core, identical
 handlers, identical payloads:
@@ -49,8 +44,8 @@ handlers, identical payloads:
 | 10,000            | 89,636 rps | 355 rps    | 253× |
 
 The honest row is the first one. A five-route app is what most apps are, and it is the case
-Express looks best under. The larger multiples are not PlusWeb speeding up, since it sits at about
-90,000 across every row. They are Express's router degrading. If you quote one number, quote 4.8×.
+Express looks best under. PlusWeb sits at about 90,000 across every row, so the larger multiples
+come from Express's router slowing down. If you quote one number, quote 4.8×.
 
 ## Where I was wrong for about a year
 
@@ -58,17 +53,14 @@ I wanted to write everything myself. Less ambition than a feeling that using a l
 interesting part was cheating. So I wrote my own event loop, which was not an event loop at all
 but a `while` loop that blocked, and my own HTTP parser.
 
-It took me a year to see why that is a bad instinct. A project that refuses to use anything never
-reaches a first release. You stop building the thing you set out to build and start maintaining
-its dependencies instead.
+It took me a year to notice I'd stopped building the thing I set out to build and was
+maintaining homemade versions of its dependencies instead.
 
 What broke it was a detour. I had put PlusWeb down and started writing a JavaScript interpreter,
 which meant reading how Node actually works and trying to imitate V8's parser. Two things came out
-of that. The first was realising Node is itself a C++ program wrapped around a C event loop: I had
-gone down a level to understand the thing and found the thing was already there. The second was
-watching [Tsoding](https://www.youtube.com/@TsodingDaily) mention libuv in passing, which made the
-question obvious. Node is built on libuv. I am trying to understand Node. Why am I writing my own
-event loop?
+of that. The first was realizing Node is itself a C++ program wrapped around a C event loop. The
+second was watching [Tsoding](https://www.youtube.com/@TsodingDaily) mention libuv in passing.
+Node is built on libuv, and I was writing my own event loop to understand Node.
 
 libuv replaced the blocking loop. When profiling then showed parsing was slow, for several reasons
 that were entirely my own fault, [llhttp](https://github.com/nodejs/llhttp) replaced my parser. It
@@ -78,12 +70,9 @@ it closed every correctness gap I had against Express.
 
 ## The slowest thing in my server
 
-Then I profiled properly, expecting the answer to be the blocking loop I had just removed.
-
-It was a `std::map`.
-
-`HttpResponse` carried the status-code table, eighty-five entries running from 100 Continue to 598, as a
-member:
+Then I profiled properly, expecting the answer to be the blocking loop I had just removed. It
+was a `std::map`. `HttpResponse` carried the status-code table, eighty-five entries running from
+100 Continue to 598, as a member:
 
 ```cpp
 class HttpResponse {
@@ -102,7 +91,7 @@ tree insertions per request, to look up one value that never changes. The fix is
 static const std::map<int, std::string>& defaultResponseCodes();
 ```
 
-I measured it afterwards rather than trusting the memory of it, compiling the commit and its
+I measured it afterward rather than trusting the memory of it, compiling the commit and its
 parent with the same flags and running each 200,000 times:
 
 |                             | before   | after   |          |
@@ -111,8 +100,8 @@ parent with the same flags and running each 200,000 times:
 | full response path          | 3,400 ns | 255 ns  | 13×      |
 
 Both versions emit byte-identical responses. The constructor is 339 times faster because it went
-from eighty-five allocations to none. The full path improved 13×, since once the map is gone the
-remaining work is work that genuinely has to happen.
+from eighty-five allocations to none. The full path improved 13×, since what's left once the map
+is gone is work that has to happen anyway.
 
 ## Where the time goes now
 
@@ -128,19 +117,14 @@ The router I spent most of my time on is half a percent. The framework as a whol
 percent and the rest is the kernel moving bytes. PlusWeb runs at 55% of what a bare epoll server
 doing no parsing and no routing reaches on the same machine. Express is at 3.9%.
 
-That is the right place to end up and it is also the end of the cheap wins. Going faster now means
-making fewer syscalls, not writing faster C++.
+Going any faster from here means making fewer syscalls.
 
 ## What it was actually for
 
 I can tell you what Express does when a request arrives, because I have written the thing that
 does it. Middleware stopped being mysterious the moment I had to implement `next()`: it is a list
 of functions where each one decides whether the next runs, and the four-argument error handler is
-a second list.
-
-That was the point. The benchmarks are a side effect, and a slightly misleading one, because they
-make the project look like it was about speed. It was about not being able to read a page and
-understand it.
+a second list. The benchmarks make the project look like it was about speed, which it wasn't.
 
 PlusWeb is [on GitHub](https://github.com/Amsozzer1/PlusWeb) under MIT, and the
 [playground](/projects/plusweb) runs the real router compiled to WebAssembly if you want to watch

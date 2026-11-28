@@ -1,6 +1,6 @@
 ---
 title: 'Putting a static site on Cloudflare Workers'
-description: 'A Worker in front of static assets buys you things a static host cannot do. Here are the four config decisions that cost me the most time getting there.'
+description: 'Running a static Astro site on Cloudflare Workers: which paths the Worker sees, CSP for a Web Worker, trailing slashes, D1 writes and markdown negotiation.'
 pubDate: 2026-09-22
 tags: ['cloudflare', 'workers', 'edge', 'astro']
 ---
@@ -10,15 +10,14 @@ page carries a demo. That is exactly the kind of site that belongs on a plain st
 a while it was on one.
 
 It runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) now,
-because three things I wanted are things a static host cannot do:
+because I wanted three things a static host can't do:
 
 - per-company tracking links, where `/r/stripe` records a visit and redirects
 - content negotiation, so an agent asking for `text/markdown` gets markdown instead of HTML
 - response headers that depend on the request, not just on the path
 
-Workers with static assets gives you both halves: the assets are served by Cloudflare's asset
-host, and a Worker sits in front only where you say so. Getting that "only where you say so" right
-is most of the work.
+Workers with static assets splits the site in two: Cloudflare's asset host serves the files, and a
+Worker sits in front only where you say so. Most of the work is choosing those paths.
 
 ## Do not run the Worker on everything
 
@@ -45,13 +44,13 @@ has a reason to see:
 ]
 ```
 
-Documents and tracking links. The `.md` files, the fonts, the résumé PDF and the WebAssembly module
+That's the documents and the tracking links. The `.md` files, the fonts, the résumé PDF and the WebAssembly module
 are all served straight from the asset host and the Worker never knows they were requested.
 
 The cost is that the list is now a thing you can forget to update. I deleted a page and left its
 route in that array for two days.
 
-## A Worker script gets its own CSP, not the page's
+## A Web Worker's CSP comes from its own response
 
 One project page runs a WebAssembly module, which needs `'wasm-unsafe-eval'` in `script-src`. So I
 put it on that page in `_headers`:
@@ -62,11 +61,11 @@ put it on that page in `_headers`:
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' …
 ```
 
-That works for a module the page imports. It does **not** work for a Web Worker, and this is the
-part worth remembering: a worker script's Content-Security-Policy comes from the HTTP response
-that served the worker script, not from the document that started it. Put your worker in
-`/_astro/` and it inherits whatever policy that path has, which will not be the one you carefully
-wrote for the page.
+That works for a module the page imports, but not for a Web Worker. A worker script's
+Content-Security-Policy comes from the HTTP response that served the worker script, not from the
+document that started it. Put your worker in
+`/_astro/` and it inherits whatever policy that path has, which will not be the one you wrote for
+the page.
 
 The fix is to give the worker and its module their own path with their own rule. Mine live under
 `/demos/plusweb/<commit>/`, which solves a second problem at the same time: because the directory
@@ -74,13 +73,12 @@ name changes whenever the build does, everything inside it can be `immutable, ma
 without any chance of serving a stale module to someone on a fresh page.
 
 I never hit this in production, because I checked the headers through `wrangler dev` before
-deploying. It is the kind of thing that works locally under `file://` and fails only once it is
-live.
+deploying.
 
 ## `html_handling` has to agree with your generator
 
 Astro is configured here with `trailingSlash: 'never'`, so every canonical URL and every internal
-link is `/writing`, not `/writing/`. The asset host has its own opinion, set by `html_handling`.
+link is `/writing`, not `/writing/`. The asset host has its own setting for this, `html_handling`.
 
 I had it on `auto-trailing-slash`, which was fine right up until I published a blog post. Adding
 `writing/<slug>.html` next to `writing.html` made a path that was both a file and a directory, so
@@ -89,9 +87,8 @@ file, `auto-trailing-slash` started redirecting it to `/writing/`, which is the 
 every canonical tag on the site says.
 
 `drop-trailing-slash` is the setting that matches a never-trailing-slash site. `/writing` serves
-200, and `/writing/` redirects to it rather than the other way round. If your generator has an
-opinion about trailing slashes, the asset host needs the same one, or you get a redirect on every
-page view and two URLs for every document.
+200, and `/writing/` redirects to it instead of the other way around. If the generator and the
+asset host disagree, every page view costs a redirect and every document has two URLs.
 
 ## Write to D1 after you have answered
 
@@ -103,7 +100,7 @@ await recordVisit(db, slug, request);
 return Response.redirect('/', 302);
 ```
 
-`ctx.waitUntil` lets the Worker return immediately and finish the write afterwards:
+`ctx.waitUntil` lets the Worker return immediately and finish the write afterward:
 
 ```ts
 if (SLUG.test(slug)) ctx.waitUntil(recordVisit(db, slug, request));
@@ -114,15 +111,15 @@ return new Response(null, {
 });
 ```
 
-Two other things in those five lines, both learned by thinking about what a URL like this invites.
-Every slug redirects to `/` and nothing else, ever, which means the endpoint cannot be turned into
+Two other things in those five lines. Every slug redirects to `/` and nothing else, ever, which means the endpoint cannot be turned into
 an open redirect no matter what somebody puts in the path. And `no-store` plus `noindex` keep it
-out of caches and out of search results, because a tracking URL that gets indexed is a tracking
-URL that stops telling you anything.
+out of caches and out of search results, because once a search engine indexes a tracking URL, its
+visit count stops telling you anything.
 
-## Content negotiation is the part a static host cannot fake
+## Serving markdown through content negotiation
 
-The thing I actually wanted the Worker for: ask any page for `text/markdown` and you get markdown.
+This is what I wanted the Worker for in the first place. Ask any page for `text/markdown` and you
+get markdown.
 
 ```
 GET /about
@@ -147,20 +144,19 @@ return documentHeaders(request, await env.ASSETS.fetch(request));
 Doing it at build time rather than converting HTML at the edge means no CPU on the request path,
 no parser in the Worker bundle, and output I can read and check into a diff.
 
-Two headers make it correct rather than merely working. `Vary: Accept` on the HTML, because the
+It also needs two headers. `Vary: Accept` on the HTML, because the
 same URL now has two representations and a cache that does not know that will hand somebody the
 wrong one. And `Link: </about.md>; rel="alternate"; type="text/markdown"` so a client can discover
 the markdown exists instead of guessing at the path.
 
 ## What I would tell someone starting
 
-Reach for Workers with static assets when you want _some_ dynamic behavior, not when you want a
-server. The good version of this architecture is a static site where three or four paths do
-something extra. If you find yourself adding `run_worker_first: true` and writing routing logic,
-the site stopped being static a while ago and you should be honest about that.
+Workers with static assets suits a static site where three or four paths do something extra. If
+every request goes through the Worker, you've built a server.
 
-And check your headers through `wrangler dev` before you deploy. Three of the four problems above
-are invisible locally and invisible in the build output. They only exist in an HTTP response.
+Check your headers through `wrangler dev` before you deploy. The worker CSP, the trailing-slash
+redirect and the `Vary` and `Link` headers only show up in a real HTTP response, not in the build
+output or under `file://`.
 
 The whole thing is [open source](https://github.com/Amsozzer1/Amsozzer1). The Worker is under a
 hundred lines across three files, and most of it is the markdown negotiation.

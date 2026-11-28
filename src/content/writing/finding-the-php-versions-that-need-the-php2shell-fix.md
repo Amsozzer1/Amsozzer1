@@ -1,11 +1,11 @@
 ---
-title: 'Finding the PHP versions in your repos that need the php2shell fix'
-description: 'How to find every PHP version your repos declare for CVE-2026-109618 and CVE-2026-109619, and which ones need the fix. In 10 public repos, 111 of 112 labeled declarations could not prove which PHP build runs.'
+title: 'php2shell CVE-2026-109618/109619: fixed PHP versions'
+description: 'CVE-2026-109618 and CVE-2026-109619 are fixed in PHP 8.5.12, 8.4.27, 8.3.36 and 8.2.35. How to find the PHP versions your repos declare and which need it.'
 pubDate: 2026-10-21
 tags: ['php', 'security', 'docker', 'devops', 'php2shell']
 ---
 
-php.net shipped the fixes for php2shell (CVE-2026-109618 and CVE-2026-109619) on 21 Oct. To patch, you need a list of every PHP you run, and the versions written in your repos mostly can't give you one. Across 10 public repos, 112 PHP version declarations were labeled before running the tool, and 111 of them can't prove which PHP build actually runs.
+php.net shipped the fixes for php2shell (CVE-2026-109618 and CVE-2026-109619) on October 21. To patch, you need a list of every PHP you run, and the versions written in your repos mostly can't give you one. Across 10 public repos, 112 PHP version declarations were labeled before running the tool, and 111 of them can't prove which PHP build actually runs.
 
 So the work splits in two: find every place a repo declares PHP, then work out which ones you can fix by changing a line and which ones you have to check on a real build.
 
@@ -22,7 +22,7 @@ From php.net's [advisory](https://www.php.net/archive/2026.php#2026-10-21-5):
 
 8.1 and older get no official release. php.net published source backport branches for 7.4, 8.0 and 8.1 (`PHP-8.1-CVE-2026-109618-109619` in php-src, and the same pattern for the other two), and some distros and LTS vendors backport.
 
-The advisory puts the highest risk on installs that serve web requests: PHP-FPM and mod_php first, then php-cgi, FrankenPHP and LiteSpeed. CI runners and dev machines still need the update. They're just less exposed. If you can't update yet, the advisory lists [mitigations](https://www.php.net/archive/2026.php#2026-10-21-5). php.net says they reduce exposure and don't fix the bug, so I'm linking them instead of copying them here.
+The advisory puts the highest risk on installs that serve web requests: PHP-FPM and mod_php first, then php-cgi, FrankenPHP and LiteSpeed. CI runners and dev machines are less exposed but still need the update. If you can't update yet, the advisory lists [mitigations](https://www.php.net/archive/2026.php#2026-10-21-5). php.net says they reduce exposure and don't fix the bug, so I'm linking them instead of copying them here.
 
 To see what a host or image actually runs:
 
@@ -39,13 +39,13 @@ docker run --rm --entrypoint php <image> -r 'echo PHP_VERSION, PHP_EOL;'
 docker build --pull .
 ```
 
-For official images and source builds, `PHP_VERSION` is the answer. For distro packages it isn't. Debian, Ubuntu and RHEL backport fixes without changing the upstream version, so compare the package version with your vendor's security tracker. If you install from Remi's repo, it had no updates as of 21 Oct.
+`PHP_VERSION` is the answer for official images and source builds, but not for distro packages. Debian, Ubuntu and RHEL backport fixes without changing the upstream version, so compare the package version with your vendor's security tracker. If you install from Remi's repo, it had no updates as of October 21.
 
 ## Where PHP versions hide in a repo
 
 That check needs a list of hosts and images to run it on, and the repo is where that list comes from. Each place PHP shows up says something different about the build.
 
-**Exact official tags.** `FROM php:8.3.30-fpm` is as close to proof as a repo gets. The docker-library images are built from source at that version, so anything built from this line runs 8.3.30. Whether that's the image you deployed is a separate question.
+**Exact official tags.** `FROM php:8.3.30-fpm` is as close to proof as a repo gets. The docker-library images are built from source at that version, so anything built from this line runs 8.3.30. It doesn't tell you whether that's the image you deployed.
 
 **Floating tags.** `FROM php:8.3-fpm` resolves at build time. You get the fix once the official image is rebuilt on 8.3.36 and you rebuild with `--pull` and redeploy. Restarting the same container keeps the old build, and so does reusing a tag with `imagePullPolicy: IfNotPresent`.
 
@@ -76,7 +76,7 @@ After fixing those gaps, the tuning set went to 70 of 70. That's tuned on the sa
 
 The 6 held-out misses were setup-php referenced by full URL (`uses: https://github.com/shivammathur/setup-php@v2`, common on Forgejo), an Arch `pacman -S` install, and Debian's `libapache2-mod-php`. That last one is mod_php, one of the two highest-risk setups in the advisory, and its package name doesn't start with `php`. All 6 are fixed in the release, so 36 of 42 measures the code from before those fixes.
 
-Across all 10 repos, 111 of the 112 labeled declarations can't prove which PHP build runs: floating tags, setup-php, distro packages, Sail runtimes, bundled images, templated tags and composer constraints. The one exception is a `.tool-versions` file with a patch version. Against php.net's fix table, a naive version compare gives a firm "vulnerable" or "fixed" on all 95 version-dependent, non-EOL findings whose source can't prove the runtime. Each of those is a guess.
+Across all 10 repos, 111 of the 112 labeled declarations can't prove which PHP build runs: floating tags, setup-php, distro packages, Sail runtimes, bundled images, templated tags and composer constraints. The one exception is a `.tool-versions` file with a patch version. Against php.net's fix table, a naive version compare gives a firm "vulnerable" or "fixed" on all 95 version-dependent, non-EOL findings whose source can't prove the runtime, and every one of those verdicts is a guess.
 
 It's a small corpus with one labeling pass. Every run is in [`results/runs/`](https://github.com/Amsozzer1/php2shell-repo-audit/blob/main/results/runs/README.md), with the method in [`results/numbers.md`](https://github.com/Amsozzer1/php2shell-repo-audit/blob/main/results/numbers.md).
 
@@ -139,4 +139,4 @@ It reads git. That leaves out:
 - The image you actually deployed, and anything built outside the repo. That's what the `docker run` line is for.
 - With `--org`, anything that isn't on a default branch. A service built from another branch or an old tag won't be in the list.
 
-The next thing I'd build is an `inspect <image>` command that runs `php` inside an image and checks its distro packages, so CI can check the build instead of the file that describes it. Until that exists, the repo gives you the list of things to rebuild, and the `docker run` line is still the only step here that looks at a real build.
+The next thing I'd build is an `inspect <image>` command that runs `php` inside an image and checks its distro packages, so CI can check the build instead of the file that describes it. Until then, the `docker run` line is the only step here that looks at a real build.

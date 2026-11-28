@@ -34,8 +34,8 @@ const groups: Group[] = [
     id: 'editor',
     title: 'Editor and terminal',
     tools: [
-      { name: 'VS Code', note: 'No strong opinions about it, which is the point.' },
-      { name: 'kitty', note: 'Fast, and it gets out of the way.' },
+      { name: 'VS Code', note: 'The editor.' },
+      { name: 'kitty', note: 'The terminal. zsh runs in it.' },
       { name: 'zsh', note: 'The default, largely unmodified.' },
     ],
   },
@@ -55,9 +55,9 @@ const groups: Group[] = [
     tools: [
       {
         name: 'Bambu Lab P1S ×2',
-        note: 'The two that do most of the work, and the pair AMS-X is developed against.',
+        note: 'The two that did most of the print shop’s work. I confirmed the MQTT protocol for AMS-X on one of these and on the A1 Mini.',
       },
-      { name: 'Bambu Lab A1', note: 'Bed slinger, better with larger single-colour parts.' },
+      { name: 'Bambu Lab A1', note: 'Bed slinger, better with larger single-color parts.' },
       { name: 'Bambu Lab A1 Mini', note: 'Small prototypes and test prints.' },
       {
         name: 'PLA and PETG',
@@ -73,8 +73,8 @@ const updated = lastModified(...routes['/uses'].sources);
 <Base seo={routeSeo('/uses')}>
   <PageHero kicker="uses" title="The hardware and software I work with." updated={updated}>
     <p>
-      One machine, one screen, and four printers acquired by accident. The printing section is the
-      one worth reading, because it is what <a href="/projects/ams-x">AMS-X</a> is built against.
+      One machine, one screen, and four printers that came in a lot I bought.
+      <a href="/projects/ams-x">AMS-X</a> was tested on two of them.
     </p>
   </PageHero>
 

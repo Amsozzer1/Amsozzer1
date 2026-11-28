@@ -72,7 +72,7 @@ export default class PlusWebPlayground extends HTMLElement {
         this.#router.registerRoute(method, pattern);
         registered += 1;
       } catch (error) {
-        problem ||= `${method} ${pattern} — ${error instanceof Error ? error.message : 'rejected'}`;
+        problem ||= `${method} ${pattern}: ${error instanceof Error ? error.message : 'rejected'}`;
       }
     }
 

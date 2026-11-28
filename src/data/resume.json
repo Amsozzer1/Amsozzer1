@@ -5,7 +5,7 @@
     "label": "Full Stack Engineer",
     "email": "ahmed@amsozzer.com",
     "url": "https://amsozzer.com",
-    "summary": "I'm a full-stack engineer at Ontic in Austin. Before that I built products for startups at FYCLabs, working directly with founders and the people using what we shipped: find the step someone is still doing by hand, and build whatever removes it.",
+    "summary": "I'm a full-stack engineer at Ontic in Austin. Before that I built products for startups at FYCLabs, working directly with founders and the people using what we shipped.",
     "location": {
       "city": "Austin",
       "region": "TX",
@@ -27,6 +27,7 @@
   "work": [
     {
       "name": "Ontic",
+      "url": "https://ontic.co",
       "position": "Associate Software Engineer, Full Stack",
       "location": "Austin, TX (hybrid)",
       "startDate": "2026-11",
@@ -35,7 +36,7 @@
     {
       "name": "FYCLabs",
       "position": "Full Stack Engineer (Engineer II)",
-      "location": "Remote (Austin, TX)",
+      "location": "Remote",
       "startDate": "2025-05",
       "endDate": "2026-11",
       "summary": "A studio that builds products for startups.",
@@ -160,10 +161,10 @@
   "projects": [
     {
       "name": "AMS-X",
-      "description": "filament swaps for my print shop",
+      "description": "filament swaps for the print shop I ran",
       "url": "https://github.com/Amsozzer1/AMS",
       "highlights": [
-        "I run a small 3D printing business, and any filament change past Bambu's own AMS needs a person at the printer. AMS-X moves that loop onto a server and the printer's external-spool mode",
+        "I ran a small 3D printing business, and any filament change past Bambu's own AMS needed a person at the printer. AMS-X moves that loop onto a server and the printer's external-spool mode",
         "A FastAPI server and Next.js dashboard drive the printer over its undocumented local MQTT, confirmed on an A1 mini and a P1S. Each swap is planned from the sliced 3MF, and a person still feeds the spool until the motor modules work"
       ]
     },

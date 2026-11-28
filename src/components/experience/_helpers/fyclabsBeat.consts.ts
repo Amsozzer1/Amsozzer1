@@ -19,9 +19,9 @@ export const tracks: Track[] = [
     name: 'Insurance platform',
     heading: 'The carrier was dropping our photos',
     paragraphs: [
-      'I called the carrier’s endpoints directly in Postman, POST and GET, and went through the whole response, which listed every image attached to a policy. When I pulled the images themselves, most were empty structures with nothing stored in them. That was the proof that the carrier was silently dropping the photos we sent. After that I ran the weekly call with the carrier myself.',
-      `The fix on our side was to stop trusting the handoff. Overnight BullMQ jobs re-check every policy against the carrier and resubmit whatever it dropped. They caught about ${brokenPolicies} broken policies out of roughly ${policiesChecked} that nobody had noticed, and anything odd now emails the team with its logs.`,
-      'The slow queries got the same treatment: EXPLAIN ANALYZE to find them, composite indexes and raw SQL to fix them.',
+      'I called the carrier’s endpoints directly in Postman, POST and GET, and went through the whole response, which listed every image attached to a policy. When I pulled the images themselves, most were empty structures with nothing stored in them, so the carrier was silently dropping the photos we sent. After that I ran the weekly call with the carrier myself.',
+      `On our side, I built overnight BullMQ jobs that re-check every policy against the carrier and resubmit whatever it dropped. They caught about ${brokenPolicies} broken policies out of roughly ${policiesChecked} that nobody had noticed, and anything odd now emails the team with its logs.`,
+      'I found the slow queries with EXPLAIN ANALYZE and fixed them with composite indexes and raw SQL.',
     ],
   },
   {
@@ -36,7 +36,7 @@ export const tracks: Track[] = [
     id: 'womens-health',
     name: 'Women’s health app',
     paragraphs: [
-      `I built the React Native app from zero to launch and owned it after. The client came back for a second phase. Front end and back end, I built the onboarding that places each user in one of ${phenotypes} phenotypes, and the community where doctors, other users and an AI bot steered by the lead doctor answer each post.`,
+      `With one other engineer, I built the React Native app from zero to launch, and I owned it after. The client came back for a second phase. Front end and back end, I built the onboarding that places each user in one of ${phenotypes} phenotypes, and the community where doctors, other users and an AI bot steered by the lead doctor answer each post.`,
     ],
   },
 ];

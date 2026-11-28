@@ -8,7 +8,7 @@ import { absoluteUrl } from '@src/lib/seo/meta';
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
   return rss({
-    title: `${site.name} — Writing`,
+    title: `${site.name} · Writing`,
     description: routes['/writing'].description,
     site: site.url,
     trailingSlash: false,

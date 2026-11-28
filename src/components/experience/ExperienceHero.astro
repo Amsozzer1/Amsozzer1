@@ -2,10 +2,11 @@
 import Band from '@src/components/Band.astro';
 import CtaButton from '@src/components/CtaButton.astro';
 import ThroughLine from '@src/components/experience/ThroughLine.astro';
-import { facts } from '@src/data/facts';
+import resume from '@src/data/resume.json';
 import { site } from '@src/data/site';
+import { monthYearLong } from '@src/lib/dates';
 
-const { roles, since } = facts.experience;
+const [current] = resume.work;
 
 const contacts = [
   { label: site.email, href: `mailto:${site.email}` },
@@ -19,16 +20,16 @@ const contacts = [
     <div class="intro">
       <h1 class="vh">{site.name} · Experience</h1>
       <p class="display" data-motion>
-        <span class="line">I get paid</span>
-        <span class="line">to delete</span>
-        <span class="line">the manual</span>
-        <span class="line">step.</span>
+        <span class="line">Where I've</span>
+        <span class="line">worked, and</span>
+        <span class="line">what I built</span>
+        <span class="line">there.</span>
       </p>
       <p class="lead">
-        Full-stack engineer at {site.employer.name}. Before that, FYCLabs, a studio that builds
-        products for startups, where I worked with the founders and the people using what we
-        shipped, and built the frontend, the backend and the pipeline that shipped them. {roles}
-        roles since {since}, and the same shape of problem in each.
+        Full-stack engineer at {site.employer.name} since {monthYearLong(current.startDate)}. Before
+        that I was at FYCLabs, a studio that builds products for startups. I worked with the
+        founders and the people using what we shipped, and built the frontend, the backend and the
+        pipeline.
       </p>
       <ul class="contacts">
         {contacts.map(({ label, href }, index) => <li>
@@ -40,7 +41,6 @@ const contacts = [
 
     <div class="exhibit">
       <ThroughLine />
-      <p class="note">I noticed it late: the same problem, five times over.</p>
     </div>
 
     <CtaButton
@@ -110,16 +110,6 @@ const contacts = [
     color: var(--rule-color);
   }
   
-  .note {
-    position: relative;
-    margin-block-start: var(--space-m);
-    color: var(--fg-secondary);
-    font-family: var(--font-mono);
-    font-size: var(--size-note);
-    font-style: italic;
-    line-height: var(--leading-mono);
-  }
-  
   /* Phone: the button runs edge to edge and sits flush on the amber band. */
   .cta {
     margin-inline: calc(var(--layout-gutter) * -1);
@@ -152,8 +142,8 @@ const contacts = [
       padding-block-start: var(--space-l);
     }
   
-    .note {
-      margin-block-start: var(--space-xl);
+    /* The rule and rows bleed to the edge; the label text stays inside the gutter. */
+    .exhibit :global(.label) {
       margin-inline-end: var(--layout-gutter);
     }
   

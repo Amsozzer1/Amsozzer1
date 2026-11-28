@@ -41,13 +41,13 @@ export const projects: Project[] = [
     number: '01',
     name: 'AMS-X',
     kind: 'a 3D printer protocol',
-    tagline: 'Filament swaps for my print shop, driven over MQTT.',
+    tagline: 'Filament swaps past Bambu\u2019s own AMS, driven over local MQTT.',
     summary:
-      "I run a small 3D printing business, and any filament change past Bambu's own AMS needs a person at the printer. AMS-X moves that loop onto a FastAPI server and a Next.js dashboard that drive the printer over its local MQTT, with each swap planned from the sliced 3MF. A person still feeds the spool until the motor modules work.",
+      "Started for the print shop I ran. Any filament change past Bambu's own AMS needs a person at the printer. AMS-X plans each swap from the sliced 3MF and drives the printer over its local MQTT from a FastAPI server and a Next.js dashboard. A person still feeds the spool until the motor modules are mounted.",
     specs: [
       { label: 'plan source', value: 'the sliced .3mf, parsed server-side' },
       { label: 'transport', value: 'MQTT over TLS, FTPS on LAN' },
-      { label: 'spool module', value: 'human now, TMC2209 next' },
+      { label: 'spool module', value: 'human now, motors on the bench' },
     ],
     cta: 'How it works',
     writing: ['a-filament-move-is-two-legs', 'driving-a-bambu-lab-printer-over-mqtt'],
@@ -65,7 +65,7 @@ export const projects: Project[] = [
     kind: 'a web framework',
     tagline: 'An Express-style HTTP framework in C++17.',
     summary:
-      "An Express-style HTTP framework in C++17, in Microsoft's vcpkg. I first wrote the whole path myself, a blocking accept loop and a parser that split strings, then moved the loop onto libuv and the parsing onto llhttp, the two pieces Node runs on. The trie router, the middleware chain and the request and response layer are mine. 4.8× Express at 5 routes, and flat out to 10,000.",
+      "An Express-style HTTP framework in C++17, in Microsoft's vcpkg. I first wrote the whole path myself, a blocking accept loop and a parser that split strings, then moved the loop onto libuv and the parsing onto llhttp, the two pieces Node runs on. The trie router, the middleware chain and the request and response layer are mine. 4.8× Express at 5 routes, and throughput stays flat up to 10,000.",
     specs: [
       { label: 'dependencies', value: 'libuv, llhttp, nlohmann/json' },
       { label: 'tested', value: 'GoogleTest, ASan + UBSan in CI' },
@@ -119,7 +119,7 @@ export const projects: Project[] = [
     kind: 'a convnet in a canvas',
     tagline: 'A convnet in plain Python, still in progress.',
     summary:
-      'Two convolution and pooling stages learn the strokes, then a dense head turns them into ten probabilities. Written from scratch in Python and NumPy, with no deep learning framework on either side: every convolution, ReLU, softmax and gradient is implemented by hand, the weights ship as plain JSON, and the forward pass is written out again in the page. Nothing you draw leaves your machine.',
+      'Two convolution and pooling stages, then a dense head that outputs ten probabilities. No deep learning framework: every convolution, ReLU, softmax and gradient is written by hand.',
     specs: [
       {
         label: 'dataset',
@@ -130,7 +130,7 @@ export const projects: Project[] = [
         value: `conv ${mnist.filters[0]} → pool → conv ${mnist.filters[1]} → pool → dense`,
       },
       { label: 'serving', value: 'static hosting, inference client-side' },
-      { label: 'in the browser', value: 'no runtime — the forward pass is hand-written' },
+      { label: 'in the browser', value: 'no ML runtime, the forward pass is hand-written' },
     ],
     cta: 'Draw a digit',
     repo: 'https://github.com/Amsozzer1/MNIST',
@@ -146,9 +146,9 @@ export const projects: Project[] = [
     number: '05',
     name: 'Emberlink',
     kind: 'a link for bad radio',
-    tagline: 'A robot-to-operator video link that stays fresh when the radio does not.',
+    tagline: 'A robot-to-operator video link that keeps the picture current over a bad radio.',
     summary:
-      'A frozen frame that looks live is the worst thing you can put in front of an operator. So when the link degrades this one sends less rather than falling behind: a frame is four independently decodable strips, the pacer always sends from the newest one, alerts and telemetry go ahead of pixels, and every part of the picture shows its own age.',
+      'When the link degrades it sends less instead of falling behind, so the operator never gets a frozen frame that looks live. A frame is four independently decodable strips, the pacer always sends from the newest frame, alerts and telemetry go ahead of pixels, and each strip shows its own age.',
     specs: [
       { label: 'sender', value: `C++20 on Linux, ${emberlink.strip.perFrame} strips a frame` },
       {
@@ -172,9 +172,9 @@ export const projects: Project[] = [
     number: '06',
     name: 'Holdfast',
     kind: 'a tracker for broken video',
-    tagline: 'Keeping an object\u2019s identity when the picture breaks up.',
+    tagline: 'A drone-video tracker that keeps object IDs through blackouts and frozen frames.',
     summary:
-      'A multi-object tracker for drone video that holds each identity through frame blackouts, frozen feeds, detection dropout and a camera that is itself moving. Headless and CPU-only. Every design decision was tuned on three sequences and scored once on four that were held out, and one of them was reversed because the numbers said so.',
+      'A multi-object tracker for drone video that holds each identity through frame blackouts, frozen feeds, detection dropout and a camera that is itself moving. Headless and CPU-only. Design decisions were tuned on three sequences and scored once on four held-out ones. One was reversed after it measured worse.',
     specs: [
       {
         label: 'scored with',
@@ -202,9 +202,10 @@ export const projects: Project[] = [
     number: '07',
     name: 'Seamline',
     kind: 'a weld plan you can review',
-    tagline: 'One Rust core, compiled twice, so the client and the server cannot disagree.',
+    tagline:
+      'A weld planner where the editor and the server validate plans with the same Rust core.',
     summary:
-      'A stiffened steel panel goes in and a reviewable weld plan comes out: every seam found, put in a build order, checked in 3D, released, and then run by a simulated cell that faults and recovers. The interesting part is not welding \u2014 it is that the browser and the server share one compiled definition of what a valid plan is.',
+      'A stiffened steel panel goes in and a reviewable weld plan comes out: seams found, put in a build order, checked in 3D, released, then run by a simulated cell that faults and recovers. The browser and the server share one compiled Rust check for a valid plan.',
     specs: [
       {
         label: 'shared core',
@@ -212,7 +213,7 @@ export const projects: Project[] = [
       },
       { label: 'state', value: 'draft to released, enforced in SQL' },
       { label: 'a run is', value: 'an event log, replayed over SSE' },
-      { label: 'sequencing', value: 'rules you can explain, not an optimiser' },
+      { label: 'sequencing', value: 'explainable rules, no optimizer' },
     ],
     cta: 'Open the demo',
     repo: 'https://github.com/Amsozzer1/seamline',

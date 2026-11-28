@@ -1,6 +1,7 @@
 ---
 import { execFileSync } from 'node:child_process';
 import FactList from '@src/components/pages/FactList.astro';
+import FormattedDate from '@src/components/pages/FormattedDate.astro';
 import PageHero from '@src/components/pages/PageHero.astro';
 import PageSection from '@src/components/pages/PageSection.astro';
 import Pending from '@src/components/pages/Pending.astro';
@@ -46,7 +47,7 @@ const faces = [
     name: 'Monaspace Xenon',
     role: 'labels, data and code',
     credit:
-      'GitHub Next with Lettermatic. Its licence reserves the Monaspace name, so the subset served here is renamed Sozzer Mono.',
+      'GitHub Next with Lettermatic. Its license reserves the Monaspace name, so the subset served here is renamed Sozzer Mono.',
     licence: 'SIL Open Font License 1.1',
     href: '/fonts/OFL-Monaspace.txt',
   },
@@ -81,7 +82,7 @@ const faces = [
       <div>
         <dt>styles</dt>
         <dd>
-          Plain CSS. Colours, type sizes and spacing live in one TypeScript file that generates the
+          Plain CSS. Colors, type sizes and spacing live in one TypeScript file that generates the
           custom properties every component reads.
         </dd>
       </div>
@@ -107,11 +108,11 @@ const faces = [
     <FactList>
       {faces.map(({ name, role, credit, licence, href }) => <div>
         <dt>{name}</dt>
-        <dd>{role} — {credit} <a href={href}>{licence}</a>.</dd>
+        <dd>{role}: {credit} <a href={href}>{licence}</a>.</dd>
       </div>)}
     </FactList>
     <p>
-      Every face is subset to the characters this site actually sets, self-hosted, and paired with a
+      Every face is subset to the characters this site sets, self-hosted, and paired with a
       metric-matched fallback so nothing shifts when the real font arrives.
     </p>
   </PageSection>
@@ -123,8 +124,8 @@ const faces = [
       build if the accessibility score drops below 100, best practices below 95, or SEO below 92.
     </p>
     <p>
-      <a href="/accessibility">The accessibility statement</a> covers what those checks cannot: the
-      manual keyboard, screen reader and zoom passes.
+      <a href="/accessibility">The accessibility statement</a> lists what those checks cannot cover,
+      and the keyboard, screen reader and zoom testing I haven’t done yet.
     </p>
   </PageSection>
 
@@ -138,19 +139,18 @@ const faces = [
           </div>)}
         </dl>
         <p class="measured">
-          Measured on the home page by the CI run for commit{' '}
-          <a href={`${repo}/commit/${lighthouse.commit}`}><code>{lighthouse.commit}</code></a>,
-          {' '}
-          <time datetime={lighthouse.measuredAt}>{lighthouse.measuredAt}</time>. Desktop preset,
-          written in by the build rather than by hand.
+          Measured on the home page with the desktop preset, in the last CI run that changed a
+          score: commit
+          <a href={`${repo}/commit/${lighthouse.commit}`}><code>{lighthouse.commit}</code></a> on
+          <FormattedDate date={lighthouse.measuredAt} />.
         </p>
-        <p class="measured">
-          SEO is not 100 because <code>robots.txt</code> carries a{' '}
+        {lighthouse.scores.seo < 100 && <p class="measured">
+          SEO is under 100 because <code>robots.txt</code> carries a{' '}
           <a href="https://contentsignals.org">Content Signal</a>, and the Lighthouse bundled with
-          the CI runner predates the release that recognises the directive. The signal permits
-          everything, training and search and AI input alike, so nothing is being held back. The
-          file is valid: RFC 9309 requires crawlers to ignore directives they do not know.
-        </p>
+          the CI runner predates the release that recognizes the directive. The signal permits
+          everything, training and search and AI input alike. The file is valid: RFC 9309 requires
+          crawlers to ignore directives they do not know.
+        </p>}
       </>
     ) : (
       <Pending />

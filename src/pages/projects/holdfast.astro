@@ -24,10 +24,10 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
     kicker="A one-day prototype, built with Claude Code from my spec. The numbers below come from its own test runs."
     lead="A tracker that keeps each object's identity when the picture breaks up."
     highlight="identity"
-    intro={`Frames go missing, the feed freezes on a stale image, detections drop out, and the camera is moving the whole time. A tracker that trusts the picture hands out new IDs every time that happens. This one does not: on the worst input tested it holds ${heavy.holdfast} HOTA where the baseline manages ${heavy.baseline}.`}
+    intro={`Frames go missing, the feed freezes on a stale image, detections drop out, and the camera is moving the whole time. A tracker that trusts the picture hands out new IDs every time that happens. On the worst input tested, Holdfast scores ${heavy.holdfast} HOTA and the baseline ${heavy.baseline}.`}
   >
     <div slot="figure" class="artifact">
-      <Terminal class="code-panel" title="eval — VisDrone2019-MOT val" meta="TrackEval">
+      <Terminal class="code-panel" title="eval · VisDrone2019-MOT val" meta="TrackEval">
         <pre><code>$ ./holdfast --eval heavy   <span class="muted"># {heavy.detail}</span>
 
            HOTA
@@ -47,7 +47,7 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
 
   <Band ground="body" labelledby="results-title">
     <div class="container">
-      <SectionHeading id="results-title" class="h3" title="What it holds on to" />
+      <SectionHeading id="results-title" class="h3" title="Results on VisDrone" />
       <p class="section-lead">
         VisDrone2019-MOT val, {spell(dev + heldOut)} sequences from a moving drone camera, scored
         with TrackEval. Detections are ground truth plus seeded noise, so the table measures the
@@ -79,19 +79,18 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
 
       <p class="section-lead">
         Every decision was tuned on {spell(dev)} sequences. The other {spell(heldOut)} were held out
-        and scored once. This is not a claim that Holdfast is a better general-purpose tracker —
-        OC-SORT runs here without the camera-motion compensation its paper does not use, and most of
-        the gap is that.
+        and scored once. That doesn't make Holdfast a better general-purpose tracker. OC-SORT runs
+        here without camera-motion compensation, as in its paper, and most of the gap is that.
       </p>
     </div>
   </Band>
 
   <Band ground="paper" graph labelledby="ablation-title">
     <div class="container">
-      <SectionHeading id="ablation-title" class="h3" title="What each piece is actually buying" />
+      <SectionHeading id="ablation-title" class="h3" title="What each piece adds" />
       <p class="section-lead">
-        HOTA lost when one piece is removed from the full tracker. Each helps where it should and
-        nowhere else — and the last row helps nowhere at all.
+        HOTA lost when one piece is removed from the full tracker. Each piece helps on the input it
+        targets and nowhere else. The last row doesn't help anywhere.
       </p>
 
       <table class="table">
@@ -116,21 +115,19 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
       </table>
 
       <p class="section-lead">
-        The OC-SORT re-update is <strong>neutral on this data</strong>. It is kept because it is
-        cheap and has a unit test for the case it fixes, and it is reported as neutral rather than
-        quietly left in the list of things that help.
+        The OC-SORT re-update is neutral on this data. It stays because it's cheap and has a unit
+        test for the case it fixes.
       </p>
       <p class="section-lead">
-        One decision went the other way. A Mahalanobis gate on the first matching stage is the
-        textbook move; measured, it cost about {spell(gateCost)} HOTA, so it came out. Same seed
-        gives byte-identical results, and macOS/Clang and Linux/GCC agree — the random distributions
-        are implemented by hand, because the ones in the standard library are not portable between
-        implementations.
+        A Mahalanobis gate on the first matching stage is the textbook move. Measured, it cost about
+        {spell(gateCost)} HOTA, so it came out. The same seed gives byte-identical results on
+        macOS/Clang and Linux/GCC. The random distributions are written by hand because the standard
+        library's aren't portable between implementations.
       </p>
       <p class="section-lead">
         The tracker itself is {trackerMs} ms a frame. End to end with a real detector it is{' '}
-        {fps.oneCore} fps on one core and {fps.twoCores} on two, which says the detector is the
-        thing to move to a GPU, not this.
+        {fps.oneCore} fps on one core and {fps.twoCores} on two, so the detector is what should move
+        to a GPU.
       </p>
     </div>
   </Band>

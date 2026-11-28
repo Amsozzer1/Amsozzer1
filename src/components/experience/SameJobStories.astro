@@ -14,23 +14,22 @@ const { services, layerWeeks, shipMonths } = facts.experience.deliveries;
 
     <div class="grid">
       <div class="story">
-        <h4>Five backends, one door</h4>
+        <h4>One client layer over five backends</h4>
         <p>
           Their platform had grown into five separate services, each with its own login and its own
           idea of what a response looks like. The mobile app had to talk to all of them. I was the
           engineer closest to the client, so the integration was mine.
         </p>
         <p>
-          I put one typed layer over the whole thing, organised by subject rather than by service,
-          so the other developer could call <code>api.auth.signIn()</code> and never learn which
-          backend was behind it. When one of them changed, and they changed constantly, the fix
-          happened in one file instead of across every screen that touched it.
+          I put one typed layer over the whole thing, organized by subject instead of by service, so
+          the other developer could call <code>api.auth.signIn()</code> and never learn which
+          backend was behind it. When one of them changed, and they changed constantly, I fixed it
+          in one file instead of in every screen that touched it.
         </p>
         <p>
-          I did consider putting a real service in the middle, which is the textbook answer. But a
-          sixth deployable, pointed at five moving targets, is a maintenance bill with no ceiling.
-          The client-side layer took two weeks, added nothing to run, and gave us one place to
-          absorb whatever they did next.
+          I considered putting a real service in the middle. That would have been a sixth thing to
+          deploy and keep running, on top of five backends that kept changing. The client-side layer
+          added nothing to run.
         </p>
         <ul class="figures">
           <li>
@@ -49,29 +48,28 @@ const { services, layerWeeks, shipMonths } = facts.experience.deliveries;
       </div>
 
       <div class="story">
-        <h4>The rewrite that did not happen</h4>
+        <h4>A slow feature on their side</h4>
         <p>
           Their technical lead wanted to add a sixth service, in a new language, because one of
-          their core features was slow. I had concerns, and they were mostly about us: nearly every
-          bug we were chasing traced back to a change in one of their existing services, and a new
-          one in a new language meant more of that, plus waiting on their team to build it.
+          their core features was slow. My worry was mostly about our side: nearly every bug we were
+          chasing traced back to a change in one of their existing services, and a new one in a new
+          language meant more of that, plus waiting on their team to build it.
         </p>
         <p>
-          I had asked for read access to their backend earlier, so I could understand what we were
-          integrating against, and they had given it to me. Our contract was frontend only. I could
-          not fix anything on their side, but I could see it. What I saw looked like an algorithm
-          and a data-structure choice rather than anything a language would fix.
+          Earlier I had asked for read access to their backend so I could understand what we were
+          integrating against, and they gave it to me. Our contract was frontend only, so I couldn’t
+          change anything there. From what I could read, the slow feature looked like an algorithm
+          and data-structure problem that a new language wouldn’t fix.
         </p>
         <p>
-          So I walked their lead through it: the specific problems we had been hitting, and the
-          workarounds we were carrying on our side to absorb them. I brought the list and left the
-          verdict to them. They agreed to look at what they already had first. Their team made a
-          round of optimisations that cleared several bugs we had been flagging for weeks, and we
-          shipped on schedule.
+          I walked their lead through the problems we had been hitting and the workarounds we were
+          carrying on our side for them. I showed them the list and they decided to optimize what
+          they had first. Their team’s optimizations cleared several bugs we had been flagging for
+          weeks, and we shipped on schedule.
         </p>
         <p>
-          If they had insisted, I would have supported it. It is their system. I would have put the
-          new service behind our layer so it did not slow the app down.
+          Had they gone ahead, I would have put the new service behind our layer so it didn’t slow
+          the app down.
         </p>
       </div>
     </div>

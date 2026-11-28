@@ -25,8 +25,8 @@ const specs = [
   { label: 'file transfer', value: 'FTPS, on the local network' },
   { label: 'dashboard', value: 'Next.js: live printer state, job intake, and the swap prompt' },
   { label: 'plan source', value: 'the sliced .3mf, parsed server-side' },
-  { label: 'spool module', value: 'an interface — human today' },
-  { label: 'next', value: `stepper, ${stepperDriver} over ESP32` },
+  { label: 'spool module', value: 'an interface, a human for now' },
+  { label: 'spool motors', value: `stepper, ${stepperDriver} over ESP32, not mounted yet` },
 ];
 
 const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
@@ -67,17 +67,15 @@ const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
         <SectionHeading
           id="slots-title"
           class="h3"
-          title="More slots is a hardware answer to a software problem."
+          title="Swapping spools instead of adding slots"
         />
         <p class="section-lead">
-          A model with six materials doesn’t need a bigger changer. It needs something to sit at the
-          printer and swap spools on cue. The machine already knows how to pause for a filament
-          change and resume afterwards — what it doesn’t have is anyone to talk to.
+          With six materials, the printer already pauses and resumes for each change. I just needed
+          something to do the swap.
         </p>
         <p class="section-lead">
-          AMS-X is that someone: a server that reads the sliced job, knows exactly which layer needs
-          which material, and drives the printer’s own change routine rather than writing gcode for
-          the hotend.
+          AMS-X is a server that reads the sliced job, knows which layer needs which material, and
+          drives the printer’s own change routine instead of writing gcode for the hotend.
         </p>
       </div>
 
@@ -86,8 +84,7 @@ const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
           <dt class="count-label">stock</dt>
           <dd class="count-value">
             <span class="count-figure">{stockSpools}</span>
-            slots, {hubSlots} with the hub, all Bambu hardware. Past that, somebody swaps spools by
-            hand.
+            slots, {hubSlots} with the hub, all Bambu hardware.
           </dd>
         </div>
         <div class="count">
@@ -139,17 +136,16 @@ const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
           <p class="section-lead">
             The protocol half. The server parses the sliced job, talks to the printer over its own
             MQTT channel, drives pause and resume, and confirms every step against the machine’s
-            report before the next one. Bambu doesn’t document these commands. I confirmed each one
-            against my A1 mini and P1S.
+            report before the next one.
           </p>
         </div>
         <div class="where-block">
           <h3 class="where-label bench">on the bench</h3>
           <p class="section-lead">
             The spool module. {capitalize(spell(benchMotors))} motors turning on a desk, with the
-            drive and guide parts being printed now. The swap step is a human implementing the same
-            interface until they go on — nothing above that line changes when they do. Loading works
-            on the bench. Unloading doesn’t yet.
+            drive and guide parts being printed now. Until they’re mounted, a human does the swap
+            step through the same interface, so nothing above it changes when they go on. Loading
+            works on the bench. Unloading doesn’t yet.
           </p>
         </div>
       </div>

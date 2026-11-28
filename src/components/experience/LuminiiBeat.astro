@@ -17,19 +17,16 @@ const id = `job-${number}`;
   <div class="container">
     <hgroup class="heading">
       <BeatKicker number={number} place={job.location} start={job.startDate} end={job.endDate} />
-      <h2 id={id} class="headline">
-        <span class="vh">{`${job.name}: `}</span>A price list that was being re-calibrated by hand.
-      </h2>
+      <h2 id={id} class="headline">{job.name}</h2>
     </hgroup>
 
     <div class="grid">
       <div class="story">
         <p>
           Component costs moved with supplier data, and somebody adjusted them by hand. I replaced
-          that with an ML pricing model fed by the live supplier feed. It was the first time I
-          replaced a person’s recurring task with a system, and it’s why I look for that shape
-          first. The database under it had outgrown its indexes, so I reindexed it and added
-          automated validation, which is what made the query times usable.
+          that with an ML pricing model fed by the live supplier feed. The database under it had
+          outgrown its indexes, so I reindexed it and added automated validation, and after that the
+          query times were usable.
         </p>
       </div>
       <RoleLine

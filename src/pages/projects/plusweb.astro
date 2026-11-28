@@ -22,11 +22,11 @@ const expressStart = Math.round(smallest.express / 1_000) * 1_000;
 const stat = [
   {
     figure: stats.speedup,
-    caption: `Express on a ${smallest.routes}-route app, the case where Express looks best and the number worth quoting`,
+    caption: `Express on a ${smallest.routes}-route app, which is Express’s best case`,
   },
   {
     figure: stats.requestsPerSecond,
-    caption: `requests a second, flat from ${smallest.routes} routes to ${count(largest.routes)} — its router scans the table, mine walks a trie`,
+    caption: `requests a second, flat from ${smallest.routes} routes to ${count(largest.routes)}. Express scans its route table and PlusWeb walks a trie`,
   },
   {
     figure: `${memoryMb.plusweb} MB`,
@@ -34,7 +34,7 @@ const stat = [
   },
   {
     figure: ceiling.plusweb,
-    caption: `of what a bare epoll server reaches here, while doing full parsing, a ${count(memoryMb.routes)}-route lookup and serialization — Express manages ${ceiling.express}`,
+    caption: `of what a bare epoll server reaches here, while doing full parsing, a ${count(memoryMb.routes)}-route lookup and serialization. Express gets ${ceiling.express}`,
   },
 ];
 
@@ -66,7 +66,7 @@ app.serve();</code></pre>
       </p>
     </div>
     <Fragment slot="annotation">
-      <p class="mit-note">MIT — take it</p>
+      <p class="mit-note">MIT licensed</p>
     </Fragment>
     <a slot="foot" class="playground-hint" href="#playground">the playground is below</a>
   </ProjectHero>
@@ -75,18 +75,17 @@ app.serve();</code></pre>
     <div class="container">
       <SectionHeading
         id="parts-title"
-        kicker="01 · what I wrote, and what I swapped out"
-        title="An HTTP framework, from the router up."
+        kicker="01 · the parts"
+        title="What I wrote, and what I swapped out"
       />
       <p class="section-lead">
         Express hands you <code>app.get(path, handler)</code> and hides everything under it. I
         wanted to know what stands between that call and a file descriptor, so the first version did
         all of it: a blocking accept loop on POSIX sockets, a thread pool, and a parser that split
         the request on line breaks. A year later I moved the loop onto libuv and the parsing onto
-        llhttp, the same two pieces Node is built on, because the point was understanding Express,
-        not owning a parser. What&rsquo;s mine is where the design choices live: the segment trie
-        that routes, the middleware chain with <code>next()</code>, and the request and response
-        API.
+        llhttp, the same two pieces Node is built on. I wanted to understand Express, and writing my
+        own parser didn&rsquo;t help with that. What&rsquo;s still mine: the segment trie that
+        routes, the middleware chain with <code>next()</code>, and the request and response API.
       </p>
       <ul class="stats">
         {stat.map(item => <li class="stat">
@@ -101,14 +100,15 @@ app.serve();</code></pre>
     <div class="container">
       <SectionHeading
         id="express-title"
-        kicker="02 — against Express, on one box"
-        title="Add routes to Express and it slows down. This one doesn’t."
+        kicker="02 · against Express, on one box"
+        title="Throughput as the route table grows"
       />
       <p class="section-lead">
         Same machine, same handlers, the same load pointed at both. Go from {spell(smallest.routes)}
         routes to {spell(largest.routes)} and Express falls from {count(expressStart)} requests a
-        second to {count(largest.express)}. This one barely moves — and it holds those routes in
-        {memoryMb.plusweb} MB of memory where the Express cluster needs {memoryMb.express} MB.
+        second to {count(largest.express)}. PlusWeb barely moves. With {count(memoryMb.routes)}
+        routes loaded it uses {memoryMb.plusweb} MB of memory, and Express uses {memoryMb.express}
+        MB.
       </p>
       <ExpressComparison />
     </div>
@@ -119,25 +119,25 @@ app.serve();</code></pre>
       <SectionHeading
         id="playground-title"
         class="playground-head"
-        kicker="03 — run it"
-        title="Write the routes. Send a request."
+        kicker="03 · run it"
+        title="Try the router"
       />
       <p class="section-lead">
-        Write the handlers and the router rebuilds as you type. Underneath it is
-        <code class="file">src/trie.cpp</code> itself, compiled for the browser — the method is the
-        first segment of the key, a literal child always beats a parameter, and nothing backtracks.
+        Edit the routes and the router rebuilds as you type. It&rsquo;s
+        <code class="file">src/trie.cpp</code> compiled to WebAssembly. The method is the first
+        segment of the key, a literal child always beats a parameter, and nothing backtracks.
       </p>
       <PlusWebPlayground />
     </div>
   </Band>
 
-  {/* @TODO: point this at the post, with its date, once "The bottleneck was not the router" is published */}
+  {/* @TODO: show the post's date here */}
   <div class="band band-paper">
     <div class="container">
-      <a class="related" href="/writing">
+      <a class="related" href="/writing/i-could-not-understand-express-so-i-wrote-my-own">
         <span class="related-text">
-          <span class="related-kicker">related writing — a post about this project</span>
-          <span class="related-title">The bottleneck was not the router</span>
+          <span class="related-kicker">related writing</span>
+          <span class="related-title">I could not understand Express, so I wrote my own</span>
         </span>
         <span class="related-arrow" aria-hidden="true">→</span>
       </a>

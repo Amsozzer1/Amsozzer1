@@ -8,7 +8,7 @@ interface Props {
 
 const { current } = Astro.props;
 // An unlisted project is not in this walk, so findIndex returns -1 and both neighbours are
-// undefined — which falls through to "home" and "all projects", the right offer there.
+// undefined, which falls through to "home" and "all projects", the right offer there.
 const index = listedProjects.findIndex(project => project.slug === current);
 const previous = index > 0 ? listedProjects[index - 1] : undefined;
 const following = index === -1 ? undefined : listedProjects[index + 1];
@@ -19,7 +19,7 @@ const back = previous
 
 const next = following
   ? {
-      kicker: `next — ${following.number}`,
+      kicker: `next · ${following.number}`,
       label: following.name,
       href: following.path,
       description: following.tagline,

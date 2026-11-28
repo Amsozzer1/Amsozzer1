@@ -34,7 +34,7 @@
 
 #let dates(item) = {
   let end = item.at("endDate", default: none)
-  month-year(item.startDate) + " – " + if end == none { "Present" } else { month-year(end) }
+  month-year(item.startDate) + " - " + if end == none { "Present" } else { month-year(end) }
 }
 
 #let bare(url) = url.replace(regex("^https?://(www\.)?"), "")

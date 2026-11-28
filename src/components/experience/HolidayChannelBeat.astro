@@ -17,21 +17,18 @@ const id = `job-${number}`;
   <div class="container">
     <hgroup class="heading">
       <BeatKicker number={number} place={job.location} start={job.startDate} end={job.endDate} />
-      <h2 id={id} class="headline">
-        <span class="vh">{`${job.name}: `}</span>the whole store, built solo.
-      </h2>
+      <h2 id={id} class="headline">{job.name}</h2>
     </hgroup>
 
     <div class="columns">
       <p class="lede">
-        The store at Holiday Channel, built solo in React Native during my last semester at
-        Illinois, from checkout through order fulfillment, and the iOS app taken from the Figma
-        designs to an App Store release.
+        I built Holiday Channel’s store on my own in React Native, from checkout through order
+        fulfillment, and took the iOS app from the Figma designs to an App Store release.
       </p>
       <div class="more">
         <p>
-          Those five months were also my last five months of coursework at Illinois. The degree
-          finished in May; so did the platform.
+          It took five months, the same five as my last semester at Illinois, and I shipped it the
+          month I graduated.
         </p>
       </div>
     </div>

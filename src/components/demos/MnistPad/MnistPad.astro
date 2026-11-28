@@ -19,7 +19,7 @@ const box = `0 0 ${side} ${side}`;
 {/* @TODO: wire the real MNIST pad (pointer drawing, the trained weights, the hand-written forward pass) when Ahmed brings the finished demo */}
 <figure class="pad on-ink">
   <figcaption class="pad-bar">
-    <span class="pad-title">draw a digit here — click and drag</span>
+    <span class="pad-title">draw a digit here, click and drag</span>
     <span class="pad-meta">{side} × {side} input</span>
   </figcaption>
 
@@ -67,7 +67,7 @@ const box = `0 0 ${side} ${side}`;
           ></rect>
         ))}
       </svg>
-      <p class="sees-label">what the network sees — {side} × {side}, centred on its own ink</p>
+      <p class="sees-label">what the network sees: {side} × {side}, centered on its own ink</p>
     </div>
   </div>
 

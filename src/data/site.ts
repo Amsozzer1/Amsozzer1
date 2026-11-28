@@ -6,7 +6,7 @@ export const site = {
   alternateNames: ['Ahmed M. Sozzer', 'amsozzer'],
   jobTitle: 'Full Stack Engineer',
   description:
-    'Full-stack engineer at Ontic in Austin. I find the step someone is still doing by hand and build whatever removes it, from the product down to the systems underneath.',
+    'Full-stack engineer at Ontic in Austin. I work in Next.js, React Native, Node and Postgres, and on my own time in C++17 and Python.',
   email: 'ahmed@amsozzer.com',
   location: {
     city: 'Austin',
