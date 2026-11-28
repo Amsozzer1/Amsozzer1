@@ -138,6 +138,27 @@ export const routes = {
     card: { kicker: 'about', headline: 'How I work, and how I got here.' },
     sources: ['src/pages/about.astro', 'src/data/facts.ts'],
   },
+  '/how-i-work': {
+    name: 'How I work',
+    title: 'How I work with coding agents, shown on this site · Ahmed Sozzer',
+    description:
+      'The setup coding agents work in on this site, quoted from its public repo: the AGENTS.md rules, the CI gates every change passes, and one real catch.',
+    schema: 'WebPage',
+    card: {
+      kicker: 'how i work',
+      headline: 'The rules my agents get, and the gates their code passes.',
+    },
+    sources: [
+      'src/pages/how-i-work.astro',
+      'src/components/howiwork/Excerpt.astro',
+      'AGENTS.md',
+      'CLAUDE.md',
+      '.github/workflows/ci.yml',
+      'lighthouserc.json',
+      'scripts/check-content.ts',
+      'scripts/check-markdown.ts',
+    ],
+  },
   '/uses': {
     name: 'Uses',
     title: 'Uses · the hardware and software I work with · Ahmed Sozzer',
