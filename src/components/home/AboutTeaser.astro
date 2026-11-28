@@ -4,25 +4,22 @@ import Band from '@src/components/Band.astro';
 
 <Band ground="paper" labelledby="about-label" class="about">
   <div class="container inner">
-    <p class="label" id="about-label">about</p>
+    <h2 class="label" id="about-label">About</h2>
     <div>
       <p class="prose">
         Born in the US, grew up in Pakistan, back at eighteen. Community college to Illinois, paid
         for with gas-station and busboy shifts. AMS-X came out of the print shop I ran on the side.
       </p>
       <p class="more">
-        <a href="/about">the longer version <span aria-hidden="true">→</span></a>
+        <a href="/about">The longer version</a>
       </p>
     </div>
   </div>
 </Band>
 
 <style>
-  .label {
-    color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono-small);
-    line-height: var(--leading-mono);
+  .about {
+    padding-block: var(--space-l) var(--space-3xl);
   }
   
   .inner {
@@ -30,16 +27,26 @@ import Band from '@src/components/Band.astro';
     gap: var(--space-s);
   }
   
+  .label {
+    color: var(--fg-caption);
+    font-family: var(--font-body);
+    font-size: var(--size-small);
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: normal;
+  }
+  
   .prose {
-    max-inline-size: var(--layout-prose-max);
     color: var(--fg-body);
   }
   
   .more {
-    margin-block-start: var(--space-m);
-    font-family: var(--font-mono);
-    font-size: var(--size-link);
-    line-height: var(--leading-mono);
+    margin-block-start: var(--space-s);
+    font-size: var(--size-small);
+  }
+  
+  .more a {
+    text-decoration-color: var(--rule-color);
   }
   
   .more a:hover {
@@ -48,8 +55,12 @@ import Band from '@src/components/Band.astro';
   
   @media (width >= 64rem) {
     .inner {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
       column-gap: var(--space-2xl);
+    }
+  
+    .label {
+      padding-block-start: var(--space-3xs);
     }
   }
 </style>

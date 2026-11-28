@@ -1,13 +1,13 @@
 ---
 import AboutTeaser from '@src/components/home/AboutTeaser.astro';
 import Hero from '@src/components/home/Hero.astro';
-import Projects from '@src/components/home/Projects.astro';
+import Receipts from '@src/components/home/Receipts.astro';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
 ---
 
 <Base page="index" seo={routeSeo('/')}>
   <Hero />
-  <Projects />
+  <Receipts />
   <AboutTeaser />
 </Base>

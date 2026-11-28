@@ -1,84 +1,60 @@
 ---
-import AtWork from '@src/components/home/AtWork.astro';
 import Band from '@src/components/Band.astro';
+import AgentView from '@src/components/demos/AgentView/AgentView.astro';
 import { site } from '@src/data/site';
-
-const headline = ['I build web', 'and mobile apps,', 'plus some C++', 'on the side.'];
-
-const actions = [
-  { href: '/writing', label: 'writing' },
-  { href: site.links.github, label: 'github' },
-  { href: site.links.linkedin, label: 'linkedin' },
-];
 ---
 
-<Band ground="paper" graph labelledby="hero-title" class="hero" data-motion-hero>
-  <div class="container layout">
-    <div class="copy">
-      <h1 id="hero-title" class="vh">{site.name} · {site.jobTitle}</h1>
-      <p class="display tagline" data-motion-stagger>
-        {headline.map(line => <span class="line" data-motion>{`${line} `}</span>)}
+<Band ground="paper" labelledby="hero-title" class="hero">
+  <div class="container">
+    <AgentView page="/" twin="/index.md">
+      <h1 id="hero-title" class="headline">
+        <span class="line quiet">AI writes a lot of my code.</span>
+        <span class="line">I make sure it holds up in production.</span>
+      </h1>
+      <p class="lead">
+        I’m {site.name}, a full-stack engineer at {site.employer.name} in {site.location.city}.
+        Since graduating from UIUC I’ve been helping startups ship their products end to end, across
+        healthcare, education, finance and logistics. I build with coding agents every day, and I
+        write the checks that catch what they get wrong.
       </p>
-      <p class="lead">{site.description}</p>
-      <p class="availability">
-        {site.availability.open && (
-          <>{site.availability.label} <span aria-hidden="true">·</span> </>
-        )}
-        {site.location.city}, {site.location.region}
-        {site.availability.open && (
-          <> <span aria-hidden="true">·</span> {site.availability.relocation}</>
-        )}
-      </p>
-      <ul class="actions">
-        <li>
-          <a class="email" href={`mailto:${site.email}?subject=Hi%20Ahmed`}>Email me</a>
-        </li>
-        {actions.map(({ href, label }) => <li>
-          <a class="action" href={href}>{label}</a>
-        </li>)}
-      </ul>
-    </div>
+    </AgentView>
 
-    <AtWork />
+    <ul class="actions">
+      <li>
+        <a class="email" href={`mailto:${site.email}?subject=Hi%20Ahmed`}>Email me</a>
+      </li>
+      <li>
+        <a class="action" href={site.links.github}>GitHub</a>
+      </li>
+    </ul>
   </div>
 </Band>
 
 <style>
-  /* The fold is the viewport: the band fills what is under the header, content centered. */
   .hero {
-    display: grid;
-    align-content: center;
-    min-block-size: calc(100svh - var(--layout-header-height) - var(--layout-amber-band));
     padding-block: var(--space-xl);
   }
   
-  .layout {
-    display: grid;
-    row-gap: var(--space-xl);
+  /* Two weights carry the thesis: what the tools do, set quiet, then what I do about it. */
+  .headline {
+    max-inline-size: var(--layout-hero-max);
   }
   
-  /* On a phone the lines wrap as ordinary text; the four forced lines are a desktop shape. */
-  .tagline .line {
-    display: inline;
+  .quiet {
+    color: var(--fg-secondary);
+    font-weight: 400;
   }
   
   .lead {
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-m);
-  }
-  
-  .availability {
-    margin-block-start: var(--space-s);
-    color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono-small);
-    line-height: var(--leading-mono);
+    color: var(--fg-body);
   }
   
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-m);
+    gap: var(--space-l);
     align-items: center;
     margin-block-start: var(--space-l);
     padding: 0;
@@ -91,7 +67,6 @@ const actions = [
     padding: var(--space-s) var(--space-m);
     background-color: var(--color-amber);
     color: var(--color-text);
-    font-family: var(--font-body);
     font-size: var(--size-small);
     font-weight: 600;
     line-height: var(--leading-tight);
@@ -103,25 +78,23 @@ const actions = [
   }
   
   .action {
-    color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: var(--size-link);
-    line-height: var(--leading-mono);
-    text-underline-offset: 0.3em;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+    font-size: var(--size-small);
+    text-decoration-color: var(--rule-color);
   }
   
   .action:hover {
     text-decoration-color: var(--color-amber);
   }
   
-  @media (width >= 64rem) {
-    .layout {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-      column-gap: var(--space-2xl);
-      align-items: start;
+  @media (width >= 48rem) {
+    .hero {
+      padding-block: var(--space-2xl);
     }
   
-    .tagline .line {
+    .line {
       display: block;
     }
   }

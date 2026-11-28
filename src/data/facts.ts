@@ -234,6 +234,10 @@ export const facts = {
     jointWeldsPerCrossing: { firstDraft: 2, correct: 4 },
   },
 
+  // From the post on public Supabase repos. The share is of the repos whose migrations replayed,
+  // not of all 1,000 sampled.
+  supabaseStudy: { repos: 1_000, everReadable: '18.8%', stillReadable: '10.9%' },
+
   experience: {
     since: 2024,
     roles: 4,
