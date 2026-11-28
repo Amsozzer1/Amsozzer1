@@ -21,7 +21,8 @@ interface Group {
   builds?: Builds;
 }
 
-const { pdfRedactor, supabaseStudy, plusweb } = facts;
+const { pdfRedactor, plusweb } = facts;
+const { services, layerWeeks, engineers, shipMonths } = facts.experience.deliveries;
 const { brokenPolicies, policiesChecked, newPortals, legacyPortals, dailyUsers } =
   facts.experience.fyclabs;
 const runs = pdfRedactor.attempts.reduce((total, attempt) => total + attempt.runs, 0);
@@ -42,6 +43,11 @@ export const groups: Group[] = [
         href: '/experience#sign-on',
         line: `One login across ${newPortals} new and ${legacyPortals} legacy portals, used by ${count(dailyUsers)}+ people a day. A separate app checks each token and whether that person can open that portal. I put the new portals on one deployment instead of a repo each.`,
       },
+      {
+        name: 'One client layer over five backends',
+        href: '/experience#same-job',
+        line: `A client's mobile app had to talk to ${services} services, each with its own login and response shape. I put one typed layer over them instead of adding a sixth service to run, built it in ${layerWeeks} weeks, and the ${engineers} of us shipped the app in under ${shipMonths.replace('<', '')} months.`,
+      },
     ],
   },
   {
@@ -61,17 +67,12 @@ export const groups: Group[] = [
     ],
   },
   {
-    label: 'Checks I built',
+    label: 'Tools I built',
     receipts: [
-      {
-        name: 'Open Supabase tables',
-        href: '/writing/how-often-public-supabase-repos-leave-a-table-readable',
-        line: `Where the first check came from. I replayed the migrations of ${count(supabaseStudy.repos)} public Supabase repos: ${supabaseStudy.everReadable} of the ${supabaseStudy.replayed} that replayed had a table the anon key could read at some point, and ${supabaseStudy.stillReadable} of the ${supabaseStudy.latestReplayed} whose latest commit replayed still do.`,
-      },
       {
         name: 'Lintel',
         href: 'https://github.com/Amsozzer1/lintel',
-        line: 'The check that came out of it. Replays a pull request’s migrations and fails when it adds a table the anon key can read.',
+        line: 'The check that came out of the Supabase study up top. Replays a pull request’s migrations and fails when it adds a table the anon key can read.',
         links: [{ label: 'playground', href: '/lintel' }],
       },
       {
@@ -93,7 +94,7 @@ export const groups: Group[] = [
     label: 'One-day prototypes',
     receipts: [],
     builds: {
-      line: 'My spec, built with Claude Code.',
+      line: 'Each one is a spec I wrote, built with Claude Code in a day to test one idea.',
       items: [
         {
           name: 'Emberlink',

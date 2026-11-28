@@ -1,11 +1,15 @@
 ---
 import Band from '@src/components/Band.astro';
 import FormattedDate from '@src/components/pages/FormattedDate.astro';
-import { findings, latest } from '@src/components/home/_helpers/writing.consts';
+import { findings, latest, lead } from '@src/components/home/_helpers/writing.consts';
 import { getPosts } from '@src/data/posts';
 import { postPath } from '@src/data/routes';
 
-const posts = (await getPosts()).slice(0, latest);
+const all = await getPosts();
+const posts = [
+  ...all.filter(post => post.id === lead),
+  ...all.filter(post => post.id !== lead),
+].slice(0, latest);
 ---
 
 {posts.length > 0 && <Band ground="paper" labelledby="writing-title" class="writing">
