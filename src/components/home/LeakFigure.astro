@@ -9,46 +9,80 @@ interface Props {
 const { class: className } = Astro.props;
 const study = facts.supabaseStudy;
 
-// Each bar is drawn against every repo that replayed, so the empty rule is the rest of them.
+// Each bar is drawn against every repo that replayed: the outline is that whole count, the fill
+// the exposed part, and a dimension line measures each.
 const rows = [
   {
     when: 'In at least one commit',
     share: study.everReadable,
+    part: study.everExposed,
+    whole: study.replayed,
     count: `${study.everExposed} of ${study.replayed} repos that replayed`,
-    width: (study.everExposed / study.replayed) * 100,
     now: false,
   },
   {
     when: 'At their latest commit',
     share: study.stillReadable,
+    part: study.stillExposed,
+    whole: study.latestReplayed,
     count: `${study.stillExposed} of ${study.latestReplayed} latest commits that replayed`,
-    width: (study.stillExposed / study.latestReplayed) * 100,
     now: true,
   },
-];
+].map(row => ({ ...row, end: `${((row.part / row.whole) * 100).toFixed(2)}%` }));
 ---
 
 <figure class:list={['leak', className]}>
-  <figcaption class="caption">Public Supabase repos with a table the anon key can read</figcaption>
+  <figcaption class="caption">
+    <span class="fig">fig. 1<span class="vh">: </span></span>
+    <span class="caption-text">Public Supabase repos with a table the anon key can read</span>
+  </figcaption>
 
   <ul class="rows">
-    {rows.map(({ when, share, count, width, now }) => <li class:list={['row', { now }]}>
+    {rows.map(({ when, share, part, whole, count, end, now }, index) => <li
+      class:list={['row', { now }]}
+    >
       <span class="when">{when}<span class="vh">: </span></span>
-      <span class="share">{share}<span class="vh">, </span></span>
-      <svg class="bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
-        <line class="track" x1="0" y1="2" x2="100" y2="2" vector-effect="non-scaling-stroke"></line>
-        <rect class="fill" x="0" y="0" width={width.toFixed(2)} height="4"></rect>
+      <span class="share">{share}<span class="vh">, {count}.</span></span>
+      {/* Drawn in CSS pixels down and percent across, so lines stay hairline at every width. */}
+      <svg class="drawing" aria-hidden="true">
+        <g class="dim">
+          <line x1="0" y1="4" x2="0" y2="22"></line>
+          <line x1={end} y1="4" x2={end} y2="22"></line>
+          <line x1="0" y1="10" x2={end} y2="10"></line>
+          <line x1="0" y1="35" x2="0" y2="70"></line>
+          <line x1="100%" y1="35" x2="100%" y2="70"></line>
+          <line x1="0" y1="64" x2="100%" y2="64"></line>
+        </g>
+        <defs>
+          <path id={`leak-tick-${index}`} d="M -3 3 L 3 -3"></path>
+        </defs>
+        <g class="ticks">
+          {[
+            ['0', '10'],
+            [end, '10'],
+            ['0', '64'],
+            ['100%', '64'],
+          ].map(([x, y]) => (
+            <use href={`#leak-tick-${index}`} x={x} y={y}></use>
+          ))}
+        </g>
+        <rect class="track" x="0" y="24" width="100%" height="8"></rect>
+        <rect class="fill" x="0" y="24" width={end} height="8"></rect>
+        <text class="figure" x={end} dx="9" y="10">{part}</text>
+        <text class="figure" x="50%" y="54" text-anchor="middle">{whole} replayed</text>
       </svg>
-      <span class="count">{count}.</span>
     </li>)}
   </ul>
 
   <p class="note">
+    <span class="note-label">Note<span class="vh">:</span></span>
     I told {study.notified} owners privately before publishing.
+  </p>
+  <p class="links">
     <a class="more" href={postPath('how-often-public-supabase-repos-leave-a-table-readable')}
       >How I measured it</a
     >
-    · <a class="more" href="/lintel">Run the check in your browser</a>
+    <a class="more" href="/lintel">Run the check in your browser</a>
   </p>
 </figure>
 
@@ -59,14 +93,25 @@ const rows = [
     max-inline-size: var(--layout-prose-max);
     margin: 0;
     padding-block-start: var(--space-s);
-    border-block-start: var(--rule-row) solid var(--rule-color);
+    border-block-start: var(--rule-row) solid var(--fg-caption);
   }
   
   .caption {
+    display: grid;
+    row-gap: var(--space-3xs);
+    line-height: var(--leading-tight);
+  }
+  
+  .fig {
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .caption-text {
     color: var(--fg);
     font-size: var(--size-small);
     font-weight: 600;
-    line-height: var(--leading-tight);
     letter-spacing: var(--tracking-small);
     text-wrap: balance;
   }
@@ -74,7 +119,7 @@ const rows = [
   .rows {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    gap: var(--space-m) var(--space-s);
+    gap: var(--space-s) var(--space-m);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -85,6 +130,7 @@ const rows = [
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
+    row-gap: var(--space-3xs);
     align-items: center;
   }
   
@@ -96,8 +142,10 @@ const rows = [
     letter-spacing: var(--tracking-label);
   }
   
-  /* Then quiet, now in ink: the same two steps as the headline beside it. */
+  /* Then quiet, now in ink: the same two steps as the headline above. Its middle sits on the bar's middle, 28px down the drawing, at every size. */
   .share {
+    align-self: start;
+    margin-block-start: calc(var(--space-m) + var(--space-3xs) - 0.5lh);
     color: var(--fg-secondary);
     font-family: var(--font-display);
     font-size: var(--size-h3);
@@ -112,16 +160,31 @@ const rows = [
     font-weight: 700;
   }
   
-  .bar {
+  .drawing {
     display: block;
     inline-size: 100%;
-    block-size: var(--space-2xs);
+    block-size: calc(var(--space-2xl) + var(--space-2xs));
     overflow: visible;
   }
   
-  .track {
-    stroke: var(--rule-color);
+  .dim line {
+    stroke: var(--fg-caption);
     stroke-width: var(--rule-row);
+    shape-rendering: crispedges;
+  }
+  
+  .ticks use {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: var(--rule-figure);
+    stroke-linecap: square;
+  }
+  
+  .track {
+    fill: none;
+    stroke: var(--fg-caption);
+    stroke-width: var(--rule-row);
+    shape-rendering: crispedges;
   }
   
   .fill {
@@ -132,12 +195,13 @@ const rows = [
     fill: var(--fg);
   }
   
-  .count {
-    grid-column: 2;
-    color: var(--fg-caption);
+  .figure {
+    fill: var(--fg-caption);
+    font-family: var(--font-body);
     font-size: var(--size-label);
-    line-height: var(--leading-tight);
+    font-variant-numeric: tabular-nums;
     letter-spacing: var(--tracking-label);
+    dominant-baseline: central;
   }
   
   .note {
@@ -145,7 +209,23 @@ const rows = [
     font-size: var(--size-small);
   }
   
+  .note-label {
+    margin-inline-end: var(--space-2xs);
+    color: var(--fg-caption);
+  }
+  
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-m);
+    margin-block-start: calc(-1 * var(--space-s));
+    font-size: var(--size-small);
+  }
+  
   .more {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
     text-decoration-color: var(--rule-color);
   }
   

@@ -8,7 +8,7 @@ import { site } from '@src/data/site';
 const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
 ---
 
-<Band ground="paper" labelledby="hero-title" class="hero">
+<Band ground="paper" graph labelledby="hero-title" class="hero">
   <div class="container">
     <AgentView page="/" twin="/index.md">
       <h1 slot="heading" id="hero-title" class="headline">
@@ -44,6 +44,14 @@ const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
   /* Two weights carry the thesis: what the tools do, set quiet, then what I do about it. */
   .headline {
     max-inline-size: var(--layout-hero-max);
+  }
+  
+  /* Once the first line fits on one line at the larger size, the headline takes the full sheet. */
+  @media (width >= 80rem) {
+    .headline {
+      max-inline-size: none;
+      font-size: var(--size-display-project);
+    }
   }
   
   .quiet {

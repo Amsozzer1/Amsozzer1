@@ -1,4 +1,5 @@
 ---
+import AmberRule from '@src/components/AmberRule.astro';
 import AboutTeaser from '@src/components/home/AboutTeaser.astro';
 import Hero from '@src/components/home/Hero.astro';
 import Receipts from '@src/components/home/Receipts.astro';
@@ -9,6 +10,7 @@ import { routeSeo } from '@src/lib/seo/meta';
 
 <Base page="index" seo={routeSeo('/')}>
   <Hero />
+  <AmberRule />
   <Receipts />
   <Writing />
   <AboutTeaser />
