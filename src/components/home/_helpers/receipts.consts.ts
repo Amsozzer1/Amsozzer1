@@ -85,7 +85,10 @@ export const groups: Group[] = [
         name: 'Lintel',
         href: '/lintel',
         line: 'The check that came out of the Supabase study up top. Replays a pull request’s migrations and fails when it adds a table the anon key can read.',
-        links: [{ label: 'github', href: 'https://github.com/Amsozzer1/lintel' }],
+        links: [
+          { label: 'try it in your browser', href: '/lintel' },
+          { label: 'github', href: 'https://github.com/Amsozzer1/lintel' },
+        ],
       },
       {
         name: 'firediff',
