@@ -62,7 +62,7 @@ export const routes = {
     description:
       'AMS-X drives filament swaps on a Bambu Lab printer over its local MQTT, past the 4 slots (16 with the hub) of Bambu\u2019s AMS. FastAPI and Next.js.',
     schema: 'WebPage',
-    card: { kicker: '01 · AMS-X', headline: 'An open modular filament system, driven over MQTT.' },
+    card: { kicker: '03 · AMS-X', headline: 'An open modular filament system, driven over MQTT.' },
     sources: ['src/pages/projects/ams-x.astro', 'src/data/projects.ts', 'src/data/facts.ts'],
   },
   '/projects/pdf-redactor': {
@@ -73,7 +73,7 @@ export const routes = {
       'Submitted to Terminal-Bench 3, under review: redact court filings so nothing under the box survives. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on every run.',
     schema: 'WebPage',
     card: {
-      kicker: '03 · pdf-redactor',
+      kicker: '01 · pdf-redactor',
       headline: 'Every agent failed it with its own tests green.',
     },
     sources: ['src/pages/projects/pdf-redactor.astro', 'src/data/facts.ts'],

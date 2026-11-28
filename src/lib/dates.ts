@@ -14,12 +14,12 @@ const month = (date: string, format: 'short' | 'long') =>
 
 const year = (date: string) => date.slice(0, 4);
 
-export const monthYear = (date: string) => `${month(date, 'short').toLowerCase()} ${year(date)}`;
+export const monthYear = (date: string) => `${month(date, 'short')} ${year(date)}`;
 
 export const monthYearLong = (date: string) => `${month(date, 'long')} ${year(date)}`;
 
 // A range inside one year prints the year once: "jan → may 2025".
 export const periodLabels = (start: string, end?: string) => ({
-  start: end && year(end) === year(start) ? month(start, 'short').toLowerCase() : monthYear(start),
+  start: end && year(end) === year(start) ? month(start, 'short') : monthYear(start),
   end: end ? monthYear(end) : 'now',
 });
