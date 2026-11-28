@@ -11,16 +11,16 @@ const posts = await getPosts();
 ---
 
 <Base seo={routeSeo('/writing')}>
-  <Band ground="paper" graph class="hero" data-motion-hero>
+  <Band ground="paper" class="hero" data-motion-hero>
     <div class="container">
       <h1 class="title" data-motion>
-        <span class="line">Write-ups of</span>
-        <span class="line">things I built.</span>
+        <span class="line quiet">Write-ups of things I built,</span>
+        <span class="line">with the measurements.</span>
       </h1>
       <p class="lead">
-        The long versions, with the measurements: why agents failed a task I wrote, how often public
-        Supabase repos leave a table open, and a C++ framework against Express. A few of them
-        contradicted what I believed when I wrote the code.
+        Why agents failed a task I wrote, how often public Supabase repos leave a table open, and a
+        C++ framework against Express. A few of them contradicted what I believed when I wrote the
+        code.
       </p>
       {/* @TODO: the "perf stat - plusweb" panel from the Blogs canvas, once the first post is out and its figures are in facts.ts */}
     </div>
@@ -32,16 +32,26 @@ const posts = await getPosts();
 
 <style>
   .hero {
-    padding-block: var(--space-2xl);
+    padding-block: var(--space-xl) var(--space-l);
+  }
+  
+  .title {
+    max-inline-size: var(--layout-hero-max);
   }
   
   .line {
     display: block;
   }
   
+  /* The same two values as the home headline: the thing, set quiet, then what makes it worth reading. */
+  .quiet {
+    color: var(--fg-secondary);
+    font-weight: 400;
+  }
+  
   .lead {
     max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-l);
+    margin-block-start: var(--space-m);
     color: var(--fg-body);
   }
 </style>

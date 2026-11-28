@@ -1,5 +1,6 @@
 ---
 title: 'php2shell CVE-2026-109618/109619: fixed PHP versions'
+displayTitle: 'Finding the PHP versions that need the php2shell fix'
 description: 'CVE-2026-109618 and CVE-2026-109619 are fixed in PHP 8.5.12, 8.4.27, 8.3.36 and 8.2.35. How to find the PHP versions your repos declare and which need it.'
 pubDate: 2026-10-21
 tags: ['php', 'security', 'docker', 'devops', 'php2shell']

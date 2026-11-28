@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { post, withUpdated = false, class: className, ...rest } = Astro.props;
-const { pubDate, updated, tags } = post.data;
+const { pubDate, updated } = post.data;
 
 const wordsPerMinute = 230;
 const words = post.body?.split(/\s+/).filter(Boolean).length ?? 0;
@@ -20,33 +20,28 @@ const minutes = Math.max(1, Math.round(words / wordsPerMinute));
   <FormattedDate date={pubDate} />
   {withUpdated && updated && (
     <>
-      <span class="sep" aria-hidden="true">/</span>
+      <span class="vh">, </span>
       <span>updated <FormattedDate date={updated} /></span>
     </>
   )}
-  {tags.map(tag => (
-    <>
-      <span class="sep" aria-hidden="true">/</span>
-      <span>{tag}</span>
-    </>
-  ))}
-  <span class="sep" aria-hidden="true">/</span>
-  <span aria-hidden="true">~{minutes} min</span
-  ><span class="vh">{`, about ${minutes} minutes to read`}</span>
+  <span class="vh">, </span>
+  <span>{minutes} min read</span>
 </p>
 
 <style>
   .post-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--space-xs);
+    gap: 0 var(--space-2xs);
     color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-size: var(--size-small);
+    line-height: var(--leading-tight);
+    font-variant-numeric: tabular-nums;
   }
   
-  .sep {
-    color: var(--rule-color);
+  /* The dot lives in CSS with empty alt text, so screen readers and the Markdown twin skip it. */
+  .post-meta > * + *::before {
+    content: '·' / '';
+    margin-inline-end: var(--space-2xs);
   }
 </style>

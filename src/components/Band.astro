@@ -1,25 +1,22 @@
 ---
 interface Props {
   ground: 'paper' | 'body' | 'stone' | 'ink';
+  // Graph paper is gone; the prop stays so existing pages still type-check.
   graph?: boolean;
   id?: string;
   labelledby?: string;
   class?: string;
 }
 
-const { ground, graph = false, id, labelledby, class: className, ...rest } = Astro.props;
+const { ground, id, labelledby, class: className, ...rest } = Astro.props;
+const attrs = Object.fromEntries(Object.entries(rest).filter(([key]) => key !== 'graph'));
 ---
 
 <section
   id={id}
   aria-labelledby={labelledby}
-  class:list={[
-    'band',
-    `band-${ground}`,
-    { 'graph-paper': graph, 'on-ink': ground === 'ink' },
-    className,
-  ]}
-  {...rest}
+  class:list={['band', `band-${ground}`, className]}
+  {...attrs}
 >
   <slot />
 </section>

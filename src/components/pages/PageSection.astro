@@ -38,11 +38,7 @@ const { id, title, kicker, ground = 'body', wide = false } = Astro.props;
   
   .title {
     font-size: var(--size-h3);
-  }
-  
-  .content {
-    padding-block-start: var(--space-m);
-    border-block-start: var(--rule-major) solid var(--fg);
+    letter-spacing: var(--tracking-h3);
   }
   
   /* Tables and grids need the whole column, not the reading measure. */
@@ -52,7 +48,7 @@ const { id, title, kicker, ground = 'body', wide = false } = Astro.props;
   
   @media (width >= 64rem) {
     .grid {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
       column-gap: var(--space-2xl);
       align-items: start;
     }

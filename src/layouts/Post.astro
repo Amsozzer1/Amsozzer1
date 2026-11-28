@@ -17,7 +17,7 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
 
 <Base seo={seo} page="post">
   <article class="post" aria-labelledby="post-title">
-    <header class="post-header graph-paper">
+    <header class="post-header">
       <div class="container">
         <nav class="crumbs" aria-label="Breadcrumb">
           <ol class="crumb-list">
@@ -27,9 +27,9 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
             </li>)}
           </ol>
         </nav>
-        <PostMeta class="meta" post={post} withUpdated />
-        <h1 id="post-title" class="title">{post.data.title}</h1>
+        <h1 id="post-title" class="title">{post.data.displayTitle ?? post.data.title}</h1>
         <p class="standfirst">{post.data.description}</p>
+        <PostMeta class="meta" post={post} withUpdated />
       </div>
     </header>
     <AmberRule />
@@ -40,6 +40,7 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
       </div>
     </div>
 
+    <AmberRule />
     <footer class="post-footer">
       <div class="container">
         <ArrowLink href="/writing" label="all writing" />
@@ -50,7 +51,7 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
 
 <style>
   .post-header {
-    padding-block: var(--space-l) var(--space-2xl);
+    padding-block: var(--space-s) var(--space-xl);
   }
   
   .crumb-list {
@@ -81,12 +82,12 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
   }
   
   .meta {
-    margin-block-start: var(--space-m);
+    margin-block-start: var(--space-l);
   }
   
   .title {
     max-inline-size: calc(var(--layout-prose-max) * 1.25);
-    margin-block-start: var(--space-m);
+    margin-block-start: var(--space-s);
   }
   
   .standfirst {
@@ -103,8 +104,7 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
   }
   
   .post-footer {
-    padding-block: var(--space-xl) var(--space-2xl);
-    border-block-start: var(--rule-row) solid var(--rule-color);
+    padding-block: 0 var(--space-xl);
   }
   
   @media print {
@@ -155,14 +155,15 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
   
   .post-body :not(pre) > code {
     padding-inline: var(--space-3xs);
-    background-color: var(--color-ground-stone);
+    background-color: var(--color-ground-body);
   }
   
-  /* Code sits on the body ground: a change of value, not a box. Shiki's classes come from the theme in astro.config.ts. */
+  /* Code sits on the paper under a hairline, no box. Shiki's classes come from the theme in astro.config.ts. */
   .post-body pre {
-    padding: var(--space-m);
+    padding-block: var(--space-s) 0;
     overflow-x: auto;
-    background-color: var(--color-ground-body);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    background-color: transparent;
     color: var(--color-text);
     font-size: var(--size-code);
     line-height: var(--leading-code);
@@ -187,13 +188,6 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
   
   .post-body .code-punctuation {
     color: var(--color-text-caption);
-  }
-  
-  @media (width < 48rem) {
-    .post-body pre {
-      margin-inline: calc(var(--layout-gutter) * -1);
-      padding-inline: var(--layout-gutter);
-    }
   }
   
   .post-body table {

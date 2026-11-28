@@ -9,8 +9,11 @@ const { class: className, ...rest } = Astro.props;
 <div class:list={['amber-rule', className]} aria-hidden="true" {...rest}></div>
 
 <style>
+  /* Was a thick amber band; now the same hairline that separates sections everywhere else. */
   .amber-rule {
-    block-size: var(--layout-amber-band);
-    background-color: var(--color-amber);
+    inline-size: calc(100% - 2 * var(--layout-gutter));
+    max-inline-size: var(--layout-content-max);
+    margin-inline: auto;
+    border-block-start: var(--rule-row) solid var(--color-rule-light);
   }
 </style>

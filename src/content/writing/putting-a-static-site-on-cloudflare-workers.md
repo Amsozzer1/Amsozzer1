@@ -72,8 +72,7 @@ The fix is to give the worker and its module their own path with their own rule.
 name changes whenever the build does, everything inside it can be `immutable, max-age=31536000`
 without any chance of serving a stale module to someone on a fresh page.
 
-I never hit this in production, because I checked the headers through `wrangler dev` before
-deploying.
+I caught it by reading the response headers in `wrangler dev` before deploying.
 
 ## `html_handling` has to agree with your generator
 

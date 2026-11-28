@@ -1,11 +1,10 @@
 ---
 import Band from '@src/components/Band.astro';
-import Kicker from '@src/components/Kicker.astro';
-import { facts } from '@src/data/facts';
 import type { ProjectSlug } from '@src/data/projects';
 
 interface Thread {
   project: ProjectSlug;
+  name: string;
   text: string;
 }
 
@@ -13,100 +12,97 @@ interface Thread {
 const threads: Thread[] = [
   {
     project: 'ams-x',
-    text: `The spool module is a human right now. ${facts.amsx.stepperDriver} next, and the swap timing is worth a write-up once a motor is doing it instead of me.`,
+    name: 'AMS-X',
+    text: 'The spool motors turn on the bench but aren’t mounted yet, so a person still does the swap, and unloading doesn’t work. The swap timing gets a post once a motor is doing it instead of me.',
   },
 ];
 ---
 
-<Band ground="stone" labelledby="open-threads" class="threads">
-  <div class="container grid">
-    <div class="intro">
-      <hgroup class="heading">
-        <Kicker>not written up yet</Kicker>
-        <h2 id="open-threads" class="title">Open threads</h2>
-      </hgroup>
+<Band ground="paper" labelledby="open-threads" class="threads">
+  <div class="container inner">
+    <h2 id="open-threads" class="label">Not written up yet</h2>
+    <div>
       <p class="lede">
-        Things currently unresolved in my own code. They are on the project pages as caveats; they
+        Things still unresolved in my own code. They are on the project pages as caveats, and they
         get a post when they get an answer.
       </p>
+      <ul class="list">
+        {threads.map(({ project, name, text }) => <li class="thread">
+          <a class="project" href={`/projects/${project}`}>
+            {name}
+          </a>
+          <p class="text">{text}</p>
+        </li>)}
+      </ul>
     </div>
-    <ul class="list">
-      {threads.map(({ project, text }) => <li class="thread">
-        <a class="project" href={`/projects/${project}`}>
-          {project}
-        </a>
-        <p>{text}</p>
-      </li>)}
-    </ul>
   </div>
 </Band>
 
 <style>
   .threads {
-    border-block-start: var(--rule-row) solid var(--color-text);
+    padding-block: var(--space-m) var(--space-3xl);
   }
   
-  .grid {
-    display: grid;
-    gap: var(--space-xl);
-  }
-  
-  .heading {
+  .inner {
     display: grid;
     gap: var(--space-s);
   }
   
-  .title {
-    font-size: var(--size-h3);
+  .label {
+    color: var(--fg-caption);
+    font-family: var(--font-body);
+    font-size: var(--size-small);
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: normal;
   }
   
   .lede {
     max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-m);
     color: var(--fg-secondary);
+    font-size: var(--size-small);
   }
   
   .list {
+    display: grid;
+    row-gap: var(--space-m);
+    margin-block-start: var(--space-m);
     padding: 0;
     list-style: none;
   }
   
   .thread {
     display: grid;
-    gap: var(--space-3xs);
-    padding-block: var(--space-m);
-    border-block-start: var(--rule-row) solid var(--rule-color);
-    color: var(--fg);
+    row-gap: var(--space-3xs);
   }
   
-  .thread:first-child {
-    border-block-start-color: var(--fg);
-  }
-  
-  /* The padding makes the 44px touch target; the negative margin keeps it from moving the row. */
   .project {
     justify-self: start;
-    margin-block: calc(var(--space-xs) * -1);
-    padding-block: var(--space-xs);
-    color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-family: var(--font-display);
+    font-size: var(--size-h4);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-h4);
+    text-decoration-color: var(--rule-color);
   }
   
-  @media (width >= 48rem) {
-    .thread {
-      grid-template-columns: calc(var(--space-4xl) + var(--space-s)) minmax(0, 1fr);
-      gap: var(--space-m);
-      align-items: baseline;
-    }
+  .project:hover {
+    text-decoration-color: var(--color-amber);
+  }
+  
+  .text {
+    max-inline-size: var(--layout-prose-max);
+    color: var(--fg-body);
+    font-size: var(--size-small);
   }
   
   @media (width >= 64rem) {
-    .grid {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    .inner {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
       column-gap: var(--space-2xl);
-      align-items: start;
+    }
+  
+    .label {
+      padding-block-start: var(--space-3xs);
     }
   }
 </style>

@@ -130,13 +130,13 @@ only thing tracking position.
 
 ## What is still a guess
 
-The A1 path above is confirmed, and so is the P1 path: both were worked out against my own
-machines, an A1 mini and a P1S. The X1 driver is still guesses end to end, with open markers
+The A1 and P1 paths above have run end to end on my own machines, an A1 mini and a P1S. That
+confirms the sequence of commands, not every field the code reads along the way. The X1 driver is still guesses end to end, with open markers
 and no hardware time. The unload trigger, the filament-select command, the resume verb, the start-print shape, all inferred from the A1 and
 from what other people have published. One thing I do know is that
 `ams_filament_setting` returns an empty payload on that path, so it is not supported there.
 
-Smaller unknowns on the confirmed path:
+What the A1 and P1 paths still rely on without proof:
 
 - `gcode_state` and its `RUNNING` / `PAUSE` / `FINISH` values are read but not proven
 - `filam_bak`, the X1/P1 filament sensor, is a guessed field name
