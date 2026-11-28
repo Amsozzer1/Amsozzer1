@@ -26,50 +26,53 @@ const wrightDegree = [wright.abbreviation, wright.score].filter(Boolean).join(',
 ---
 
 <Band ground="paper" labelledby="education" class="beat">
-  <div class="container grid">
-    <hgroup class="heading">
-      <Kicker>{number}{' '}<span aria-hidden="true">·</span> education</Kicker>
-      <h2 id="education" class="title">Education</h2>
-      <p class="intro">A CS degree, and the research that came before it.</p>
-    </hgroup>
+  <div class="container">
+    <div class="grid">
+      <hgroup class="heading">
+        <Kicker>{number}{' '}<span aria-hidden="true">·</span> education</Kicker>
+        <h2 id="education" class="title">Education</h2>
+        <p class="intro">A CS degree, and the research that came before it.</p>
+      </hgroup>
 
-    <div class="schools">
-      <div class="school">
-        <div class="school-head">
-          <h3 class="name">{wright.institution}</h3>
-          <p class="degree">{wrightDegree}</p>
-        </div>
-        <p class="paper">
-          I started at a two-year school and became the college’s first computer science tutor,
-          teaching calculus, physics, chemistry and two semesters of C. That is how Dr. Espiritu
-          found me and put me on her research into matching mentors with mentees. I co-authored the
-          first version of the paper and presented it at Wright College in
-          {year(wrightTalk.releaseDate)} and at NEIU in {year(neiu.releaseDate)}, and the published
-          <a href={paper.url}>ASEE work-in-progress paper<span class="vh">{' (PDF)'}</span></a>
-          acknowledges me by name.
-        </p>
-        <ul class="talks">
-          {talks.map(({ place, page, talk }) => <li>
-            <ArrowLink
-              href={talk.url}
-              label={`${place}, ${year(talk.releaseDate)}`}
-              direction="up-right"
-              aria-label={`${place}, ${year(talk.releaseDate)}: ${page}`}
-            />
-          </li>)}
-        </ul>
-      </div>
-
-      <div class="school">
-        <div class="school-head">
-          <h3 class="name">{uiuc.institution}</h3>
-          <p class="degree">
-            <abbr title={uiuc.studyType}>{uiuc.abbreviation}</abbr>
-            {uiuc.area} <span aria-hidden="true">·</span>
-            {graduated}
+      <div class="schools">
+        <div class="school">
+          <div class="school-head">
+            <h3 class="name">{wright.institution}</h3>
+            <p class="degree">{wrightDegree}</p>
+          </div>
+          <p class="paper">
+            I started at a two-year school and became the college’s first computer science tutor,
+            teaching calculus, physics, chemistry and two semesters of C. That is how Dr. Espiritu
+            found me and put me on her research into matching mentors with mentees. I co-authored
+            the first version of the paper and presented it at Wright College in
+            {year(wrightTalk.releaseDate)} and at NEIU in {year(neiu.releaseDate)}, and the
+            published
+            <a href={paper.url}>ASEE work-in-progress paper<span class="vh">{' (PDF)'}</span></a>
+            acknowledges me by name.
           </p>
+          <ul class="talks">
+            {talks.map(({ place, page, talk }) => <li>
+              <ArrowLink
+                href={talk.url}
+                label={`${place}, ${year(talk.releaseDate)}`}
+                direction="up-right"
+                aria-label={`${place}, ${year(talk.releaseDate)}: ${page}`}
+              />
+            </li>)}
+          </ul>
         </div>
-        <p class="paper">Transferred from Wright with a cohort of friends.</p>
+
+        <div class="school">
+          <div class="school-head">
+            <h3 class="name">{uiuc.institution}</h3>
+            <p class="degree">
+              <abbr title={uiuc.studyType}>{uiuc.abbreviation}</abbr>
+              {uiuc.area} <span aria-hidden="true">·</span>
+              {graduated}
+            </p>
+          </div>
+          <p class="paper">Transferred from Wright with a cohort of friends.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -79,6 +82,8 @@ const wrightDegree = [wright.abbreviation, wright.score].filter(Boolean).join(',
   .grid {
     display: grid;
     gap: var(--space-l);
+    padding-block-start: var(--space-m);
+    border-block-start: var(--rule-row) solid var(--fg);
   }
   
   .heading {
@@ -95,9 +100,9 @@ const wrightDegree = [wright.abbreviation, wright.score].filter(Boolean).join(',
     gap: var(--space-xl);
   }
   
-  .school {
+  .school + .school {
     padding-block-start: var(--space-m);
-    border-block-start: var(--rule-major) solid var(--fg);
+    border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
   .school-head {
