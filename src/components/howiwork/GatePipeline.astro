@@ -1,0 +1,183 @@
+---
+import { readFileSync } from 'node:fs';
+import FigLabel from '@src/components/projects/FigLabel.astro';
+
+interface Props {
+  n: number;
+}
+
+const { n } = Astro.props;
+
+// Each station is a step in ci.yml, found in the file in this order, so the drawing cannot show a
+// gate CI does not run or put one where CI does not run it.
+const gates = [
+  { name: 'Format', step: 'pnpm format:check' },
+  { name: 'Lint', step: 'pnpm lint' },
+  { name: 'Types', step: 'pnpm check' },
+  { name: 'Résumé', step: 'pnpm resume' },
+  { name: 'Build', step: 'pnpm build' },
+  { name: 'Markup', step: 'pnpm validate:html' },
+  { name: 'Content', step: 'scripts/check-content.ts' },
+  { name: 'Links', step: 'lycheeverse/lychee-action' },
+  { name: 'Lighthouse', step: 'treosh/lighthouse-ci-action' },
+];
+const deploy = 'command: deploy';
+
+const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
+[...gates.map(({ step }) => step), deploy].reduce((from, step) => {
+  const at = ci.indexOf(step, from);
+  if (at === -1) throw new Error(`ci.yml no longer runs "${step}" where the gates figure shows it`);
+  return at + step.length;
+}, 0);
+---
+
+<figure class="gates">
+  <figcaption><FigLabel n={n}>The gates in ci.yml, in the order they run</FigLabel></figcaption>
+  <div class="sheet graph-paper">
+    <div class="view">
+      <ol class="line">
+        {gates.map(({ name }) => <li class="station">
+          <span class="number"></span>
+          <span class="dot" aria-hidden="true"></span>
+          <span class="name">{name}</span>
+        </li>)}
+        <li class="station end">
+          <span class="number"></span>
+          <span class="arrow" aria-hidden="true"></span>
+          <span class="name">Deploy<span class="vh">, from main only</span></span>
+        </li>
+      </ol>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .gates {
+    --station-number: var(--space-m);
+    --station-mark: var(--space-s);
+  }
+  
+  /* The grid is the drawing area; the view sits on clear paper inside it, the way a view does on a sheet. */
+  .sheet {
+    padding: var(--layout-graph-cell);
+    background-position: 0 0;
+  }
+  
+  .view {
+    padding: var(--space-m);
+    background-color: var(--color-ground-paper);
+    container-type: inline-size;
+  }
+  
+  /* Phone and narrow columns: the line runs down, a station per row, the number left of its dot and the name right of it. */
+  .line {
+    position: relative;
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+    font-variant-numeric: tabular-nums;
+    counter-reset: gate;
+  }
+
+  .line::before {
+    content: '';
+    position: absolute;
+    inset-block: calc(var(--space-l) / 2);
+    inset-inline-start: calc(var(--station-number) + var(--station-mark) / 2);
+    border-inline-start: var(--rule-row) solid var(--fg);
+  }
+  
+  .station {
+    display: grid;
+    grid-template-columns: var(--station-number) var(--station-mark) minmax(0, 1fr);
+    column-gap: 0;
+    align-items: center;
+    block-size: var(--space-l);
+  }
+  
+  /* The list already numbers the gates for a screen reader and the Markdown twin, so the drawn number is the list's counter with empty alt text. */
+  .station:not(.end) {
+    counter-increment: gate;
+  }
+  
+  .number {
+    color: var(--fg);
+  }
+  
+  .station:not(.end) .number::before {
+    content: counter(gate) / '';
+  }
+  
+  .dot,
+  .arrow {
+    position: relative;
+    justify-self: center;
+  }
+  
+  .dot {
+    inline-size: var(--layout-station-dot);
+    block-size: var(--layout-station-dot);
+    border-radius: 50%;
+    background-color: var(--fg);
+  }
+  
+  /* An open arrowhead where the line ends, its tip on the last station's centre. */
+  .arrow {
+    inline-size: var(--layout-station-dot);
+    block-size: var(--layout-station-dot);
+    border-block-end: var(--rule-row) solid var(--fg);
+    border-inline-end: var(--rule-row) solid var(--fg);
+    transform: translateY(-50%) rotate(45deg);
+  }
+  
+  .name {
+    padding-inline-start: var(--space-2xs);
+    color: var(--fg-secondary);
+    white-space: nowrap;
+  }
+  
+  /* Wide enough for ten stations side by side: the line runs across, numbers above it, names below. */
+  @container (inline-size >= 36rem) {
+    .line {
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+    }
+  
+    .line::before {
+      inset-block: calc(var(--station-number) + var(--station-mark) / 2) auto;
+      inset-inline: calc(100% / 20);
+      border-block-start: var(--rule-row) solid var(--fg);
+      border-inline-start: 0;
+    }
+  
+    .station {
+      grid-template-rows: var(--station-number) var(--station-mark) auto;
+      grid-template-columns: minmax(0, 1fr);
+      place-items: start center;
+      block-size: auto;
+    }
+  
+    .dot,
+    .arrow {
+      align-self: center;
+    }
+  
+    .arrow {
+      transform: translateX(-50%) rotate(-45deg);
+    }
+  
+    .name {
+      padding-inline-start: 0;
+      padding-block-start: var(--space-3xs);
+    }
+  }
+  
+  @media (forced-colors: active) {
+    .dot {
+      background-color: canvastext;
+    }
+  }
+</style>

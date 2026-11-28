@@ -4,7 +4,6 @@ import Header from '@src/components/Header.astro';
 import Head from '@src/components/seo/Head.astro';
 import { findRoute } from '@src/data/routes';
 import { pageSheet, type Sheet } from '@src/data/sheets';
-import { lastModified } from '@src/lib/dates';
 import type { PageSeo } from '@src/lib/seo/types';
 import '@src/styles/index.css';
 
@@ -21,7 +20,6 @@ const [shortTitle = seo.title] = seo.title.split(' · ');
 const sheet = Astro.props.sheet ?? {
   number: pageSheet(seo.path),
   title: route?.name ?? shortTitle,
-  modified: lastModified(...(route?.sources ?? [`src/pages${seo.path}.astro`])),
 };
 ---
 

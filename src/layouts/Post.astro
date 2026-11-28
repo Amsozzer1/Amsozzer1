@@ -5,7 +5,6 @@ import PostMeta from '@src/components/writing/PostMeta.astro';
 import { getPosts, type Post } from '@src/data/posts';
 import { postSheet } from '@src/data/sheets';
 import Base from '@src/layouts/Base.astro';
-import { lastModified } from '@src/lib/dates';
 import { postSeo } from '@src/lib/seo/post';
 
 interface Props {
@@ -18,8 +17,8 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
 const posts = await getPosts();
 const sheet = {
   number: postSheet(posts.length - posts.findIndex(({ id }) => id === post.id), posts.length),
-  title: post.data.title,
-  modified: lastModified(post.filePath ?? 'src/content/writing'),
+  title: post.data.displayTitle ?? post.data.title,
+  date: post.data.pubDate,
 };
 ---
 
@@ -31,7 +30,7 @@ const sheet = {
           <ol class="crumb-list">
             {trail.map(({ name, path }, index) => <li>
               {index > 0 && <span class="crumb-sep" aria-hidden="true">/</span>}
-              <a href={path}>{name.toLowerCase()}</a>
+              <a href={path}>{name}</a>
             </li>)}
           </ol>
         </nav>
@@ -351,34 +350,21 @@ const sheet = {
     shape-rendering: crispedges;
   }
   
-  /* A leader from the bin the median falls in: its dot sits on the end of the bin's name, its line stops just short of the note. */
-  .post-body .duration-median {
-    display: inline-flex;
-    gap: var(--space-3xs);
-    align-items: center;
-    margin-inline-start: var(--space-3xs);
-    color: var(--fg);
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
+  /* Callout 1 sits after the name of the bin the median falls in, and the note under the figure says what it marks. */
+  .post-body .duration-callout {
+    margin-inline-start: var(--space-2xs);
     vertical-align: baseline;
   }
   
-  .post-body .duration-leader {
-    position: relative;
-    inline-size: var(--layout-leader);
-    border-block-start: var(--rule-row) solid var(--fg-caption);
-  }
-  
-  .post-body .duration-leader::before {
-    content: '';
-    position: absolute;
-    inset-block-start: calc(var(--space-3xs) / -2 - var(--rule-row) / 2);
-    inset-inline-start: 0;
-    inline-size: var(--space-3xs);
-    block-size: var(--space-3xs);
-    border-radius: 50%;
-    background-color: var(--fg);
+  .post-body .duration-note {
+    display: flex;
+    gap: var(--space-2xs);
+    align-items: center;
+    margin-block-start: var(--space-m);
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
   }
   
   @media (forced-colors: active) {
@@ -394,8 +380,7 @@ const sheet = {
       stroke: canvastext;
     }
   
-    .post-body .duration-swatch-ended,
-    .post-body .duration-leader::before {
+    .post-body .duration-swatch-ended {
       background-color: canvastext;
     }
   }

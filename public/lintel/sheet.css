@@ -1,12 +1,16 @@
-/* The site's drawing sheet around the vendored playground: the site header with its crop marks, the amber band under the masthead, and a title block with the bottom crop marks to close the page. Kept apart from the vendored stylesheet so a re-vendor of the playground leaves it alone. Values mirror src/design/tokens.ts. No graph paper: nothing is drawn in the masthead. */
-:root{--band:.875rem;--crop:#a3a099;--crop-arm:.9375rem;--crop-inset:1.625rem;--crop-gap:.375rem;--header-height:5.25rem}
+/* The site's drawing sheet around the vendored playground: the site header with its crop marks, the amber band under the masthead, and the site footer with its title block and bottom crop marks to close the page. Kept apart from the vendored stylesheet so a re-vendor of the playground leaves it alone. Values mirror src/design/tokens.ts. No graph paper: nothing is drawn in the masthead. */
+/* The vendored stylesheet gives Redaction's arrow patch a 400 to 700 range, and Chrome matches regular text to that face, whose glyphs are arrows only, so the wordmark and the quiet half of the headline fell back to a system serif. The regular face under its own name sidesteps the match. */
+@font-face{font-family:"Redaction Regular";src:url(/lintel/fonts/redaction-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Redaction Regular";src:url(/lintel/fonts/redaction-arrows.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+2190-2199}
+
+:root{--display-regular:"Redaction Regular",var(--display);--band:.875rem;--crop:#a3a099;--crop-arm:.9375rem;--crop-inset:1.625rem;--crop-gap:.375rem;--header-height:5.25rem}
 
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 
 /* The site header, as src/components/Header.astro draws it. Phone: the wordmark gets its own row and the nav runs full width under a rule. */
 .site-header{position:relative;background:var(--paper)}
 .bar{display:grid;grid-template-areas:'mark' 'nav';column-gap:1rem;align-items:center;max-width:calc(var(--measure) + 2 * var(--gutter));margin:0 auto;padding:.5rem var(--gutter) 0}
-.wordmark{grid-area:mark;justify-self:start;display:block;padding-block:.75rem;color:var(--ink);font-family:var(--display);font-size:var(--size-lead);font-weight:400;line-height:1.3;letter-spacing:-.005em;text-decoration:none}
+.wordmark{grid-area:mark;justify-self:start;display:block;padding-block:.75rem;color:var(--ink);font-family:var(--display-regular);font-size:var(--size-lead);font-weight:400;line-height:1.3;letter-spacing:-.005em;text-decoration:none}
 .wordmark:hover{text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:.25rem}
 .nav{grid-area:nav;border-top:1px solid var(--rule)}
 .nav-list{display:flex;justify-content:space-between;column-gap:.75rem;margin:0;padding:0;list-style:none;font-size:var(--size-label);line-height:1.3;letter-spacing:.012em}
@@ -26,7 +30,7 @@
 /* Print-sheet crop marks on the content column's corners, as src/components/marks/CropMarks.astro draws them: the top pair hangs from the header, the bottom pair sits on the title block's lower rule, and each arm stops short of its corner. */
 .crop-marks{position:absolute;z-index:1;height:var(--crop-inset);pointer-events:none}
 .crop-top{top:0;inset-inline:max(var(--gutter),(100% - var(--measure)) / 2)}
-.crop-bottom{top:calc(100% - 1px);inset-inline:0}
+.crop-bottom{bottom:1px;inset-inline:max(var(--gutter),(100% - var(--measure)) / 2)}
 .corner{position:absolute}
 .crop-top .corner{bottom:0}
 .crop-bottom .corner{top:0}
@@ -52,33 +56,56 @@
 
 /* The site's two-tone headline: the quiet part first in grey and regular weight, the answer in ink. */
 .title-quiet,.title-ink{display:block}
-.title-quiet{color:var(--secondary);font-weight:400}
+.title-quiet{color:var(--secondary);font-family:var(--display-regular);font-weight:400}
 
+/* The site's content column: the measure is the text width, the gutters sit outside it. */
+.masthead,.doorway,.colophon{max-width:calc(var(--measure) + 2 * var(--gutter))}
 .masthead{padding-top:1rem}
 .amber-band{height:var(--band);background:var(--amber)}
 .doorway{padding-top:clamp(2rem,1.5rem + 2vw,3.5rem)}
 
-/* The page ends on the title block's lower rule, with just the bottom crop marks' height under it. */
-.colophon{padding-bottom:var(--crop-inset)}
+/* The site footer, as src/components/Footer.astro draws it: a hairline, the Contact label in the label column, then the title block closing the page with the bottom crop marks on its lower rule. */
+.colophon{padding-bottom:0}
+.site-footer{position:relative}
+.footer-inner{display:grid;gap:1rem;max-width:calc(var(--measure) + 2 * var(--gutter));margin:0 auto;padding:2rem var(--gutter) var(--crop-inset)}
+.footer-inner::before{content:'';grid-column:1 / -1;margin-bottom:1rem;border-top:1px solid var(--rule)}
+.footer-label{margin:0;color:var(--caption);font-family:var(--text);font-size:var(--size-small);font-weight:400;line-height:1.3;letter-spacing:normal}
+.footer-body p{margin:0}
+.footer-line{max-width:40rem;color:var(--ink)}
+.footer-body .footer-reach{display:flex;flex-wrap:wrap;gap:0 1.5rem;align-items:baseline;margin-top:.5rem}
+.footer-email{display:inline-flex;align-items:center;min-height:var(--target);color:var(--ink);text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:.25em;overflow-wrap:anywhere}
+.footer-email:hover{text-decoration-color:currentColor}
+.footer-place{color:var(--caption);font-size:var(--size-small)}
+.footer-links{display:grid;gap:0;margin-top:1.5rem}
+.footer-list{display:flex;flex-wrap:wrap;gap:0 1.5rem;margin:0;padding:0;list-style:none;font-size:var(--size-label);line-height:1.3;letter-spacing:.012em}
+.footer-list a{display:inline-flex;gap:.5ch;align-items:center;min-height:var(--target);color:var(--caption);text-decoration:none}
+.footer-list a:hover{color:var(--ink);text-decoration-line:underline}
+@media (min-width:64rem){
+  .footer-inner{grid-template-columns:minmax(0,3fr) minmax(0,10fr);column-gap:4rem}
+  .footer-label{padding-top:.25rem}
+  .footer-list a{min-height:0;padding-block:.25rem}
+}
 
-/* One line on a wide screen, as on every other sheet of the site: a heavy rule on top, light ones between the cells. */
-.title-block{position:relative;margin-top:2.5rem}
-.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
-.cell{display:flex;flex-direction:column;gap:.25rem;min-width:0;padding-block:.75rem;border-top:1px solid var(--rule)}
-/* Phone: the title takes a row, the other four pair up. */
-.cell-title{grid-column:1 / -1;order:-1;border-top:0}
-.cell-rev,.cell-drawn{padding-left:1rem;border-left:1px solid var(--rule)}
+/* The title block, as src/components/TitleBlock.astro draws it: a heavy rule on top, light ones between cells, no outer frame. Below the widest layout the cells wrap, and the grid is pulled left by one cell's padding and divider so the first column's divider falls outside the clip. */
+.tabular{font-variant-numeric:tabular-nums}
+.title-block{--cell-pad:1rem;grid-column:1 / -1;margin-top:3rem;overflow:clip;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);container-type:inline-size}
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:-1px 0 0 calc((var(--cell-pad) + 1px) * -1)}
+.cell{position:relative;display:flex;flex-direction:column;gap:.25rem;min-width:0;padding-block:.75rem;padding-left:var(--cell-pad);border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
 /* Uppercase only here: it is how a title block labels its cells. */
 .cells dt{color:var(--caption);font-size:clamp(.7188rem,.7071rem + .0476vw,.75rem);line-height:1.3;letter-spacing:.06em;text-transform:uppercase}
 .cells abbr{text-decoration:none}
-.cells dd{margin:0;color:var(--ink);font-size:var(--size-small);line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.cells code{font-family:var(--mono);font-size:var(--size-code)}
-@media (min-width:40rem){
-  .cells{grid-template-columns:max-content minmax(0,1fr) repeat(3,max-content)}
-  .cell{padding-inline:1.5rem;border-top:0;border-left:1px solid var(--rule)}
-  .cell-sheet{padding-left:0;border-left:0}
+.cells dd{margin:0;color:var(--ink);font-size:var(--size-small);line-height:1.3}
+.cell-title dd{text-wrap:pretty}
+.cells code{font-family:var(--mono);font-size:.9em;line-height:inherit}
+@container (min-width:40rem){
+  .cells{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .cell-title{grid-column:1 / -1;order:-1}
+}
+@container (min-width:75rem){
+  .cells{--gap:2rem;grid-template-columns:calc((100% - 4rem) * 3 / 13 + 4rem - var(--gap)) minmax(0,1fr) repeat(4,max-content);column-gap:var(--gap);margin:0}
+  .cell{padding-left:0;border-top:0;border-left:0}
   .cell-title{grid-column:auto;order:0}
-  .cell-drawn{padding-right:0}
+  .cell:not(.cell-sheet)::before{content:'';position:absolute;inset-block:0;left:calc(var(--gap) / -2);border-left:1px solid var(--rule)}
 }
 
 @media (forced-colors:active){

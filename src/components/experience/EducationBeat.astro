@@ -2,13 +2,13 @@
 import ArrowLink from '@src/components/ArrowLink.astro';
 import Band from '@src/components/Band.astro';
 import resume from '@src/data/resume.json';
-import { monthYear } from '@src/lib/dates';
+import { monthYearLong } from '@src/lib/dates';
 
 const [uiuc, wright] = resume.education;
 const [paper, neiu, wrightTalk] = resume.publications;
 
 const year = (date: string) => date.slice(0, 4);
-const graduated = uiuc.endDate ? monthYear(uiuc.endDate) : '';
+const graduated = uiuc.endDate ? monthYearLong(uiuc.endDate) : '';
 
 const talks = [
   { place: 'NEIU', page: 'symposium listing', talk: neiu },
@@ -76,7 +76,7 @@ const wrightDegree = [wright.abbreviation, wright.score].filter(Boolean).join(',
     display: grid;
     gap: var(--space-l);
     padding-block-start: var(--space-m);
-    border-block-start: var(--rule-row) solid var(--fg);
+    border-block-start: var(--rule-figure) solid var(--fg);
   }
   
   .heading {

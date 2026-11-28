@@ -35,12 +35,7 @@ const id = `job-${number}`;
       </p>
     </div>
 
-    <RoleLine
-      class="role"
-      position={job.position}
-      company={job.name}
-      stack={['React Native', 'iOS', 'Figma']}
-    />
+    <RoleLine class="role" position={job.position} stack={['React Native', 'iOS', 'Figma']} />
   </div>
 </Band>
 
@@ -49,7 +44,7 @@ const id = `job-${number}`;
     display: grid;
     gap: var(--space-s);
     padding-block-start: var(--space-m);
-    border-block-start: var(--rule-row) solid var(--fg);
+    border-block-start: var(--rule-figure) solid var(--fg);
   }
   
   .headline {

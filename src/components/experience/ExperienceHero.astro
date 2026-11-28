@@ -7,12 +7,6 @@ import { site } from '@src/data/site';
 import { monthYearLong } from '@src/lib/dates';
 
 const [current] = resume.work;
-
-const contacts = [
-  { label: site.email, href: `mailto:${site.email}` },
-  { label: 'github', href: site.links.github },
-  { label: 'linkedin', href: site.links.linkedin },
-];
 ---
 
 <Band ground="paper" labelledby="experience-title" class="hero" data-motion-hero>
@@ -28,16 +22,11 @@ const contacts = [
         founders and the people using what we shipped, and built the frontend, the backend and the
         pipeline that put it in production.
       </p>
-      <ul class="actions">
-        <li>
-          <a class="download" href={site.resumePdf} download="ahmed-sozzer-resume.pdf"
-            >Download the PDF<span class="vh">{' of my résumé'}</span></a
-          >
-        </li>
-        {contacts.map(({ label, href }) => <li>
-          <a class="contact" href={href}>{label}</a>
-        </li>)}
-      </ul>
+      <p class="actions">
+        <a class="download" href={site.resumePdf} download="ahmed-sozzer-resume.pdf"
+          >Download the PDF<span class="vh">{' of my résumé'}</span></a
+        >
+      </p>
     </div>
 
     <div class="exhibit">
@@ -73,14 +62,9 @@ const contacts = [
     color: var(--fg-body);
   }
   
+  /* The email and profiles are in the footer, so the hero keeps only the one filled control. */
   .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs) var(--space-m);
-    align-items: center;
     margin-block-start: var(--space-l);
-    padding: 0;
-    list-style: none;
   }
   
   /* The one filled control on the page, the same amber button as the home page. */
@@ -88,7 +72,6 @@ const contacts = [
     display: inline-flex;
     align-items: center;
     min-block-size: var(--layout-target-min);
-    margin-inline-end: var(--space-xs);
     padding: var(--space-s) var(--space-m);
     background-color: var(--color-amber);
     color: var(--color-text);
@@ -100,23 +83,6 @@ const contacts = [
   
   .download:hover {
     text-decoration-line: underline;
-  }
-  
-  .contact {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--layout-target-min);
-    color: var(--fg);
-    font-size: var(--size-small);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-small);
-    text-decoration-color: var(--prose-underline-color);
-    text-decoration-thickness: var(--rule-figure);
-    text-underline-offset: 0.3em;
-  }
-  
-  .contact:hover {
-    text-decoration-color: currentcolor;
   }
   
   @media (width >= 64rem) {

@@ -52,11 +52,11 @@ subscribe device/{serial}/report
 
 Files go over FTPS, and FTPS is where the time goes. Three things cost me an evening each:
 
-- It is **implicit** TLS on port 990. The connection is encrypted from the first byte. It is
+- It is implicit TLS on port 990. The connection is encrypted from the first byte. It is
   not `AUTH TLS` on 21, and a client configured for explicit TLS just hangs.
-- The data channel has to **reuse the control connection's TLS session**. A fresh session gets
+- The data channel has to reuse the control connection's TLS session. A fresh session gets
   refused.
-- After `STOR`, do **not** call `unwrap()` on the connection. It will sit waiting for a `226`
+- After `STOR`, do not call `unwrap()` on the connection. It will sit waiting for a `226`
   that never comes.
 
 Uploads land in `/cache` on the printer's SD card.
