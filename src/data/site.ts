@@ -45,7 +45,7 @@ export const site = {
   resumePdf: '/resume.pdf',
   analyticsToken: '4604d8b7c03d4752b27d5baed3752359',
   // The core of resume.json's skills, in the words a recruiter searches for.
-  stack: ['TypeScript', 'React', 'Next.js', 'React Native', 'Node', 'Postgres', 'GCP'],
+  stack: ['TypeScript', 'React', 'Next.js', 'React Native', 'Node.js', 'PostgreSQL', 'GCP'],
   knowsAbout: [
     'AI coding agents',
     'Claude Code',

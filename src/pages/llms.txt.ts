@@ -21,15 +21,7 @@ const redactorPost = postPath('writing-a-terminal-bench-task-frontier-agents-cou
 
 // The stack line is picked from the résumé's skills, so it fails the build instead of drifting.
 const skills = resume.skills.flatMap(skill => skill.keywords);
-const coreStack = [
-  'TypeScript',
-  'React',
-  'Next.js',
-  'React Native',
-  'Node.js',
-  'PostgreSQL',
-  'Python',
-];
+const coreStack = site.stack;
 const missing = coreStack.filter(name => !skills.includes(name));
 if (missing.length > 0) throw new Error(`resume.json skills no longer list ${missing.join(', ')}`);
 const [uiuc] = resume.education;
