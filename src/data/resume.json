@@ -108,32 +108,18 @@
       "institution": "Wilbur Wright College",
       "studyType": "Associate of Science",
       "score": "highest honors",
-      "courses": [
-        "CS and calculus tutor"
-      ],
+      "courses": ["CS and calculus tutor"],
       "abbreviation": "A.S."
     }
   ],
   "skills": [
     {
       "name": "Languages",
-      "keywords": [
-        "TypeScript",
-        "JavaScript",
-        "SQL",
-        "Python",
-        "C++17"
-      ]
+      "keywords": ["TypeScript", "JavaScript", "SQL", "Python", "C++17"]
     },
     {
       "name": "Frontend",
-      "keywords": [
-        "React",
-        "Next.js",
-        "React Native",
-        "Expo",
-        "WebRTC"
-      ]
+      "keywords": ["React", "Next.js", "React Native", "Expo", "WebRTC"]
     },
     {
       "name": "Backend",
@@ -167,10 +153,7 @@
     },
     {
       "name": "AI-assisted development",
-      "keywords": [
-        "Claude Code",
-        "Terminal-Bench task authoring"
-      ]
+      "keywords": ["Claude Code", "Terminal-Bench task authoring"]
     }
   ],
   "projects": [
