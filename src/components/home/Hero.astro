@@ -1,11 +1,14 @@
 ---
 import Band from '@src/components/Band.astro';
 import AgentView from '@src/components/demos/AgentView/AgentView.astro';
-import ProductionFigure from '@src/components/home/ProductionFigure.astro';
+import RedactionDetail from '@src/components/projects/RedactionDetail.astro';
 import { facts } from '@src/data/facts';
 import { site } from '@src/data/site';
 
 const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
+const { stack, school } = site;
+// A name like React Native never breaks across two lines.
+const keep = (words: string) => words.replaceAll(' ', '\u00a0');
 ---
 
 <Band ground="paper" graph labelledby="hero-title" class="hero">
@@ -21,6 +24,9 @@ const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
         {dailyUsers}+ people use every day, a health app. I work with coding agents all day, and I
         build the checks that catch what slips past them, or past me.
       </p>
+      <p class="facts">
+        {stack.map(keep).join(', ')}. {keep(`${school.short} ${school.field}`)}, {facts.graduated}.
+      </p>
 
       <ul slot="after" class="actions">
         <li>
@@ -31,13 +37,15 @@ const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
         </li>
       </ul>
 
-      <ProductionFigure slot="aside" />
+      <RedactionDetail slot="aside" kind="fig." n={1} />
     </AgentView>
   </div>
 </Band>
 
 <style>
   .hero {
+    --agent-view-bleed-end: var(--space-xl);
+  
     padding-block: var(--space-xl);
   }
   
@@ -67,6 +75,13 @@ const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
   .lead {
     max-inline-size: var(--layout-prose-max);
     color: var(--fg-body);
+  }
+  
+  /* For the reader scanning for a stack and a degree: one quiet line, no labels. */
+  .facts {
+    max-inline-size: var(--layout-prose-max);
+    margin-block-start: var(--space-s);
+    color: var(--fg-secondary);
   }
   
   .actions {
@@ -109,6 +124,8 @@ const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
   
   @media (width >= 48rem) {
     .hero {
+      --agent-view-bleed-end: var(--space-2xl);
+  
       padding-block: var(--space-2xl);
     }
   }

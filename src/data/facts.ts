@@ -253,6 +253,9 @@ export const facts = {
   // From the php2shell post: declarations labeled by hand across the corpus before the tool ran.
   php2shell: { repos: 10, declarations: 112, unproven: 111 },
 
+  // The year the UIUC degree finished, as resume.json's education has it (2025-05).
+  graduated: 2025,
+
   experience: {
     since: 2024,
     roles: 4,
