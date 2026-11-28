@@ -6,18 +6,16 @@ import type { Project } from '@src/data/projects';
 interface Props {
   project: Project;
   lead: string;
-  highlight?: string;
   intro?: string;
   // How the thing was made, said before anything it claims: a label, then the plain account.
   provenance?: { label: string; text: string };
   secondary?: { href: string; label: string };
+  // Off for a figure slot that holds code, not a drawing: graph paper belongs behind drawings only.
+  graph?: boolean;
 }
 
-const { project, lead, highlight = '', intro, provenance, secondary } = Astro.props;
+const { project, lead, intro, provenance, secondary, graph } = Astro.props;
 
-// The lead arrives as text, not as a slot: the highlight has to be styled here, and scoped styles
-// never reach markup a page passes in.
-const at = highlight ? lead.indexOf(highlight) : -1;
 const hasFigure = Astro.slots.has('figure');
 // The same marker ArrowLink puts on a link that leaves the site.
 const leaves = secondary ? /^https?:\/\//.test(secondary.href) : false;
@@ -29,7 +27,7 @@ const and = (parts: string[]) =>
 {/* Graph paper is the drawing area, so a hero gets it only when it holds a drawing. */}
 <Band
   ground="paper"
-  graph={hasFigure}
+  graph={graph ?? hasFigure}
   labelledby="project-title"
   class:list={['project-hero', { 'with-figure': hasFigure }]}
   data-motion-hero
@@ -42,15 +40,7 @@ const and = (parts: string[]) =>
         <strong class="provenance-label">{provenance.label}<span class="vh">:</span></strong>
         {provenance.text}
       </p>}
-      <p class="lead">
-        {at === -1
-          ? lead
-          : [
-              lead.slice(0, at),
-              <span class="highlight">{highlight}</span>,
-              lead.slice(at + highlight.length),
-            ]}
-      </p>
+      <p class="lead">{lead}</p>
     </div>
     {hasFigure && <div class="hero-figure">
       <slot name="figure" />
@@ -135,12 +125,6 @@ const and = (parts: string[]) =>
     font-size: var(--size-lead);
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-small);
-  }
-  
-  /* Value and weight mark the phrase; an amber block under it read as a shout. */
-  .highlight {
-    color: var(--fg);
-    font-weight: 600;
   }
   
   .intro {

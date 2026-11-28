@@ -19,7 +19,6 @@ const shapeOf = (layer: (typeof layers)[number]) =>
   <ProjectHero
     project={project}
     lead="A convnet in plain Python, still in progress."
-    highlight="still in progress"
     intro="A convolutional network for handwritten digits with no framework underneath: every convolution, ReLU, pool, softmax and gradient is written by hand over plain Python lists. The forward pass runs end to end. The dense head trains, and its backprop is gradient-checked against central differences to about 1e-9. The conv backward pass isn’t written yet, so the convolution filters stay at their random starting values and only the head learns. The in-browser demo comes once they train."
   />
 
@@ -54,8 +53,8 @@ const shapeOf = (layer: (typeof layers)[number]) =>
 
   <ProjectSection id="training-title" title="Where it is">
     <p class="section-lead">
-      Training so far is the dense head only, per-sample SGD on top of fixed random conv features.
-      The commit log has the run as it happened, including the commit where the loss got worse.
+      The head trains with per-sample SGD. The commit log has the run as it happened, including the
+      commit where the loss got worse.
     </p>
   </ProjectSection>
 

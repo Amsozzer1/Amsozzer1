@@ -12,7 +12,6 @@ import { routeSeo } from '@src/lib/seo/meta';
 const project = projectBySlug('holdfast');
 const { dev, heldOut, runs, ablation, trackerMs, fps, gateCost } = facts.holdfast;
 
-const heavy = runs[runs.length - 1];
 const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.toFixed(1));
 ---
 
@@ -25,8 +24,7 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
       text: 'Claude Code built it from my spec in a day and wrote its tests and its evaluation. The HOTA scores and timings on this page come from those runs.',
     }}
     lead="A tracker that keeps each object’s identity when the picture breaks up."
-    highlight="identity"
-    intro={`Frames go missing, the feed freezes on a stale image, detections drop out, and the camera is moving the whole time. A tracker that trusts the picture hands out new IDs every time that happens. On the worst input tested, Holdfast scores ${heavy.holdfast.toFixed(1)} HOTA and the baseline ${heavy.baseline.toFixed(1)}.`}
+    intro={`Frames go missing, the feed freezes on a stale image, detections drop out, and the camera is moving the whole time. A tracker that trusts the picture hands out new IDs every time that happens.`}
     secondary={
       project.demo
         ? { href: project.demo, label: 'Cut the video yourself, in the browser' }
@@ -77,11 +75,14 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
 
   <ProjectSection id="ablation-title" title="What each piece adds">
     <p class="section-lead">
-      HOTA lost when one piece is removed from the full tracker. Each piece helps on the input it
-      targets and nowhere else. The last row doesn’t help anywhere.
+      Each piece helps on the input it targets and nowhere else, except the last.
     </p>
 
-    <TableScroll label="HOTA lost per removed piece" fig={2} caption="HOTA lost when removed">
+    <TableScroll
+      label="HOTA lost per removed piece"
+      fig={2}
+      caption="HOTA lost when one piece is removed from the full tracker"
+    >
       <table class="table">
         <thead>
           <tr>
@@ -102,8 +103,7 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
     </TableScroll>
 
     <p class="section-lead">
-      The OC-SORT re-update is neutral on this data. It stays because it’s cheap and has a unit test
-      for the case it fixes.
+      The OC-SORT re-update stays because it’s cheap and has a unit test for the case it fixes.
     </p>
     <p class="section-lead">
       A Mahalanobis gate on the first matching stage is the textbook move. Measured, it cost about

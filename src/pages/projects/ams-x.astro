@@ -23,8 +23,6 @@ const specs = [
   { label: 'control', value: 'MQTT over TLS, on the local network' },
   { label: 'file transfer', value: 'FTPS, on the local network' },
   { label: 'dashboard', value: 'Next.js: live printer state, job intake, and the swap prompt' },
-  { label: 'plan source', value: 'the sliced .3mf, parsed server-side' },
-  { label: 'spool module', value: 'an interface, a human for now' },
   { label: 'spool motors', value: `stepper, ${stepperDriver} over ESP32, not mounted yet` },
 ];
 ---
@@ -33,7 +31,7 @@ const specs = [
   <ProjectHero
     project={project}
     lead="An open filament system that drives a Bambu printer over its own local MQTT."
-    intro={`Bambu’s own AMS holds ${stockSpools} slots, ${hubSlots} with the hub, and every slot is Bambu hardware. Past that, a material change means a person at the printer. Bambu doesn’t document the local protocol. Community notes cover part of it, and I confirmed the rest on my own A1 mini and P1S.`}
+    intro={`Past Bambu’s own AMS, a material change means a person at the printer. Bambu doesn’t document the local protocol. Community notes cover part of it, and I confirmed the rest on my own A1 mini and P1S.`}
   >
     <figure slot="figure" class="sequence">
       <figcaption class="sequence-caption">
@@ -53,8 +51,8 @@ const specs = [
 
   <ProjectSection id="slots-title" title="Swapping spools instead of adding slots">
     <p class="section-lead">
-      Past the AMS, the printer already pauses and resumes at each material change. All it needed
-      was something to do the swap.
+      The printer already pauses and resumes at each material change. All it needed was something to
+      do the swap.
     </p>
     <p class="section-lead">
       AMS-X is a server that reads the sliced job, knows which layer needs which material, and
@@ -65,15 +63,14 @@ const specs = [
       <div class="count">
         <dt class="count-label">Stock</dt>
         <dd class="count-value">
-          <span class="count-figure">{stockSpools}</span>
-          slots, {hubSlots} with the hub, all Bambu hardware.
+          {stockSpools} slots, {hubSlots} with the hub, all Bambu hardware.
         </dd>
       </div>
       <div class="count">
         <dt class="count-label">{project.name}</dt>
         <dd class="count-value">
-          <span class="count-figure open">{spools}</span>
-          spools. The plan is one module per spool. For now a person feeds each one.
+          <var class="count-variable">{spools}</var> spools. The plan is one module per spool. For
+          now a person feeds each one.
         </dd>
       </div>
     </dl>
@@ -107,9 +104,7 @@ const specs = [
       <div>
         <h3 class="where-label">Running</h3>
         <p class="section-lead">
-          The protocol half. The server parses the sliced job, talks to the printer over its own
-          MQTT channel, drives pause and resume, and confirms every step against the machine’s
-          report before the next one.
+          The protocol half: everything on this page above the spool module.
         </p>
       </div>
       <div>
@@ -158,17 +153,10 @@ const specs = [
     font-size: var(--size-small);
   }
   
-  /* The counts are set in the sentence's own face and size so they share its baseline; weight carries them. */
-  .count-figure {
-    color: var(--fg);
-    font-weight: 700;
-  }
-  
-  /* The open count is the point of the project: an underline says so without a fill. */
-  .count-figure.open {
-    text-decoration-line: underline;
-    text-decoration-thickness: var(--rule-row);
-    text-underline-offset: 0.2em;
+  /* n is a variable, so it is set the way algebra sets one: italic, at the sentence's own weight. Uncut Sans ships no italic, so this one letter is allowed a slanted roman. */
+  .count-variable {
+    font-style: italic;
+    font-synthesis: style;
   }
   
   .specs {

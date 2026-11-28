@@ -12,7 +12,7 @@ import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
 
 const project = projectBySlug('plusweb');
-const { throughput, starved, port } = facts.plusweb;
+const { throughput, port } = facts.plusweb;
 const [smallest] = throughput;
 const largest = throughput[throughput.length - 1];
 const expressStart = Math.round(smallest.express / 1_000) * 1_000;
@@ -22,9 +22,9 @@ const expressStart = Math.round(smallest.express / 1_000) * 1_000;
   <ProjectHero
     project={project}
     lead="An Express-style HTTP framework in C++17, written to learn what sits between app.get() and a socket."
-    highlight="C++17"
-    intro={`${project.registry ? `Published in Microsoft’s ${project.registry.name} registry. ` : ''}One event loop handles every connection, requests resolve through a segment trie keyed on method and path, and no connection went unanswered at any concurrency tested, including the ${starved.connections} where Express left ${starved.express} waiting.`}
+    intro={`${project.registry ? `Published in Microsoft’s ${project.registry.name} registry. ` : ''}One event loop handles every connection, and requests resolve through a segment trie keyed on method and path.`}
     secondary={{ href: '#playground', label: 'Try the router' }}
+    graph={false}
   >
     <CodeFigure
       slot="figure"
@@ -47,31 +47,28 @@ app.serve();</code></pre>
 
   <ProjectSection id="express-title" title="Throughput as the route table grows">
     <p class="section-lead">
-      Same machine, same handlers, the same load pointed at both. Go from {spell(smallest.routes)}
-      routes to {spell(largest.routes)} and Express falls from {count(expressStart)} requests a
-      second to {count(largest.express)}. PlusWeb barely moves: Express scans its route table on
-      every request, and PlusWeb walks a trie.
+      Go from {spell(smallest.routes)} routes to {spell(largest.routes)} and Express falls from
+      {count(expressStart)} requests a second to {count(largest.express)}. PlusWeb barely moves:
+      Express scans its route table on every request, and PlusWeb walks a trie.
     </p>
     <ExpressComparison />
   </ProjectSection>
 
   <ProjectSection id="parts-title" title="What I wrote, and what I swapped out">
     <p class="section-lead">
-      Express hands you <code>app.get(path, handler)</code> and hides everything under it. I wanted
-      to know what stands between that call and a file descriptor, so the first version did all of
-      it: a blocking accept loop on POSIX sockets, a thread pool, and a parser that split the
-      request on line breaks. A year later I moved the loop onto libuv and the parsing onto llhttp,
-      the same two pieces Node is built on. I wanted to understand Express, and writing my own
-      parser didn&rsquo;t help with that. What&rsquo;s still mine: the segment trie that routes, the
-      middleware chain with <code>next()</code>, and the request and response API.
+      The first version did all of it: a blocking accept loop on POSIX sockets, a thread pool, and a
+      parser that split the request on line breaks. A year later I moved the loop onto libuv and the
+      parsing onto llhttp, the same two pieces Node is built on, because writing my own parser
+      didn&rsquo;t help me understand Express. What&rsquo;s still mine: the segment trie that
+      routes, the middleware chain with <code>next()</code>, and the request and response API.
     </p>
   </ProjectSection>
 
   <ProjectSection id="playground-title" sectionId="playground" title="Try the router">
     <p class="section-lead">
-      Edit the routes and the router rebuilds as you type. It&rsquo;s
-      <code class="file">src/trie.cpp</code> compiled to WebAssembly. The method is the first
-      segment of the key, a literal child always beats a parameter, and nothing backtracks.
+      Edit the routes and the router rebuilds as you type. It&rsquo;s <code>src/trie.cpp</code>
+      compiled to WebAssembly. The method is the first segment of the key, a literal child always
+      beats a parameter, and nothing backtracks.
     </p>
     <PlusWebPlayground />
   </ProjectSection>
@@ -89,11 +86,5 @@ app.serve();</code></pre>
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-m);
     color: var(--fg-body);
-  }
-  
-  /* Weight, not a fill, marks the one file the playground runs. */
-  .file {
-    color: var(--fg);
-    font-weight: 700;
   }
 </style>

@@ -17,11 +17,17 @@ const { documents, samples, attempts, cheatRunsEach, reference } = facts.pdfReda
 const list = (values: number[]) =>
   `${values.slice(0, -1).join(', ')} and ${values[values.length - 1]} of ${documents}`;
 
-// facts.ts records each agent as "harness, model, effort"; the page names them the same way
-// everywhere else on the site: the harness, then the model in brackets.
+// facts.ts records each agent as "harness, model, effort". The row is named by the harness and the
+// model goes on the line under it, so a note's balloon follows a word, never a version number.
 const agentName = (agent: string) => {
-  const [harness, model, ...rest] = agent.split(', ');
-  return { name: model ? `${harness} (${model})` : harness, detail: rest.join(', ') };
+  const [harness = agent, ...rest] = agent.split(', ');
+  return { name: harness, detail: rest.join(', ') };
+};
+
+// The last word and the balloon after it wrap as one, so a balloon never starts a line alone.
+const lastWord = (name: string) => {
+  const at = name.lastIndexOf(' ');
+  return { head: name.slice(0, at + 1), tail: name.slice(at + 1) };
 };
 
 const rows = [
@@ -68,7 +74,6 @@ const notes = [
     project={project}
     provenance={{ label: 'Status', text: 'Submitted to Terminal-Bench 3, under review.' }}
     lead="A benchmark task every agent failed while its own tests said it had passed."
-    highlight="its own tests"
   >
     <RedactionDetail slot="figure" kind="fig." n={1} />
   </ProjectHero>
@@ -88,7 +93,7 @@ const notes = [
     <TableScroll
       label="Every run and its score"
       fig={2}
-      caption={`Claude Code and Codex, ${spell(attempts[0].runs)} runs each. A run scores 1 only if all ${documents} documents pass.`}
+      caption={`A run scores 1 only if all ${documents} documents pass.`}
     >
       <table class="table">
         <thead>
@@ -102,10 +107,17 @@ const notes = [
         <tbody>
           {rows.map(row => <tr>
             <th scope="row">
-              <span class="agent">
-                {row.name}
-                {row.note && <Callout n={row.note} label={` (note ${row.note})`} />}
-              </span>
+              {row.note ? (
+                <span class="agent">
+                  {lastWord(row.name).head}
+                  <span class="bound">
+                    {lastWord(row.name).tail}
+                    <Callout n={row.note} label={` (note ${row.note})`} />
+                  </span>
+                </span>
+              ) : (
+                <span class="agent">{row.name}</span>
+              )}
               {row.detail && <span class="detail">{row.detail}</span>}
             </th>
             <td class="num runs" data-label="runs">{row.runs}</td>
@@ -125,12 +137,9 @@ const notes = [
 
   <ProjectSection id="why-title" title="Why they fail">
     <p class="section-lead">
-      Every agent built a large tool, tested it before stopping, and reported green. Each one
-      checked its output with the same kinds of checks it had used to find the names: text
-      extraction, string search and render comparison. Anything its search missed, its verification
-      missed too. A name a print driver turned into vector outlines passes all three. It isn’t text
-      and the box hides it on screen, but it’s still in the file, and deleting the box shows it.
-      That document beat all six runs.
+      Each agent checked its output with the same kinds of checks it had used to find the names:
+      text extraction, string search and render comparison. Anything its search missed, its
+      verification missed too.
     </p>
   </ProjectSection>
 
@@ -228,7 +237,7 @@ const notes = [
     color: var(--fg);
   }
   
-  /* Narrow screens: one block per run, the score beside the agent's name so the 0 the page is about is never off-screen. The header row stays for screen readers. */
+  /* Narrow screens: one block per run, read top down: the name, its score, then the rest. The header row stays for screen readers. */
   @container table (width < 30rem) {
     .table,
     .table tbody,
@@ -247,9 +256,9 @@ const notes = [
     }
   
     .table tbody tr {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      column-gap: var(--space-s);
+      display: flex;
+      flex-direction: column;
+      row-gap: var(--space-3xs);
       padding-block: var(--space-s);
     }
   
@@ -258,20 +267,16 @@ const notes = [
       padding: 0;
     }
   
-    .table tbody th {
-      grid-column: 1;
-      grid-row: 1;
-    }
-  
     .table .score {
-      grid-column: 2;
-      grid-row: 1;
+      order: 1;
     }
   
     .table .runs,
     .table .passed {
-      grid-column: 1 / -1;
-      margin-block-start: var(--space-3xs);
+      order: 2;
+    }
+  
+    .table .num {
       text-align: start;
     }
   
@@ -290,11 +295,12 @@ const notes = [
   }
   
   /* A balloon follows the name of the row its note is about, never a number, so it can't be read as a digit. */
-  .agent {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs) var(--space-xs);
-    align-items: center;
+  .bound {
+    white-space: nowrap;
+  }
+  
+  .bound :global(.callout) {
+    margin-inline-start: var(--space-xs);
   }
   
   .notes {
