@@ -18,9 +18,9 @@ export interface Card {
 export const routes = {
   '/': {
     name: 'Home',
-    title: 'Ahmed Sozzer · Full Stack Engineer · Austin, TX',
+    title: 'Ahmed Sozzer · Full-Stack Engineer · Austin, TX',
     description:
-      'Ahmed Sozzer, AI-native full-stack engineer in Austin, builds with coding agents daily and writes the checks that catch their mistakes before production.',
+      'Full-stack engineer in Austin. Coding agents write a lot of my code. I write the checks that catch their mistakes, and I get it to production.',
     schema: 'ProfilePage',
     card: {
       kicker: 'austin, tx',
@@ -68,7 +68,7 @@ export const routes = {
     name: 'pdf-redactor',
     title: 'pdf-redactor · a task submitted to Terminal-Bench 3 · Ahmed Sozzer',
     description:
-      'A Terminal-Bench 3 task: redact court filings so nothing under the box is recoverable. Claude Code and Codex scored 0 on all six runs, each sure it passed.',
+      'Submitted to Terminal-Bench 3: redact court filings so nothing under the box survives. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on every run.',
     schema: 'WebPage',
     card: {
       kicker: '03 · pdf-redactor',
@@ -135,7 +135,7 @@ export const routes = {
     name: 'About',
     title: 'About · how I work, and how I got here · Ahmed Sozzer',
     description:
-      'How Ahmed Sozzer works: coding agents every day, the places he found them breaking, the checks he built for it. And the road from Pakistan to Illinois.',
+      'How Ahmed Sozzer works with coding agents, where he has seen their code fail, and the checks he built for it. Then the road from Pakistan to Illinois.',
     schema: 'ProfilePage',
     card: { kicker: 'about', headline: 'How I work, and how I got here.' },
     sources: ['src/pages/about.astro', 'src/data/facts.ts'],
@@ -173,7 +173,7 @@ export type RoutePath = keyof typeof routes;
 
 export const defaultCard: Card = {
   kicker: 'amsozzer.com',
-  headline: 'Ahmed Sozzer · Full Stack Engineer',
+  headline: 'Ahmed Sozzer · Full-Stack Engineer',
 };
 
 export const isRoutePath = (path: string): path is RoutePath => Object.hasOwn(routes, path);

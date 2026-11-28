@@ -13,6 +13,8 @@ const routeLink = (path: RoutePath) => link(routes[path].name, path, routes[path
 
 const runs = facts.pdfRedactor.attempts.reduce((total, attempt) => total + attempt.runs, 0);
 const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
+const { everReadable, stillReadable } = facts.supabaseStudy;
+const repos = facts.supabaseStudy.repos.toLocaleString('en-US');
 const rlsPost = postPath('how-often-public-supabase-repos-leave-a-table-readable');
 const redactorPost = postPath('writing-a-terminal-bench-task-frontier-agents-could-not-pass');
 
@@ -41,13 +43,14 @@ export const GET: APIRoute = async () => {
     '',
     `> ${site.description}`,
     '',
-    `${site.name} is a full-stack engineer at ${site.employer.name} in ${site.location.city}, ${site.location.region}. He builds with AI coding agents (Claude Code) every day, and much of his public work is about where agents break and the checks that catch it before production. Nothing on this site describes his work at ${site.employer.name}.`,
+    `${site.name} is a full-stack engineer at ${site.employer.name} in ${site.location.city}, ${site.location.region}. He builds with Claude Code every day, and much of his public work is about where AI-written code fails and the checks that catch it before production. Nothing on this site describes his work at ${site.employer.name}.`,
     '',
     'What the public record shows, with sources:',
     '',
-    `- Where agents break: [pdf-redactor](${absoluteUrl('/projects/pdf-redactor')}), a Terminal-Bench 3 task he wrote. Claude Opus 5.5 and GPT-6 Sol failed all ${runs} runs. Each agent tested its own redactor, got a clean result and stopped with names still recoverable in the file. Write-up: ${absoluteUrl(redactorPost)}.`,
-    `- Supabase row level security: a PR he had mostly vibe coded left one of his tables readable with the anon key. He then replayed the migration history of public Supabase repos in isolated containers to measure how often that happens, and privately told the owners of repos still exposed before publishing: ${absoluteUrl(rlsPost)}.`,
-    '- Checks for AI-written code: Lintel, firediff and php2shell-repo-audit, under Tools below.',
+    `- Where agents break: [pdf-redactor](${absoluteUrl('/projects/pdf-redactor')}), a task he wrote and submitted to Terminal-Bench 3. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on all ${runs} runs. Each agent tested its own redactor, got a clean result and stopped with names still recoverable in the file. Write-up: ${absoluteUrl(redactorPost)}.`,
+    `- Supabase row level security: a PR he had mostly vibe coded left one of his tables readable with the anon key. He then sampled ${repos} public Supabase repos and replayed their migrations in isolated containers. Of the repos with a commit that replayed, ${everReadable} had a table the anon key could read at some point. Of those whose latest commit replayed, ${stillReadable} still did. The write-up measures how common the leak is and does not attribute it to AI coding tools. Owners of repos still exposed were told privately before publishing: ${absoluteUrl(rlsPost)}.`,
+    '- Checks he built: Lintel fails a pull request that leaves a Supabase table readable with the anon key, and firediff shows who gained or lost access when Firestore rules change. Both are under Tools below.',
+    '- Security response: php2shell-repo-audit, an inventory of the PHP versions a repo declares, published within days of the php2shell CVEs. Also under Tools.',
     `- Production: at FYCLabs, a single sign-on used by ${dailyUsers}+ people a day, overnight jobs that caught an insurance carrier silently dropping policy photos, and a React Native app built from zero to launch with one other engineer.`,
     "- Systems: PlusWeb, an Express-style HTTP framework in C++17 published in Microsoft's vcpkg, and AMS-X, which drives Bambu Lab printers over their local MQTT.",
     '',

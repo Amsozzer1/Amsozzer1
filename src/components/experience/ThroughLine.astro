@@ -1,36 +1,32 @@
 ---
+import { spell } from '@src/components/projects/_helpers/projects.functions';
+import { facts } from '@src/data/facts';
+
 interface Props {
   class?: string;
 }
 
 const { class: className, ...rest } = Astro.props;
+const { newPortals, legacyPortals, dailyUsers } = facts.experience.fyclabs;
 
 const shifts = [
-  {
-    before: 'component prices re-calibrated by hand',
-    after: 'an ML pricing model on live supplier data',
-  },
   {
     before: 'an insurance carrier silently dropping policy photos',
     after: 'nightly jobs that catch and resubmit them',
   },
   {
-    before: 'students and staff signing in to seven portals',
-    after: 'one sign-on in front of all of them, 50,000+ people a day',
+    before: `${spell(newPortals + legacyPortals)} school portals, each with its own sign-in`,
+    after: `one sign-on in front of all of them, used by ${dailyUsers.toLocaleString('en-US')}+ people a day`,
   },
   {
-    before: 'an operations team retyping between systems',
-    after: 'CRM integrations that do the typing',
-  },
-  {
-    before: 'a filament swap at every material change',
-    after: 'AMS-X, on my own time',
+    before: 'a store that existed only as Figma designs',
+    after: 'a React Native app in the App Store, built on my own',
   },
 ];
 ---
 
 <div class:list={['through-line', className]} {...rest}>
-  <p class="label">before and after <span class="meta">two jobs and a side project</span></p>
+  <p class="label">before and after <span class="meta">FYCLabs and Holiday Channel</span></p>
   <ul class="shifts">
     {shifts.map(({ before, after }) => <li class="shift">
       <span class="before">{before}</span>
@@ -43,7 +39,7 @@ const shifts = [
 <style>
   .through-line {
     padding-block-start: var(--space-s);
-    border-block-start: var(--rule-major) solid var(--color-text);
+    border-block-start: var(--rule-major) solid var(--fg);
   }
   
   .label {
@@ -60,10 +56,6 @@ const shifts = [
   .shifts {
     container-type: inline-size;
     padding: 0;
-    font-family: var(--font-body);
-    font-size: var(--size-small);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-small);
     list-style: none;
   }
   
@@ -74,9 +66,10 @@ const shifts = [
       'before before'
       'arrow after';
     grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-3xs) var(--space-2xs);
-    padding-block: var(--space-xs);
+    gap: var(--space-2xs) var(--space-xs);
+    padding-block: var(--space-m);
     border-block-end: var(--rule-row) solid var(--rule-color);
+    line-height: var(--leading-tight);
   }
   
   .shift:last-child {
@@ -85,25 +78,31 @@ const shifts = [
   
   .before {
     grid-area: before;
-    color: var(--fg-body);
+    color: var(--fg-caption);
+    font-size: var(--size-small);
+    letter-spacing: var(--tracking-small);
   }
   
-  /* The deep amber clears 4.5:1 on paper; the arrow carries "became", so it is held to the text bar. */
   .arrow {
     grid-area: arrow;
-    color: var(--color-link-underline-prose);
+    color: var(--fg-caption);
   }
   
+  /* What came of it carries the row: display face, ink, a step up in size. */
   .after {
     grid-area: after;
     color: var(--fg);
+    font-family: var(--font-display);
+    font-size: var(--size-lead);
+    letter-spacing: var(--tracking-h4);
+    text-wrap: pretty;
   }
   
-  @container (width >= 30rem) {
+  @container (width >= 34rem) {
     .shift {
       grid-template-areas: 'before arrow after';
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      gap: var(--space-xs);
+      grid-template-columns: minmax(0, 4fr) auto minmax(0, 5fr);
+      gap: var(--space-s);
       align-items: baseline;
     }
   }

@@ -4,7 +4,7 @@ export const site = {
   givenName: 'Ahmed',
   familyName: 'Sozzer',
   alternateNames: ['Ahmed M. Sozzer', 'amsozzer'],
-  jobTitle: 'Full Stack Engineer',
+  jobTitle: 'Full-Stack Engineer',
   description:
     'Full-stack engineer at Ontic in Austin. AI agents write a lot of my code, and I build the checks that catch where it breaks before it reaches production.',
   email: 'ahmed@amsozzer.com',

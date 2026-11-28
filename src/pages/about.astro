@@ -32,9 +32,10 @@ const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
     </p>
     <p>
       I’ve gone looking for those ways on purpose. I wrote
-      <a href="/projects/pdf-redactor">a Terminal-Bench task</a> that Claude Opus 5.5 and GPT-6 Sol
-      failed on all {runs} runs: each agent tested its redactor, got a clean result, and stopped
-      with names still recoverable in the file.
+      <a href="/projects/pdf-redactor">a PDF redaction task</a> and submitted it to Terminal-Bench
+      3. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) failed it on all {runs} runs: each agent
+      tested its own redactor, got a clean result, and stopped with names still recoverable in the
+      file.
     </p>
     <p>
       I also found a Supabase table of mine that anyone with the anon key could read. It came in
@@ -50,25 +51,27 @@ const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
       to remember. <a href="https://github.com/Amsozzer1/lintel">Lintel</a> catches Supabase tables
       the anon key can read. <a href="https://github.com/Amsozzer1/firediff">firediff</a> runs the
       old and new Firestore rules in the emulator and lists who gained or lost access.
-      <a href="https://github.com/Amsozzer1/php2shell-repo-audit">php2shell-repo-audit</a> went out
-      within days of the PHP CVEs.
     </p>
     <p>
-      Then it has to ship. At FYCLabs that meant a sign-on used by {dailyUsers}+ people a day,
-      overnight jobs that caught an insurance carrier silently dropping our policy photos, and a
-      React Native app I built from zero to launch with one other engineer. I’ve been a full-stack
-      engineer at {site.employer.name} since {monthYearLong(current.startDate)}.
+      When the php2shell CVEs came out, I published
+      <a href="https://github.com/Amsozzer1/php2shell-repo-audit">php2shell-repo-audit</a> within
+      days. It lists the PHP versions a repo declares and which of them need the fix.
+    </p>
+    <p>
+      At FYCLabs I shipped a sign-on used by {dailyUsers}+ people a day, overnight jobs that caught
+      an insurance carrier silently dropping our policy photos, and a React Native app I built from
+      zero to launch with one other engineer. I’ve been a full-stack engineer at
+      {site.employer.name} since {monthYearLong(current.startDate)}.
       <a href="/experience">The experience page</a> has the details.
     </p>
   </PageSection>
 
-  <PageSection id="story" title="Before that" ground="paper">
+  <PageSection id="story" title="Before that">
     <p>
-      I was born in the United States, grew up in Pakistan, and came back at eighteen to start at a
-      two-year school. I landed at Wilbur Wright College more or less by accident. A conversation in
-      a physics class put me on its engineering pathway, which guarantees a transfer if you hold
-      your grades, and two and a half years later I went to the University of Illinois
-      Urbana-Champaign with a group of friends.
+      I was born in the United States, grew up in Pakistan, and came back at eighteen to start at
+      Wilbur Wright College, a two-year school. A conversation in a physics class there put me on
+      its engineering pathway, which guarantees a transfer if you hold your grades. Two and a half
+      years later I went to the University of Illinois Urbana-Champaign with a group of friends.
     </p>
     <p>
       At Wright I was the college’s first computer science tutor, teaching calculus, physics,

@@ -1,6 +1,5 @@
 ---
 import Band from '@src/components/Band.astro';
-import CtaButton from '@src/components/CtaButton.astro';
 import ThroughLine from '@src/components/experience/ThroughLine.astro';
 import resume from '@src/data/resume.json';
 import { site } from '@src/data/site';
@@ -15,26 +14,27 @@ const contacts = [
 ];
 ---
 
-<Band ground="paper" graph class="hero" data-motion-hero>
+<Band ground="paper" labelledby="experience-title" class="hero" data-motion-hero>
   <div class="container grid">
     <div class="intro">
-      <h1 class="vh">{site.name} · Experience</h1>
-      <p class="display" data-motion>
-        <span class="line">Where I’ve</span>
-        <span class="line">worked, and</span>
-        <span class="line">what I shipped</span>
-        <span class="line">there.</span>
-      </p>
+      <h1 id="experience-title" class="headline" data-motion>
+        <span class="line quiet">Where I’ve worked,</span>
+        <span class="line">and what I shipped there.</span>
+      </h1>
       <p class="lead">
         Full-stack engineer at {site.employer.name} since {monthYearLong(current.startDate)}. Before
         that I was at FYCLabs, a studio that builds products for startups. I worked with the
         founders and the people using what we shipped, and built the frontend, the backend and the
         pipeline that put it in production.
       </p>
-      <ul class="contacts">
-        {contacts.map(({ label, href }, index) => <li>
-          <a href={href}>{label}</a>
-          {index < contacts.length - 1 && <span class="sep" aria-hidden="true">/</span>}
+      <ul class="actions">
+        <li>
+          <a class="download" href={site.resumePdf} download="ahmed-sozzer-resume.pdf"
+            >Download the PDF<span class="vh">{' of my résumé'}</span></a
+          >
+        </li>
+        {contacts.map(({ label, href }) => <li>
+          <a class="contact" href={href}>{label}</a>
         </li>)}
       </ul>
     </div>
@@ -42,21 +42,12 @@ const contacts = [
     <div class="exhibit">
       <ThroughLine />
     </div>
-
-    <CtaButton
-      class="cta"
-      href={site.resumePdf}
-      direction="down"
-      bleed
-      download="ahmed-sozzer-resume.pdf"
-      >Download the PDF<span class="vh">{' of my résumé'}</span></CtaButton
-    >
   </div>
 </Band>
 
 <style>
   .hero {
-    padding-block: var(--space-xl) 0;
+    padding-block: var(--space-xl);
   }
   
   .grid {
@@ -64,92 +55,89 @@ const contacts = [
     gap: var(--space-xl);
   }
   
+  /* The home hero's two weights: where, set quiet, then what came of it. */
   .line {
     display: block;
   }
   
+  .quiet {
+    color: var(--fg-secondary);
+    font-weight: 400;
+  }
+  
   .lead {
     max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-l);
+    margin-block-start: var(--space-m);
     color: var(--fg-body);
   }
   
-  .contacts {
+  .actions {
     display: flex;
     flex-wrap: wrap;
-    column-gap: var(--space-xs);
-    margin-block-start: var(--space-xs);
+    gap: var(--space-2xs) var(--space-m);
+    align-items: center;
+    margin-block-start: var(--space-l);
     padding: 0;
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
     list-style: none;
   }
   
-  .contacts li {
-    display: flex;
-    gap: var(--space-xs);
-    align-items: baseline;
+  /* The one filled control on the page, the same amber button as the home page. */
+  .download {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+    margin-inline-end: var(--space-xs);
+    padding: var(--space-s) var(--space-m);
+    background-color: var(--color-amber);
+    color: var(--color-text);
+    font-size: var(--size-small);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    text-decoration: none;
   }
   
-  .contacts a {
+  .download:hover {
+    text-decoration-line: underline;
+  }
+  
+  .contact {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--layout-target-min);
     color: var(--fg);
+    font-size: var(--size-small);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-small);
     text-decoration-color: var(--prose-underline-color);
     text-decoration-thickness: var(--rule-figure);
     text-underline-offset: 0.3em;
   }
   
-  .contacts a:hover {
+  .contact:hover {
     text-decoration-color: currentcolor;
   }
   
-  .sep {
-    color: var(--fg-caption);
-  }
-  
-  /* Phone: the button runs edge to edge and sits flush on the amber band. */
-  .cta {
-    margin-inline: calc(var(--layout-gutter) * -1);
-  }
-  
-  /* Desktop: copy left, the panel cropping past the right edge, the button closing the copy column. */
+  /* Desktop: copy left, the before-and-after rows on the right with their rules running off the edge. */
   @media (width >= 64rem) {
     .hero {
       padding-block: var(--space-2xl);
     }
   
     .grid {
-      grid-template:
-        'intro exhibit' auto
-        'cta exhibit' 1fr
-        / minmax(0, 1fr) minmax(0, 1.1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       column-gap: var(--space-2xl);
-    }
-  
-    .intro {
-      grid-area: intro;
+      align-items: start;
     }
   
     .exhibit {
-      grid-area: exhibit;
       margin-inline-end: calc(var(--layout-gutter) * -1);
-      padding-block-start: var(--space-l);
+      padding-block-start: var(--space-s);
     }
   
-    /* The rule and rows bleed to the edge; the label text stays inside the gutter. */
-    .exhibit :global(.label) {
-      margin-inline-end: var(--layout-gutter);
-    }
-  
-    .cta {
-      position: relative;
-      z-index: 2;
-      grid-area: cta;
-      place-self: end start;
-      margin-inline: 0;
+    /* The rules bleed to the edge; the text in every row stops at the gutter. */
+    .exhibit :global(.label),
+    .exhibit :global(.shift) {
+      padding-inline-end: var(--layout-gutter);
     }
   }
   
@@ -162,7 +150,7 @@ const contacts = [
       display: block;
     }
   
-    .display {
+    .headline {
       font-size: var(--size-h3);
     }
   
@@ -172,16 +160,12 @@ const contacts = [
       font-size: var(--size-small);
     }
   
-    .contacts {
+    .actions {
       margin-block-start: 0;
     }
   
-    .contacts a {
-      padding-block: 0;
-    }
-  
-    .hero .exhibit,
-    .hero .cta {
+    .download,
+    .hero .exhibit {
       display: none;
     }
   }

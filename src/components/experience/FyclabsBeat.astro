@@ -30,7 +30,7 @@ const stack = [
 ---
 
 <section class="job" aria-labelledby={id}>
-  <Band ground="body" class="beat">
+  <Band ground="paper" class="beat">
     <div class="container">
       <div class="head">
         <hgroup class="heading">
@@ -48,15 +48,23 @@ const stack = [
 
       <div class="body">
         {tracks.map(track => <section class="track" aria-labelledby={track.id}>
-          <h3 id={track.id} class="track-name">{track.name}</h3>
-          <p class="track-stack">{stackOf(track.name)}</p>
-          {track.heading && <h4 class="track-heading">{track.heading}</h4>}
-          {track.paragraphs.map(paragraph => <p class="track-text">{paragraph}</p>)}
+          <div class="track-head">
+            <h3 id={track.id} class="track-name">{track.name}</h3>
+            <p class="track-stack">{stackOf(track.name)}</p>
+          </div>
+          <div class="track-body">
+            {track.heading && <h4 class="track-heading">{track.heading}</h4>}
+            {track.paragraphs.map(paragraph => <p class="track-text">{paragraph}</p>)}
+          </div>
         </section>)}
 
         <section class="track" aria-labelledby="also">
-          <h3 id="also" class="track-name">Also at FYCLabs</h3>
-          <p class="track-text">{alsoAtFyclabs}</p>
+          <div class="track-head">
+            <h3 id="also" class="track-name">Also at FYCLabs</h3>
+          </div>
+          <div class="track-body">
+            <p class="track-text">{alsoAtFyclabs}</p>
+          </div>
         </section>
       </div>
     </div>
@@ -68,6 +76,8 @@ const stack = [
   .head {
     display: grid;
     gap: var(--space-s);
+    padding-block-start: var(--space-m);
+    border-block-start: var(--rule-major) solid var(--fg);
   }
   
   .heading {
@@ -141,22 +151,7 @@ const stack = [
       column-gap: var(--space-2xl);
     }
   
-    .track-stack {
-      grid-column: 1;
-    }
-  
-    .track-name {
-      grid-column: 1;
-      grid-row: 1;
-    }
-  
-    .track-heading,
-    .track-text {
-      grid-column: 2;
-    }
-  
-    .track-heading:first-of-type,
-    .track-text:first-of-type {
+    .track-body > :first-child {
       margin-block-start: 0;
     }
   }

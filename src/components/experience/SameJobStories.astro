@@ -1,8 +1,11 @@
 ---
 import Band from '@src/components/Band.astro';
+import { spell } from '@src/components/projects/_helpers/projects.functions';
 import { facts } from '@src/data/facts';
 
-const { services, layerWeeks, shipMonths } = facts.experience.deliveries;
+const { services, layerWeeks, shipMonths, engineers } = facts.experience.deliveries;
+// shipMonths is stored as '<2': "under" plus the number.
+const underMonths = spell(Number(shipMonths.replace('<', '')));
 ---
 
 <Band ground="paper" labelledby="same-job" class="stories">
@@ -16,9 +19,9 @@ const { services, layerWeeks, shipMonths } = facts.experience.deliveries;
       <div class="story">
         <h4>One client layer over five backends</h4>
         <p>
-          Their platform had grown into five separate services, each with its own login and its own
-          idea of what a response looks like. The mobile app had to talk to all of them. I was the
-          engineer closest to the client, so the integration was mine.
+          Their platform had grown into {spell(services)} separate services, each with its own login
+          and its own idea of what a response looks like. The mobile app had to talk to all of them.
+          I was the engineer closest to the client, so the integration was mine.
         </p>
         <p>
           I put one typed layer over the whole thing, organized by subject instead of by service, so
@@ -29,22 +32,9 @@ const { services, layerWeeks, shipMonths } = facts.experience.deliveries;
         <p>
           I considered putting a real service in the middle. That would have been a sixth thing to
           deploy and keep running, on top of five backends that kept changing. The client-side layer
-          added nothing to run.
+          added nothing to run. I built it in {spell(layerWeeks)} weeks, and the {spell(engineers)}
+          of us shipped the app in under {underMonths} months.
         </p>
-        <ul class="figures">
-          <li>
-            <span class="value">{services}</span>
-            <span class="label">services behind one interface</span>
-          </li>
-          <li>
-            <span class="value">{layerWeeks}<span class="unit">{' weeks'}</span></span>
-            <span class="label">to build the layer</span>
-          </li>
-          <li>
-            <span class="value">{shipMonths}<span class="unit">{' months'}</span></span>
-            <span class="label">for two of us to ship the app</span>
-          </li>
-        </ul>
       </div>
 
       <div class="story">
@@ -62,10 +52,9 @@ const { services, layerWeeks, shipMonths } = facts.experience.deliveries;
           and data-structure problem that a new language wouldn’t fix.
         </p>
         <p>
-          I walked their lead through the problems we had been hitting and the workarounds we were
-          carrying on our side for them. I showed them the list and they decided to optimize what
-          they had first. Their team’s optimizations cleared several bugs we had been flagging for
-          weeks, and we shipped on schedule.
+          I walked their lead through the bugs we had traced to their services and the workarounds
+          we were carrying for them. Their team chose to optimize the existing services first, and
+          those changes fixed several bugs we had been flagging for weeks.
         </p>
         <p>
           Had they gone ahead, I would have put the new service behind our layer so it didn’t slow
@@ -90,9 +79,9 @@ const { services, layerWeeks, shipMonths } = facts.experience.deliveries;
   
   .client {
     color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
   }
   
   .grid {
@@ -108,65 +97,6 @@ const { services, layerWeeks, shipMonths } = facts.experience.deliveries;
   
   .story p {
     margin-block-start: var(--space-s);
-  }
-  
-  .aside {
-    color: var(--fg-secondary);
-    font-family: var(--font-mono);
-    font-size: var(--size-note);
-    font-style: italic;
-    line-height: var(--leading-mono);
-  }
-  
-  .figures {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-block-start: var(--space-l);
-    padding: 0;
-    border-block-start: var(--rule-figure) solid var(--fg);
-    list-style: none;
-  }
-  
-  .figures li {
-    padding: var(--space-s) var(--space-xs) 0;
-    border-inline-end: var(--rule-row) solid var(--rule-color);
-  }
-  
-  .figures li:first-child {
-    padding-inline-start: 0;
-  }
-  
-  .figures li:last-child {
-    padding-inline-end: 0;
-    border-inline-end: 0;
-  }
-  
-  .value {
-    display: block;
-    color: var(--fg);
-    font-family: var(--font-display);
-    font-size: var(--size-h3);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-h2);
-  }
-  
-  .unit {
-    font-size: var(--size-body);
-  }
-  
-  .label {
-    display: block;
-    margin-block-start: var(--space-2xs);
-    color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono-small);
-    line-height: var(--leading-mono);
-  }
-  
-  @media (width >= 48rem) {
-    .figures li {
-      padding: var(--space-m) var(--space-m) 0;
-    }
   }
   
   @media (width >= 64rem) {
@@ -215,11 +145,6 @@ const { services, layerWeeks, shipMonths } = facts.experience.deliveries;
     .story p {
       margin-block-start: var(--space-2xs);
       font-size: var(--size-small);
-    }
-  
-    .figures {
-      margin-block-start: var(--space-s);
-      break-inside: avoid;
     }
   }
 </style>
