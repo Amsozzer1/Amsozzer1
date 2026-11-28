@@ -3,6 +3,14 @@ import Band from '@src/components/Band.astro';
 import { groups } from '@src/components/home/_helpers/receipts.consts';
 
 const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+// Where two lines of code stop agreeing, so the detail can set the edit apart from what stayed.
+const sharedStart = (a: string, b: string) => {
+  let index = 0;
+  while (index < a.length && a[index] === b[index]) index += 1;
+  while (index > 0 && /\w/.test(a[index - 1])) index -= 1;
+  return index;
+};
 ---
 
 <Band ground="paper" id="projects" labelledby="receipts-title" class="receipts">
@@ -36,29 +44,42 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 </>
               ))}
             </p>
-            {example && <dl class="example">
-              <div class="example-row">
-                <dt class="example-label">Before</dt>
-                <dd class="example-code"><code translate="no">{example.before}</code></dd>
-              </div>
-              <div class="example-row">
-                <dt class="example-label">After</dt>
-                <dd class="example-code"><code translate="no">{example.after}</code></dd>
-              </div>
-              <div class="example-row">
-                <dt class="example-label">{example.reportLabel}</dt>
-                <dd class="example-code">
-                  <ul class="findings" translate="no">
-                    {example.findings.map(finding => {
-                      const [claim, where] = finding.split(' · ');
-                      return <li>
-                        <code>{claim} <span class="where">· {where}</span></code>
-                      </li>;
-                    })}
-                  </ul>
-                </dd>
-              </div>
-            </dl>}
+            {example && <figure class="detail">
+              <figcaption class="detail-caption">
+                <span class="detail-label">{example.label}<span class="vh">: </span></span>
+                <span class="detail-text">{example.caption}</span>
+              </figcaption>
+              <dl class="example">
+                {[
+                  { label: 'Before', code: example.before, after: false },
+                  { label: 'After', code: example.after, after: true },
+                ].map(({ label, code, after }) => {
+                  const shared = sharedStart(example.before, example.after);
+                  return <div class:list={['example-row', { after }]}>
+                    <dt class="example-label">{label}</dt>
+                    <dd class="example-code">
+                      <code translate="no"
+                        ><span class="unchanged">{code.slice(0, shared)}</span
+                        ><span class="changed">{code.slice(shared)}</span></code
+                      >
+                    </dd>
+                  </div>;
+                })}
+                <div class="example-row">
+                  <dt class="example-label">{example.reportLabel}</dt>
+                  <dd class="example-code">
+                    <ul class="findings" translate="no">
+                      {example.findings.map(finding => {
+                        const [claim, where] = finding.split(' · ');
+                        return <li>
+                          <code>{claim} <span class="where">· {where}</span></code>
+                        </li>;
+                      })}
+                    </ul>
+                  </dd>
+                </div>
+              </dl>
+            </figure>}
           </li>)}
         </ul>}
         {builds && <ul class="builds">
@@ -85,6 +106,7 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   .groups {
     margin-block-start: var(--space-l);
     border-block-end: var(--rule-row) solid var(--rule-color);
+    counter-reset: group;
   }
   
   /* A rule between groups, only space between the items in one: two levels without a box. */
@@ -93,10 +115,14 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     row-gap: var(--space-s);
     padding-block: var(--space-m) var(--space-l);
     border-block-start: var(--rule-row) solid var(--rule-color);
+    counter-increment: group;
   }
   
   /* Four grays, darkest first: name, group label (heavier, so it survives a squint), line, links. */
   .label {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: center;
     color: var(--fg-secondary);
     font-family: var(--font-body);
     font-size: var(--size-label);
@@ -105,8 +131,26 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     letter-spacing: var(--tracking-label);
   }
   
+  /* A drawing balloon: numbers the groups like callouts on a sheet. Empty alt text keeps the number out of what a screen reader says. */
+  .label::before {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--space-m);
+    block-size: var(--space-m);
+    border: var(--rule-row) solid var(--fg-caption);
+    border-radius: 50%;
+    color: var(--fg-caption);
+    font-size: var(--size-code);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    content: counter(group) / '';
+  }
+  
+  /* Indented past the balloon, under the label it explains. */
   .note {
     margin-block-start: var(--space-3xs);
+    padding-inline-start: calc(var(--space-m) + var(--space-xs));
     color: var(--fg-caption);
     font-size: var(--size-label);
     line-height: var(--leading-tight);
@@ -185,10 +229,37 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     text-decoration-color: var(--color-amber);
   }
   
-  /* Ruled rows, label left: rule before, rule after, what the tool said. Wider than prose so a finding fits one line. */
-  .example {
+  /* Drawn like fig. 1 up top: a darker rule, its label, then ruled rows. Wider than prose so a finding fits one line. */
+  .detail {
+    display: grid;
+    row-gap: var(--space-xs);
     max-inline-size: var(--layout-hero-max);
-    margin: var(--space-xs) 0 0;
+    margin: var(--space-s) 0 0;
+    padding-block-start: var(--space-xs);
+    border-block-start: var(--rule-row) solid var(--fg-caption);
+  }
+  
+  .detail-caption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-s);
+    align-items: baseline;
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .detail-label {
+    color: var(--fg-caption);
+  }
+  
+  .detail-text {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  
+  .example {
+    margin: 0;
     border-block-end: var(--rule-row) solid var(--rule-color);
   }
   
@@ -219,8 +290,18 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     font-size: inherit;
   }
   
-  .example-row:first-child .example-code {
+  /* What stayed is quiet in both lines; the edit reads in ink, heavier once it lands. */
+  .unchanged {
+    color: var(--fg-caption);
+  }
+  
+  .changed {
     color: var(--fg-secondary);
+  }
+  
+  .after .changed {
+    color: var(--fg);
+    font-weight: 700;
   }
   
   /* A wrapped finding breaks before the path, never inside it. */

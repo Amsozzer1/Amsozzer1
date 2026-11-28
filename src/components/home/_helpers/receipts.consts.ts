@@ -10,8 +10,10 @@ interface Receipt {
   example?: Example;
 }
 
-// A real run, copied from the tool's output, shown under the line that describes it.
+// A real run, copied from the tool's output, drawn as a detail under the line that describes it.
 interface Example {
+  label: string;
+  caption: string;
   before: string;
   after: string;
   reportLabel: string;
@@ -84,7 +86,7 @@ export const groups: Group[] = [
       {
         name: 'Lintel',
         href: '/lintel',
-        line: 'The check that came out of the Supabase study up top. Replays a pull request’s migrations and fails when it adds a table the anon key can read.',
+        line: 'The check that came out of the Supabase study in fig.\u00a01. Replays a pull request’s migrations and fails when it adds a table the anon key can read.',
         links: [
           { label: 'try it in your browser', href: '/lintel' },
           { label: 'github', href: 'https://github.com/Amsozzer1/lintel' },
@@ -93,12 +95,14 @@ export const groups: Group[] = [
       {
         name: 'firediff',
         href: 'https://github.com/Amsozzer1/firediff',
-        line: 'Runs the old and new Firestore rules in the emulator and lists who gained or lost access. Deterministic, no LLM.',
+        line: 'Runs the old and new Firestore rules in the emulator and lists who gained or lost access (detail\u00a0A). Deterministic, no LLM.',
         code: 'npx @amsozzer/firediff',
         links: [{ label: 'playground', href: 'https://firediff.amsozzer.com' }],
         // From running firediff on the users rules in its own test corpus (corpus/trap-01), with
         // only the read line changed. These are the three lines it reported as gained.
         example: {
+          label: 'detail A',
+          caption: 'One line changed in the users rules',
           before: 'allow read: if isOwner(uid);',
           after: 'allow read: if isSignedIn();',
           reportLabel: 'What firediff reports',
