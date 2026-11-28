@@ -14,7 +14,11 @@ const posts = (await getPosts()).slice(0, latest);
 
     <ul class="posts">
       {posts.map(post => <li class="post">
-        <p class="name"><a class="post-link" href={postPath(post.id)}>{post.data.displayTitle ?? post.data.title}</a></p>
+        <p class="name">
+          <a class="post-link" href={postPath(post.id)}
+            >{post.data.displayTitle ?? post.data.title}</a
+          >
+        </p>
         <p class="date"><FormattedDate date={post.data.pubDate} /></p>
         <p class="finding">{findings[post.id] ?? post.data.description}</p>
       </li>)}

@@ -24,7 +24,7 @@ const related = (project.writing ?? []).map(id => {
 {related.length > 0 && <ProjectSection id="writing-title" title="Written up">
   <ul class="list">
     {related.map(post => <li class="item">
-      <a class="link" href={`/writing/${post.id}`}>{post.data.title}</a>
+      <a class="link" href={`/writing/${post.id}`}>{post.data.displayTitle ?? post.data.title}</a>
       <p class="description">{post.data.description}</p>
     </li>)}
   </ul>
