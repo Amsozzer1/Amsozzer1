@@ -152,23 +152,21 @@ const specs = [
   
   .count-value {
     margin: 0;
-    color: var(--fg-body);
+    color: var(--fg);
+    font-size: var(--size-small);
   }
   
+  /* The counts are set in the sentence's own face and size so they share its baseline; weight carries them. */
   .count-figure {
-    margin-inline-end: var(--space-2xs);
     color: var(--fg);
-    font-family: var(--font-display);
-    font-size: var(--size-h3);
     font-weight: 700;
-    line-height: 1;
   }
   
   /* The open count is the point of the project: an underline says so without a fill. */
   .count-figure.open {
     text-decoration-line: underline;
-    text-decoration-thickness: var(--rule-figure);
-    text-underline-offset: 0.12em;
+    text-decoration-thickness: var(--rule-row);
+    text-underline-offset: 0.2em;
   }
   
   .specs {
@@ -283,15 +281,11 @@ const specs = [
     margin-block-start: var(--space-2xs);
   }
   
+  /* Both lists share one label column, so every value starts at the same x. */
   @media (width >= 48rem) {
-    .spec {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-      gap: var(--space-m);
-      align-items: baseline;
-    }
-  
+    .spec,
     .count {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
       gap: var(--space-m);
       align-items: baseline;
     }

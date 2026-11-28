@@ -23,7 +23,9 @@ const fastest = Math.max(...throughput.map(row => row.plusweb));
 const percent = (value: number) => (value / fastest) * 100;
 const share = (value: number) => `${percent(value).toFixed(1)}%`;
 // The two ends of the range carry the story, Express's best case and its worst, so only they get
-// a dimension across the gap.
+// a dimension across the gap. A dimension's label is the length it spans, and the bars are drawn in
+// requests a second, so it reads the difference; the ratio has its own column.
+const gap = (row: (typeof throughput)[number]) => `${count(row.plusweb - row.express)} req/s`;
 const dimensioned = (index: number) => index === 0 || index === throughput.length - 1;
 // px from the dimension line down to the top of each bar, with a hairline of air: half the
 // dimension's 24px box, its 8px margin, then the bar's offset in the 16px pair.
@@ -89,7 +91,7 @@ const others = [
                 class="gap"
                 from={percent(row.express)}
                 to={percent(row.plusweb)}
-                label={row.ratio}
+                label={gap(row)}
                 extendFrom={extension.express}
                 extendTo={extension.plusweb}
               />
@@ -222,17 +224,15 @@ const others = [
   
   .measure {
     color: var(--fg);
+    font-family: var(--font-body);
+    font-size: var(--size-small);
   }
   
   .table td.num {
     white-space: nowrap;
   }
   
-  .plusweb,
-  .ratio {
-    font-weight: 700;
-  }
-  
+  /* One weight for every value; value alone tells the two servers apart, matching the bars' key. */
   .express {
     color: var(--fg-caption);
   }
