@@ -8,7 +8,7 @@ interface Receipt {
   code?: string;
   links?: { label: string; href: string }[];
   // A drawing set under the line, numbered in the order the page reads.
-  figure?: { kind: 'production' | 'leak'; n: number };
+  figure?: { kind: 'leak'; n: number };
   example?: Example;
 }
 
@@ -22,11 +22,11 @@ interface Example {
   findings: string[];
 }
 
-// A smaller build: a name and a few words, no paragraph.
+// Smaller builds, named in one closing line of a group: a name and a few words each.
 interface Build {
   name: string;
   href: string;
-  line: string;
+  what: string;
 }
 
 interface Group {
@@ -35,12 +35,11 @@ interface Group {
   builds?: Build[];
 }
 
-const { pdfRedactor, plusweb } = facts;
+const { pdfRedactor } = facts;
 const { services, layerWeeks, engineers, shipMonths } = facts.experience.deliveries;
 const { brokenPolicies, policiesChecked, newPortals, legacyPortals, dailyUsers } =
   facts.experience.fyclabs;
 const runs = pdfRedactor.attempts.reduce((total, attempt) => total + attempt.runs, 0);
-const [few] = plusweb.throughput;
 const count = (value: number) => value.toLocaleString('en-US');
 
 // The hero's redaction drawing is fig. 1; the figures below follow in the order the page reads.
@@ -51,8 +50,7 @@ export const groups: Group[] = [
       {
         name: 'Insurance platform',
         href: '/experience#insurance',
-        line: `I was the only engineer on it. The carrier was dropping our policy photos without an error, and I proved it by calling its endpoints and pulling the images back empty. Jobs now check every policy each night and resubmit what it dropped. They caught about ${brokenPolicies} broken policies out of roughly ${policiesChecked} (fig.\u00a02).`,
-        figure: { kind: 'production', n: 2 },
+        line: `I was the only engineer on it. The carrier was dropping our policy photos without an error, and I proved it by calling its endpoints and pulling the images back empty. Jobs now check every policy each night and resubmit what it dropped. They caught about ${brokenPolicies} broken policies out of roughly ${policiesChecked}.`,
       },
       {
         name: 'Education sign-on',
@@ -88,23 +86,23 @@ export const groups: Group[] = [
       {
         name: 'Lintel',
         href: '/lintel',
-        line: 'The check that came out of my study of public Supabase repos (fig.\u00a03). Replays a pull request’s migrations and fails when it adds a table the anon key can read.',
+        line: 'The check that came out of my study of public Supabase repos (fig.\u00a02). Replays a pull request’s migrations and fails when it adds a table the anon key can read.',
         links: [
           { label: 'try it in your browser', href: '/lintel' },
           { label: 'github', href: 'https://github.com/Amsozzer1/lintel' },
         ],
-        figure: { kind: 'leak', n: 3 },
+        figure: { kind: 'leak', n: 2 },
       },
       {
         name: 'firediff',
         href: 'https://github.com/Amsozzer1/firediff',
-        line: 'Runs the old and new Firestore rules in the emulator and lists who gained or lost access (fig.\u00a04). Deterministic, no LLM.',
+        line: 'Runs the old and new Firestore rules in the emulator and lists who gained or lost access (fig.\u00a03). Deterministic, no LLM.',
         code: 'npx @amsozzer/firediff',
         links: [{ label: 'playground', href: 'https://firediff.amsozzer.com' }],
         // From running firediff on the users rules in its own test corpus (corpus/trap-01), with
         // only the read line changed. These are the three lines it reported as gained.
         example: {
-          n: 4,
+          n: 3,
           caption: 'One line changed in the users rules',
           before: 'allow read: if isOwner(uid);',
           after: 'allow read: if isSignedIn();',
@@ -121,24 +119,10 @@ export const groups: Group[] = [
       {
         name: 'php2shell-repo-audit',
         href: '/writing/finding-the-php-versions-that-need-the-php2shell-fix',
-        line: 'lists where a repo sets its PHP version and which still need the php2shell fix',
+        what: 'finds PHP versions that still need the php2shell fix',
       },
-    ],
-  },
-  {
-    label: 'Further down the stack',
-    receipts: [],
-    builds: [
-      {
-        name: 'PlusWeb',
-        href: '/projects/plusweb',
-        line: `a C++17 HTTP framework in vcpkg, ${few.ratio} Express’s throughput at ${few.routes} routes`,
-      },
-      {
-        name: 'AMS-X',
-        href: '/projects/ams-x',
-        line: 'drives a Bambu printer’s filament changes over its local MQTT',
-      },
+      { name: 'PlusWeb', href: '/projects/plusweb', what: 'a C++17 HTTP framework in vcpkg' },
+      { name: 'AMS-X', href: '/projects/ams-x', what: 'drives Bambu filament changes over MQTT' },
     ],
   },
 ];

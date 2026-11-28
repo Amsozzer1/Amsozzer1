@@ -30,8 +30,8 @@ const each = attempts.every(attempt => attempt.runs === attempts[0].runs)
 
 <figure class:list={['redaction', className]}>
   <figcaption class="fig-line">
-    <FigLabel kind={kind} n={n} />{' '}All {runs} agent runs passed their own tests and left this
-    name in the file
+    <FigLabel kind={kind} n={n} />{' '}{passed} of {runs} agent runs passed. Each one passed its own
+    tests and left this name in the file.
   </figcaption>
   <dl class="states">
     <div class="state">
@@ -52,9 +52,9 @@ const each = attempts.every(attempt => attempt.runs === attempts[0].runs)
     </div>
   </dl>
   <p class="note">
-    {passed} of {runs} runs passed the task: {agents}{each}. A print driver drew the name as vector
-    outlines (this one is a stand-in). It isn’t text, so text extraction, string search and render
-    comparison all pass, and it is still in the file.
+    The runs: {agents}{each}. A print driver drew the name as vector outlines (this one is a
+    stand-in). It isn’t text, so text extraction, string search and render comparison all pass, and
+    it is still in the file.
   </p>
 </figure>
 

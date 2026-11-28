@@ -1,0 +1,59 @@
+---
+import Band from '@src/components/Band.astro';
+
+interface Props {
+  id: string;
+  label: string;
+  class?: string;
+}
+
+const { id, label, class: className } = Astro.props;
+---
+
+<Band ground="paper" labelledby={id} class:list={['closing', className]}>
+  <div class="container">
+    <div class="row">
+      <h2 class="label" {id}>{label}</h2>
+      <div class="body">
+        <slot />
+      </div>
+    </div>
+  </div>
+</Band>
+
+<style>
+  /* The rule on top of each row does the separating, so the band adds no space of its own. */
+  .closing {
+    padding-block: 0;
+  }
+  
+  /* Opened the way a group in the work list is, a heavy ink rule and the label in ink, so every section under the band reads at one level. */
+  .row {
+    display: grid;
+    row-gap: var(--space-m);
+    padding-block: var(--space-s) var(--space-xl);
+    border-block-start: var(--rule-figure) solid var(--fg);
+  }
+  
+  .label {
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: var(--size-h4);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-h4);
+  }
+  
+  .body {
+    display: grid;
+    row-gap: var(--space-2xs);
+    max-inline-size: var(--layout-prose-max);
+  }
+  
+  @media (width >= 64rem) {
+    .row {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
+      column-gap: var(--space-2xl);
+    }
+  }
+</style>

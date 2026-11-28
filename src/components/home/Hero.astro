@@ -3,9 +3,11 @@ import Band from '@src/components/Band.astro';
 import AgentView from '@src/components/demos/AgentView/AgentView.astro';
 import RedactionDetail from '@src/components/projects/RedactionDetail.astro';
 import { facts } from '@src/data/facts';
+import { postPath } from '@src/data/routes';
 import { site } from '@src/data/site';
 
 const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
+const { everExposed, replayed } = facts.supabaseStudy;
 const { stack, school } = site;
 // A name like React Native never breaks across two lines.
 const keep = (words: string) => words.replaceAll(' ', '\u00a0');
@@ -16,13 +18,18 @@ const keep = (words: string) => words.replaceAll(' ', '\u00a0');
     <AgentView page="/" twin="/index.md">
       <h1 slot="heading" id="hero-title" class="headline">
         <span class="line quiet">AI writes a lot of my code.</span>
-        <span class="line">I make sure it holds up in production.</span>
+        <span class="line">I make sure it holds&nbsp;up in production.</span>
       </h1>
       <p class="lead">
         I’m {site.name}, a full-stack engineer at {site.employer.name} in {site.location.city}.
-        Since UIUC I’ve shipped startup products end to end: an insurance platform, a sign-on
-        {dailyUsers}+ people use every day, a health app. I work with coding agents all day, and I
-        build the checks that catch what slips past them, or past me.
+        Since UIUC I’ve shipped startup products end to end, including an insurance platform and a
+        sign-on {dailyUsers}+ people use every day. I work with coding agents all day. When a PR I’d
+        mostly vibe coded left a Supabase table readable with the anon key, I fixed it,
+        <a href={postPath('how-often-public-supabase-repos-leave-a-table-readable')}
+          >measured how often that happens</a
+        >
+        ({everExposed} of the {replayed} public repos I could replay), and built
+        <a href="/lintel">Lintel</a> so a PR like that fails CI.
       </p>
       <p class="facts">
         {stack.map(keep).join(', ')}. {keep(`${school.short} ${school.field}`)}, {facts.graduated}.
@@ -44,8 +51,6 @@ const keep = (words: string) => words.replaceAll(' ', '\u00a0');
 
 <style>
   .hero {
-    --agent-view-bleed-end: var(--space-xl);
-  
     padding-block: var(--space-xl);
   }
   
@@ -124,8 +129,6 @@ const keep = (words: string) => words.replaceAll(' ', '\u00a0');
   
   @media (width >= 48rem) {
     .hero {
-      --agent-view-bleed-end: var(--space-2xl);
-  
       padding-block: var(--space-2xl);
     }
   }

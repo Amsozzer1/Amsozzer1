@@ -17,12 +17,6 @@ const aside = Astro.slots.has('aside');
   data-page={page}
   data-twin={twin}
 >
-  {/* Without the script there is no switch, only the link to the same Markdown. noscript also
-  keeps the link out of that Markdown, which would otherwise point at itself. */}
-  <div class="switch" data-av="fallback">
-    <noscript><a class="fallback" href={twin}>Read the Markdown an agent gets</a></noscript>
-  </div>
-
   {/* Outside both panels, so the page keeps its one h1 whichever reader is showing. */}
   <div class="title">
     <slot name="heading" />
@@ -35,6 +29,16 @@ const aside = Astro.slots.has('aside');
   </div>
 
   {Astro.slots.has('after') && <div class="after"><slot name="after" /></div>}
+
+  {/* Under the actions, so the heading is the first thing on the page. Without the script there is
+  no switch, only the link to the same Markdown. noscript also keeps the link out of that Markdown,
+  which would otherwise point at itself. */}
+  <div class="switch" data-av="fallback">
+    <noscript><a class="fallback" href={twin}>Read the Markdown an agent gets</a></noscript>
+  </div>
+
+  {/* The agent's panel opens under the switch that asked for it. */}
+  <div class="agent-stage" data-av="agent-stage"></div>
 
   {/* What the person's page shows beside the text. The Markdown already carries it. */}
   {aside && <div class="aside"><slot name="aside" /></div>}
@@ -116,38 +120,54 @@ const aside = Astro.slots.has('aside');
     margin-block-start: var(--space-l);
   }
   
+  /* Under the actions and quieter than them: a way to read the page, not a call to act. */
+  .switch {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-xs);
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+    margin-block-start: var(--space-m);
+    font-size: var(--size-small);
+    line-height: var(--leading-tight);
+  }
+  
   .aside {
     margin-block-start: var(--space-xl);
   }
   
-  /* The heading spans the sheet; the aside sits beside the text and the actions under it. */
+  /* The heading spans the sheet; the aside sits beside the text, the actions and the switch. */
   @media (width >= 60rem) {
     .has-aside {
       display: grid;
-      grid-template-rows: repeat(3, auto) 1fr;
+      grid-template-rows: repeat(4, auto) 1fr;
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
       column-gap: var(--space-2xl);
     }
   
-    .has-aside > .switch {
-      grid-area: 1 / 1;
-    }
-  
     .has-aside > .title {
-      grid-area: 2 / 1 / 3 / -1;
+      grid-area: 1 / 1 / 2 / -1;
     }
   
     .has-aside > .stage {
-      grid-area: 3 / 1;
+      grid-area: 2 / 1;
     }
   
     .has-aside > .after {
+      grid-area: 3 / 1;
+    }
+  
+    .has-aside > .switch {
       grid-area: 4 / 1;
       align-self: start;
     }
   
+    .has-aside > .agent-stage {
+      grid-area: 5 / 1 / 6 / -1;
+    }
+  
     .has-aside > .aside {
-      grid-area: 3 / 2 / 5 / 3;
+      grid-area: 2 / 2 / 6 / 3;
       align-self: start;
       margin-block-start: var(--space-m);
     }
@@ -157,17 +177,6 @@ const aside = Astro.slots.has('aside');
     .has-aside {
       column-gap: var(--space-3xl);
     }
-  }
-  
-  .switch {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--space-xs);
-    align-items: center;
-    min-block-size: var(--layout-target-min);
-    margin-block-end: var(--space-l);
-    font-size: var(--size-small);
-    line-height: var(--leading-tight);
   }
   
   .fallback {
@@ -224,9 +233,12 @@ const aside = Astro.slots.has('aside');
     display: none;
   }
   
+  .agent-stage {
+    max-inline-size: var(--layout-hero-max);
+  }
+  
   .agent {
-    position: relative;
-    isolation: isolate;
+    margin-block-start: var(--space-s);
     padding-block: var(--space-s) var(--space-m);
     border-block: var(--rule-row) solid var(--rule-color);
     color: var(--fg-body);
@@ -235,14 +247,9 @@ const aside = Astro.slots.has('aside');
     line-height: var(--leading-mono);
   }
   
-  /* The Markdown is a document, not a drawing, so it reads on clear paper: the grid stays behind the switch above it. The band clips the sides; the page around it says how far down to clear (--agent-view-bleed-end). */
-  .agent::before {
-    position: absolute;
-    z-index: -1;
-    inset-block: 0 calc(-1 * var(--agent-view-bleed-end));
-    inset-inline: -100vmax;
-    background-color: var(--color-ground-paper);
-    content: '';
+  /* The Markdown is a document, not a drawing, so the hero it replaces drops its graph paper. */
+  :global(.graph-paper:has(agent-view[data-reader='agent'])) {
+    background-image: none;
   }
   
   .request {
@@ -354,12 +361,15 @@ const aside = Astro.slots.has('aside');
     white-space: nowrap;
   }
   
-  .agent-view[data-reader='agent'] .stage {
-    margin-block-start: 0;
-  }
-  
+  /* The Markdown carries the page's links, so the person's actions and drawing step aside too. */
+  .agent-view[data-reader='agent'] .stage,
+  .agent-view[data-reader='agent'] .after,
   .agent-view[data-reader='agent'] .aside {
     display: none;
+  }
+  
+  .agent-view[data-reader='agent'] .switch {
+    margin-block-start: 0;
   }
   
   @media (prefers-reduced-motion: no-preference) {
