@@ -16,7 +16,7 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       >
         <h3 class="label" id={`receipts-${slug(label)}`}>{label}</h3>
         <ul class="items">
-          {receipts.map(({ name, href, line, code, links }) => <li class="item">
+          {receipts.map(({ name, href, line, code, links, example }) => <li class="item">
             <p class="head"><a class="name" href={href}>{name}</a></p>
             <p class="line">
               {line}
@@ -33,6 +33,29 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 </>
               ))}
             </p>
+            {example && <dl class="example">
+              <div class="example-row">
+                <dt class="example-label">Before</dt>
+                <dd class="example-code"><code translate="no">{example.before}</code></dd>
+              </div>
+              <div class="example-row">
+                <dt class="example-label">After</dt>
+                <dd class="example-code"><code translate="no">{example.after}</code></dd>
+              </div>
+              <div class="example-row">
+                <dt class="example-label">{example.reportLabel}</dt>
+                <dd class="example-code">
+                  <ul class="findings" translate="no">
+                    {example.findings.map(finding => {
+                      const [claim, where] = finding.split(' · ');
+                      return <li>
+                        <code>{claim} <span class="where">· {where}</span></code>
+                      </li>;
+                    })}
+                  </ul>
+                </dd>
+              </div>
+            </dl>}
           </li>)}
           {builds && <li class="item">
             <p class="line">{builds.line}</p>
@@ -152,6 +175,73 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   .more:hover {
     color: var(--fg);
     text-decoration-color: var(--color-amber);
+  }
+  
+  /* Ruled rows, label left: rule before, rule after, what the tool said. Wider than prose so a finding fits one line. */
+  .example {
+    max-inline-size: var(--layout-hero-max);
+    margin: var(--space-xs) 0 0;
+    border-block-end: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .example-row {
+    display: grid;
+    row-gap: var(--space-3xs);
+    padding-block: var(--space-2xs);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .example-label {
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-mono);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .example-code {
+    margin: 0;
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: var(--size-code);
+    line-height: var(--leading-mono);
+    overflow-wrap: anywhere;
+  }
+  
+  .example-code code {
+    font-size: inherit;
+  }
+  
+  .example-row:first-child .example-code {
+    color: var(--fg-secondary);
+  }
+  
+  /* A wrapped finding breaks before the path, never inside it. */
+  .where {
+    white-space: nowrap;
+  }
+  
+  .findings {
+    display: grid;
+    row-gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--fg-body);
+  }
+  
+  /* The rows share the figure's columns, so the code starts at one edge. */
+  @media (width >= 40rem) {
+    .example {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: var(--space-m);
+    }
+  
+    .example-row {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      align-items: baseline;
+    }
   }
   
   .builds {
