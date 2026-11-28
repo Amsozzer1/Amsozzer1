@@ -25,17 +25,15 @@ const {
   kicker,
 } = Astro.props;
 
-// The lead arrives as text, not as a slot: the amber highlight has to be styled here, and scoped
-// styles never reach markup a page passes in.
+// The lead arrives as text, not as a slot: the highlight has to be styled here, and scoped styles
+// never reach markup a page passes in.
 const at = highlight ? lead.indexOf(highlight) : -1;
 ---
 
 <Band ground="paper" graph labelledby="project-title" class="project-hero" data-motion-hero>
   <div class="container hero-inner">
     <div class="hero-text">
-      <a class="back-link" href={back.href}
-        ><span aria-hidden="true">←</span> back to {back.label}</a
-      >
+      <a class="back-link" href={back.href}>back to {back.label}</a>
       {kicker && <Kicker class="hero-kicker">{kicker}</Kicker>}
       <h1 id="project-title" class="title" data-shared-title={project.slug}>{project.name}</h1>
       <p class="lead">
@@ -68,20 +66,15 @@ const at = highlight ? lead.indexOf(highlight) : -1;
 
 <style>
   .project-hero {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-block-size: calc(100svh - var(--layout-header-height) - var(--layout-amber-band));
-    padding-block: var(--space-l) 0;
+    padding-block: var(--space-m) 0;
   }
   
   .hero-inner {
     display: grid;
-    flex-grow: 1;
     grid-template:
       'text' auto
       'figure' auto
-      'foot' 1fr;
+      'foot' auto;
     row-gap: var(--space-xl);
   }
   
@@ -91,21 +84,20 @@ const at = highlight ? lead.indexOf(highlight) : -1;
   
   .back-link {
     display: inline-flex;
-    gap: var(--space-2xs);
     align-items: center;
     min-block-size: var(--layout-target-min);
-    padding-inline: var(--space-s);
-    border: var(--rule-row) solid var(--color-text);
-    background-color: var(--color-ground-paper);
-    color: var(--color-text);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
-    text-decoration: none;
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+    text-decoration-color: var(--prose-underline-color);
+    text-decoration-thickness: var(--rule-figure);
+    text-underline-offset: 0.3em;
   }
   
   .back-link:hover {
-    text-decoration-line: underline;
+    color: var(--fg);
+    text-decoration-color: currentcolor;
   }
   
   .hero-kicker {
@@ -114,7 +106,7 @@ const at = highlight ? lead.indexOf(highlight) : -1;
   }
   
   .title {
-    margin-block-start: var(--space-l);
+    margin-block-start: var(--space-m);
     font-size: var(--size-display-project);
   }
   
@@ -129,13 +121,13 @@ const at = highlight ? lead.indexOf(highlight) : -1;
     color: var(--color-text-body);
     font-size: var(--size-lead);
     line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-small);
   }
   
+  /* Value and weight mark the phrase; the amber block it used to sit on read as a shout. */
   .highlight {
-    padding-inline: var(--space-2xs);
-    background-color: var(--color-amber);
     color: var(--color-text);
-    box-decoration-break: clone;
+    font-weight: 600;
   }
   
   .intro {
@@ -152,6 +144,17 @@ const at = highlight ? lead.indexOf(highlight) : -1;
     position: relative;
     grid-area: figure;
     align-self: start;
+  }
+  
+  /* One strip of tape on the panel's top edge, mostly above it, so it never covers the caption. A second strip is one mark too many. */
+  .hero-figure :global(.tape) {
+    inset-block-start: calc(var(--layout-mark-tape-height) * -0.7);
+    inset-inline: auto var(--space-xl);
+    rotate: 4deg;
+  }
+  
+  .hero-figure :global(.tape ~ .tape) {
+    display: none;
   }
   
   .hero-foot {
@@ -171,13 +174,24 @@ const at = highlight ? lead.indexOf(highlight) : -1;
   }
   
   /* Desktop: text left, the artifact right and bleeding into the gutter, the CTA hanging over the amber band. */
+  @media (width < 48rem) {
+    .hero-figure :global(.tape) {
+      inset-block-start: calc(var(--layout-mark-tape-height-compact) * -0.7);
+      inset-inline-end: var(--space-m);
+    }
+  }
+  
   @media (width >= 64rem) {
+    .project-hero {
+      padding-block-start: var(--space-l);
+    }
+  
     .hero-inner {
       grid-template:
-        'text figure' 1fr
+        'text figure' auto
         'foot foot' auto
         / minmax(0, 11fr) minmax(0, 9fr);
-      gap: var(--space-l) var(--space-xl);
+      gap: var(--space-xl) var(--space-xl);
     }
   
     .hero-figure {

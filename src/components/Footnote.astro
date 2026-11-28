@@ -23,9 +23,9 @@ const { id, label, class: className, ...rest } = Astro.props;
     border: 0;
     background: none;
     color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono-small);
+    font-size: var(--size-label);
     line-height: inherit;
+    letter-spacing: var(--tracking-label);
     text-decoration: underline dotted;
     text-underline-offset: 0.25em;
   }
@@ -37,9 +37,9 @@ const { id, label, class: className, ...rest } = Astro.props;
     border-block-start: var(--rule-figure) solid var(--color-amber);
     background-color: var(--color-ground-ink);
     color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-size: var(--size-label);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-label);
   }
   
   /* anchor-scope keeps each footnote's anchor name to itself; without it the note stays centred. */

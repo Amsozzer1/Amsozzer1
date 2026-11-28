@@ -50,7 +50,7 @@ const { path } = Astro.props;
     text-align: end;
   }
   
-  /* Desktop: one 84px row on a shared baseline, crop marks in the top corners. */
+  /* Desktop: one 84px row on a shared baseline. */
   @media (width >= 64rem) {
     .bar {
       grid-template-areas: 'mark nav status';
@@ -63,34 +63,6 @@ const { path } = Astro.props;
   
     .nav {
       border-block-start: 0;
-    }
-  
-    .site-header::before,
-    .site-header::after {
-      content: '';
-      position: absolute;
-      inset-block-start: var(--space-m);
-      inline-size: var(--space-s);
-      block-size: var(--space-s);
-      border-block-start: var(--rule-row) solid var(--color-crop);
-      pointer-events: none;
-    }
-  
-    .site-header::before {
-      inset-inline-start: var(--space-m);
-      border-inline-start: var(--rule-row) solid var(--color-crop);
-    }
-  
-    .site-header::after {
-      inset-inline-end: var(--space-m);
-      border-inline-end: var(--rule-row) solid var(--color-crop);
-    }
-  }
-  
-  @media (forced-colors: active) {
-    .site-header::before,
-    .site-header::after {
-      display: none;
     }
   }
 </style>

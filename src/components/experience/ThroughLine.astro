@@ -34,7 +34,7 @@ const shifts = [
   <ul class="shifts">
     {shifts.map(({ before, after }) => <li class="shift">
       <span class="before">{before}</span>
-      <span class="arrow">→</span>
+      <span class="arrow" aria-hidden="true">→</span><span class="vh">became</span>
       <span class="after">{after}</span>
     </li>)}
   </ul>
@@ -52,9 +52,9 @@ const shifts = [
     gap: var(--space-xs);
     justify-content: space-between;
     color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
   }
   
   .shifts {
@@ -63,6 +63,7 @@ const shifts = [
     font-family: var(--font-body);
     font-size: var(--size-small);
     line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-small);
     list-style: none;
   }
   
@@ -87,11 +88,10 @@ const shifts = [
     color: var(--fg-body);
   }
   
+  /* The deep amber clears 4.5:1 on paper; the arrow carries "became", so it is held to the text bar. */
   .arrow {
     grid-area: arrow;
-    color: var(--color-amber);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
+    color: var(--color-link-underline-prose);
   }
   
   .after {

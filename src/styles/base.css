@@ -18,7 +18,7 @@
   --fg-body: var(--color-text-on-ink-muted);
   --fg-secondary: var(--color-text-on-ink-muted);
   --fg-caption: var(--color-text-on-ink-muted);
-  --fg-label: var(--color-amber);
+  --fg-label: var(--color-text-on-ink-muted);
   --rule-color: var(--color-rule-ink);
   --prose-underline-color: var(--color-amber);
   --focus-ring-color: var(--color-amber);
@@ -112,6 +112,15 @@ a:hover {
   text-decoration-thickness: var(--rule-figure);
 }
 
+/* Drops the double-tap zoom wait on controls; pinch zoom still works. */
+:where(a, button, summary, label[for]) {
+  touch-action: manipulation;
+}
+
+summary {
+  cursor: pointer;
+}
+
 code,
 kbd,
 samp,
@@ -186,9 +195,9 @@ pre code {
   padding: var(--space-xs) var(--space-s);
   background-color: var(--color-ground-ink);
   color: var(--color-text-on-ink);
-  font-family: var(--font-mono);
-  font-size: var(--size-mono);
-  line-height: var(--leading-mono);
+  font-size: var(--size-label);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-label);
   text-decoration: none;
 }
 

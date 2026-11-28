@@ -10,6 +10,7 @@ interface NavItem {
   label: string;
   href: string;
   section?: string;
+  wide?: boolean;
 }
 
 const { path, class: className, ...attrs } = Astro.props;
@@ -18,7 +19,7 @@ const items: NavItem[] = [
   { label: 'projects', href: '/#projects', section: '/projects' },
   { label: 'writing', href: '/writing', section: '/writing' },
   { label: 'experience', href: '/experience', section: '/experience' },
-  { label: 'contact', href: `mailto:${site.email}` },
+  { label: 'contact', href: `mailto:${site.email}`, wide: true },
 ];
 
 // 'page' marks the exact page; 'true' marks the section a deeper page (a post, a project) belongs to.
@@ -31,7 +32,7 @@ const current = ({ href, section }: NavItem) => {
 
 <nav class={className} aria-label="Primary" {...attrs}>
   <ul class="list">
-    {items.map(item => <li>
+    {items.map(item => <li class:list={{ wide: item.wide }}>
       <a class="link" href={item.href} aria-current={current(item)}>
         {item.label}
       </a>
@@ -52,22 +53,28 @@ const current = ({ href, section }: NavItem) => {
 <style>
   .list {
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
-    column-gap: var(--space-3xs);
+    column-gap: var(--space-xs);
     margin: 0;
     padding: 0;
     list-style: none;
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  /* Phones: the email address is in the hero and the footer already, so contact gives up its slot first. */
+  .wide {
+    display: none;
   }
   
   .link {
     position: relative;
     isolation: isolate;
-    display: block;
-    padding-block: var(--space-xs);
+    display: flex;
+    gap: 0.5ch;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
     color: var(--color-text-secondary);
     text-decoration: none;
     white-space: nowrap;
@@ -81,7 +88,7 @@ const current = ({ href, section }: NavItem) => {
   /* The weight carries the state on its own; the amber bar is the canvas look and drops out in forced colors. */
   .link[aria-current] {
     color: var(--color-text);
-    font-weight: 700;
+    font-weight: 600;
   }
   
   .link[aria-current]::after {
@@ -89,7 +96,7 @@ const current = ({ href, section }: NavItem) => {
     position: absolute;
     z-index: -1;
     inset-inline: calc(var(--rule-major) * -1);
-    inset-block-end: var(--space-xs);
+    inset-block-end: calc(50% - 0.7em);
     block-size: calc(var(--rule-major) * 2);
     background: var(--color-amber);
   }
@@ -97,6 +104,12 @@ const current = ({ href, section }: NavItem) => {
   /* No amber bar: that bar means "you are here", and the PDF is never where you are. */
   .resume {
     color: var(--color-text);
+  }
+  
+  @media (width >= 30rem) {
+    .wide {
+      display: list-item;
+    }
   }
   
   @media (width >= 64rem) {
