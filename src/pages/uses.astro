@@ -44,7 +44,7 @@ const groups: Group[] = [
       { name: 'VS Code', note: 'The editor.' },
       {
         name: 'Claude Code',
-        note: 'Every day. I review a spec before it writes any code, and hooks and CI check each change it makes.',
+        note: 'Every day. It writes a lot of my code.',
       },
       { name: 'kitty', note: 'The terminal. zsh runs in it.' },
       { name: 'zsh', note: 'The default, largely unmodified.' },
@@ -89,11 +89,7 @@ const updated = lastModified(...routes['/uses'].sources);
     </p>
   </PageHero>
 
-  {groups.map(({ id, title, tools }, index) => <PageSection
-    id={id}
-    title={title}
-    ground={index % 2 === 0 ? 'body' : 'paper'}
-  >
+  {groups.map(({ id, title, tools }) => <PageSection id={id} title={title}>
     <FactList>
       {tools.map(({ name, note }) => <div>
         <dt>{name}</dt>

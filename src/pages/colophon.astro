@@ -45,7 +45,7 @@ const faces = [
   },
   {
     name: 'Monaspace Xenon',
-    role: 'labels, data and code',
+    role: 'code, commands and data',
     credit:
       'GitHub Next with Lettermatic. Its license reserves the Monaspace name, so the subset served here is renamed Sozzer Mono.',
     licence: 'SIL Open Font License 1.1',
@@ -113,15 +113,15 @@ const faces = [
       <div>
         <dt>written with</dt>
         <dd>
-          Coding agents do a lot of the work here.
-          <a href={`${repo}/blob/main/AGENTS.md`}>AGENTS.md</a> is the rulebook they follow, and the
-          checks below hold every change to it.
+          Coding agents write a lot of this site’s code.
+          <a href={`${repo}/blob/main/AGENTS.md`}>AGENTS.md</a> is the rulebook they work to, and
+          the checks below run on every change, whoever wrote it.
         </dd>
       </div>
     </FactList>
   </PageSection>
 
-  <PageSection id="type" title="Type" ground="paper">
+  <PageSection id="type" title="Type">
     <FactList>
       {faces.map(({ name, role, credit, licence, href }) => <div>
         <dt>{name}</dt>
@@ -146,7 +146,7 @@ const faces = [
     </p>
   </PageSection>
 
-  <PageSection id="lighthouse" title="Lighthouse" ground="paper">
+  <PageSection id="lighthouse" title="Lighthouse">
     {scores.length ? (
       <>
         <dl class="scores">
@@ -196,9 +196,10 @@ const faces = [
   }
   
   .score dt {
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
     color: var(--fg-caption);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
   }
   
   .score dd {

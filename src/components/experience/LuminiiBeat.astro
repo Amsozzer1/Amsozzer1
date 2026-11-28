@@ -2,6 +2,7 @@
 import Band from '@src/components/Band.astro';
 import BeatKicker from '@src/components/experience/BeatKicker.astro';
 import RoleLine from '@src/components/experience/RoleLine.astro';
+import { facts } from '@src/data/facts';
 import type resume from '@src/data/resume.json';
 
 interface Props {
@@ -11,9 +12,10 @@ interface Props {
 
 const { job, number } = Astro.props;
 const id = `job-${number}`;
+const { records } = facts.experience.luminii;
 ---
 
-<Band ground="body" labelledby={id} class="beat">
+<Band ground="paper" labelledby={id} class="beat">
   <div class="container">
     <hgroup class="heading">
       <BeatKicker number={number} place={job.location} start={job.startDate} end={job.endDate} />
@@ -24,17 +26,12 @@ const id = `job-${number}`;
       <div class="story">
         <p>
           Component costs moved with supplier data, and somebody adjusted them by hand. I replaced
-          that with an ML pricing model fed by the live supplier feed. The database under it had
-          outgrown its indexes, so I reindexed it and added automated validation, and after that the
-          query times were usable.
+          that with a pricing model in Python that reads the live supplier feed. The database under
+          it, {records} records, had outgrown its indexes, so I reindexed it and added automated
+          validation, and after that the query times were usable.
         </p>
       </div>
-      <RoleLine
-        class="role"
-        position={job.position}
-        company={job.name}
-        stack={['Python', 'SQL', 'ML']}
-      />
+      <RoleLine class="role" position={job.position} company={job.name} stack={['Python', 'SQL']} />
     </div>
   </div>
 </Band>
@@ -43,6 +40,8 @@ const id = `job-${number}`;
   .heading {
     display: grid;
     gap: var(--space-s);
+    padding-block-start: var(--space-m);
+    border-block-start: var(--rule-major) solid var(--fg);
   }
   
   .headline {
@@ -53,6 +52,11 @@ const id = `job-${number}`;
     display: grid;
     gap: var(--space-l);
     margin-block-start: var(--space-l);
+  }
+  
+  .story {
+    max-inline-size: var(--layout-prose-max);
+    color: var(--fg-body);
   }
   
   .story p + p {

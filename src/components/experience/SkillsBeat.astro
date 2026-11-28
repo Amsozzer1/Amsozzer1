@@ -3,7 +3,7 @@ import Band from '@src/components/Band.astro';
 import resume from '@src/data/resume.json';
 ---
 
-<Band ground="body" labelledby="skills" class="beat">
+<Band ground="paper" labelledby="skills" class="beat">
   <div class="container">
     <div class="head">
       <h2 id="skills" class="title">Skills</h2>
@@ -41,9 +41,9 @@ import resume from '@src/data/resume.json';
   
   .note {
     color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
   }
   
   .skills {
@@ -63,9 +63,9 @@ import resume from '@src/data/resume.json';
   
   dt {
     color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
   }
   
   .keywords {

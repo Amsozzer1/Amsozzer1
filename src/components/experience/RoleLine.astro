@@ -29,11 +29,12 @@ const { position, company, stack, class: className, ...rest } = Astro.props;
     flex-direction: column;
   }
   
+  /* The role reads as text; only the stack after it is set in mono. */
   .role-line {
     color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-code);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
   }
   
   .sep {
