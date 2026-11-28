@@ -1,5 +1,6 @@
 ---
-title: 'How often public Supabase repos leave a table readable by the anon key'
+title: 'How often public Supabase repos leave a table readable'
+displayTitle: 'How often public Supabase repos leave a table readable by the anon key'
 description: 'I replayed the migration history of 1,000 public Supabase repos. 18.8% had a table the anon key could read at some point, and 10.9% still do.'
 pubDate: 2026-10-16
 tags: ['supabase', 'postgres', 'security', 'rls', 'lintel']

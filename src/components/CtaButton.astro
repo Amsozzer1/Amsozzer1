@@ -18,17 +18,17 @@ const { href, direction, bleed = false, class: className, ...rest } = Astro.prop
 >
 
 <style>
-  /* The transparent border becomes the button's edge in forced-colors mode. */
+  /* Amber is the primary button everywhere on the site. The transparent border becomes the button's edge in forced-colors mode. */
   .cta-button {
     display: inline-flex;
     gap: var(--space-s);
     align-items: center;
     justify-content: space-between;
     min-block-size: var(--layout-target-min);
-    padding: var(--space-m) var(--space-l);
+    padding: var(--space-s) var(--space-m);
     border: var(--rule-figure) solid transparent;
-    background-color: var(--color-ground-ink);
-    color: var(--color-text-on-ink);
+    background-color: var(--color-amber);
+    color: var(--color-text);
     font-family: var(--font-body);
     font-size: var(--size-small);
     font-weight: 600;
@@ -54,7 +54,7 @@ const { href, direction, bleed = false, class: className, ...rest } = Astro.prop
   @media (width >= 64rem) {
     .bleed {
       display: inline-flex;
-      padding-inline: var(--space-l);
+      padding-inline: var(--space-m);
     }
   }
 </style>

@@ -19,7 +19,8 @@ const items: NavItem[] = [
   { label: 'projects', href: '/#projects', section: '/projects' },
   { label: 'writing', href: '/writing', section: '/writing' },
   { label: 'experience', href: '/experience', section: '/experience' },
-  { label: 'contact', href: `mailto:${site.email}`, wide: true },
+  // The footer's contact section, not a bare mailto: a link should not open a mail client unannounced.
+  { label: 'contact', href: '#contact', wide: true },
 ];
 
 // 'page' marks the exact page; 'true' marks the section a deeper page (a post, a project) belongs to.
@@ -63,14 +64,12 @@ const current = ({ href, section }: NavItem) => {
     letter-spacing: var(--tracking-label);
   }
   
-  /* Phones: the email address is in the hero and the footer already, so contact gives up its slot first. */
+  /* Phones: contact only points at the footer, so it gives up its slot first. */
   .wide {
     display: none;
   }
   
   .link {
-    position: relative;
-    isolation: isolate;
     display: flex;
     gap: 0.5ch;
     align-items: center;
@@ -83,25 +82,18 @@ const current = ({ href, section }: NavItem) => {
   .link:hover {
     color: var(--color-text);
     text-decoration-line: underline;
+    text-underline-offset: 0.35em;
   }
   
-  /* The weight carries the state on its own; the amber bar is the canvas look and drops out in forced colors. */
+  /* Weight and a heavier underline mark where you are; neither depends on color. */
   .link[aria-current] {
     color: var(--color-text);
     font-weight: 600;
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--rule-figure);
+    text-underline-offset: 0.35em;
   }
   
-  .link[aria-current]::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset-inline: calc(var(--rule-major) * -1);
-    inset-block-end: calc(50% - 0.7em);
-    block-size: calc(var(--rule-major) * 2);
-    background: var(--color-amber);
-  }
-  
-  /* No amber bar: that bar means "you are here", and the PDF is never where you are. */
   .resume {
     color: var(--color-text);
   }

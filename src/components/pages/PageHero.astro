@@ -19,7 +19,7 @@ const updatedLabel = updatedOn?.toLocaleDateString('en-US', {
 });
 ---
 
-<Band ground="paper" graph class="page-hero" data-motion-hero>
+<Band ground="paper" class="page-hero" data-motion-hero>
   <div class="container">
     <h1 class="title" data-motion>{title}</h1>
     <div class="lead prose">
@@ -33,6 +33,10 @@ const updatedLabel = updatedOn?.toLocaleDateString('en-US', {
 <AmberRule />
 
 <style>
+  .page-hero {
+    padding-block: var(--space-xl);
+  }
+  
   .title {
     max-inline-size: var(--layout-prose-max);
   }

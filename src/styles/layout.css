@@ -9,38 +9,35 @@
 .band {
   position: relative;
   padding-block: max(var(--space-xl), var(--layout-gutter));
+  background-color: var(--color-ground-paper);
   overflow-x: clip;
 }
 
-.band-paper {
-  background-color: var(--color-ground-paper);
-}
-
-.band-body {
-  background-color: var(--color-ground-body);
-}
-
-.band-stone {
-  background-color: var(--color-ground-stone);
-}
-
+/* One paper ground for the whole site. The old body, stone and ink grounds stay as names so pages still compile, and each one now reads as paper with the ink colours reset. */
+.band-body,
+.band-stone,
 .band-ink {
-  background-color: var(--color-ground-ink);
+  --fg: var(--color-text);
+  --fg-body: var(--color-text-body);
+  --fg-secondary: var(--color-text-secondary);
+  --fg-caption: var(--color-text-caption);
+  --fg-label: var(--color-text-caption);
+  --rule-color: var(--color-rule-light);
+  --prose-underline-color: var(--color-link-underline-prose);
+  --focus-ring-color: var(--color-text);
+  --focus-halo-color: var(--color-amber);
+
+  color: var(--fg);
+  color-scheme: light;
 }
 
-.graph-paper {
-  background-color: var(--color-ground-paper);
-  background-image:
-    repeating-linear-gradient(
-      to right,
-      var(--color-ground-grid) 0 var(--rule-row),
-      transparent var(--rule-row) var(--layout-graph-cell)
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      var(--color-ground-grid) 0 var(--rule-row),
-      transparent var(--rule-row) var(--layout-graph-cell)
-    );
+/* Where a change of ground used to separate two sections, a hairline at the content width does. */
+:is(.band + .band:not(.band-paper), .band:not(.band-paper) + .band)::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: max(var(--layout-gutter), (100% - var(--layout-content-max)) / 2);
+  border-block-start: var(--rule-row) solid var(--color-rule-light);
 }
 
 .mark-overlay {
