@@ -1,6 +1,5 @@
 ---
 import { projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
-import Dimension from '@src/components/projects/Dimension.astro';
 import FigLabel from '@src/components/projects/FigLabel.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
@@ -20,14 +19,18 @@ const deep = links[0];
 const ageOf = (sender: string) =>
   deep.rows.find(row => row.sender === sender)?.age.split(' / ')[0] ?? '';
 
-// Each figure in the hero sits on a dimension line drawn to one scale, TCP's p50 the full width,
-// so the gap between the two reads at a glance. Ages are stored as "5.0 s" or "206 ms".
+// Both bars are drawn to one scale off the same 0 s line, TCP's p50 nearly the full width; the
+// rest is left so its end tick stays on the paper. Ages are stored as "5.0 s" or "206 ms".
 const seconds = (age: string) => {
-  const [value, unit] = age.split(' ');
+  const [value = '0', unit] = age.split(' ');
   return Number.parseFloat(value) / (unit === 'ms' ? 1_000 : 1);
 };
-const scaleTo = seconds(ageOf('TCP'));
-const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
+const longest = seconds(ageOf('TCP'));
+const bars = ['TCP', 'Emberlink'].map((sender, index) => {
+  const age = ageOf(sender);
+  const share = seconds(age) / longest;
+  return { sender, age, end: `${(share * 96).toFixed(2)}%`, top: index * 80, short: share < 0.25 };
+});
 ---
 
 <Base page="project" seo={routeSeo('/projects/emberlink')}>
@@ -39,7 +42,6 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
       text: 'Claude Code built it from my spec in a day and wrote its tests. Every number on this page comes from those test runs.',
     }}
     lead="A robot-to-operator link that keeps the useful picture alive when the radio gets bad."
-    highlight="useful picture"
     intro={`As the link degrades it sends less instead of falling behind, so the operator never gets a frozen frame that looks live.`}
   >
     <figure slot="figure" class="age">
@@ -49,16 +51,23 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
           <code>{deep.name}</code> preset: {deep.detail}.</FigLabel
         >
       </figcaption>
-      <p class="age-row">
-        <span class="age-figure">{ageOf('TCP')}</span>
-        <span class="age-sender">TCP, and still climbing</span>
-      </p>
-      <Dimension class="age-scale" tone="quiet" from={0} to={toScale('TCP')} />
-      <p class="age-row age-mine">
-        <span class="age-figure">{ageOf('Emberlink')}</span>
-        <span class="age-sender">Emberlink</span>
-      </p>
-      <Dimension class="age-scale" from={0} to={toScale('Emberlink')} />
+      <p class="vh">{bars.map(bar => `${bar.sender}: ${bar.age}.`).join(' ')}</p>
+      <svg class="bars" aria-hidden="true" focusable="false">
+        {bars.map(bar => <g transform={`translate(0 ${bar.top})`} class:list={{ short: bar.short }}>
+          <text class="bar-name" x="0" dx="8" y="14">{bar.sender}</text>
+          <text class="bar-value centred" x={`${Number.parseFloat(bar.end) / 2}%`} y="34"
+            >{bar.age}</text
+          >
+          <text class="bar-value outside" x={bar.end} dx="8" y="46">{bar.age}</text>
+          <line class="dim" x1="0" x2={bar.end} y1="42" y2="42"></line>
+          <line class="tick" x1="0" x2="0" y1="38" y2="46"></line>
+          <line class="tick" x1={bar.end} x2={bar.end} y1="38" y2="46"></line>
+          <line class="extension" x1={bar.end} x2={bar.end} y1="38" y2="52"></line>
+          <rect class="bar" x="0" y="52" width={bar.end} height="6"></rect>
+        </g>)}
+        <line class="zero" x1="0" x2="0" y1="36" y2="146"></line>
+        <text class="bar-value centred" x="0" y="164">0 s</text>
+      </svg>
     </figure>
   </ProjectHero>
 
@@ -73,8 +82,7 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
       <li>
         Alerts and telemetry go before pixels. They come off the robot’s full-precision frame,
         before any quantization, and are sent {spell(alert.repeats)} times {alert.spacingMs} ms
-        apart, then retried until the operator acks. The ordering only works because the send queue
-        stays empty.
+        apart, then retried until the operator acks.
       </li>
       <li>
         The ladder steps down on queueing delay, never on random loss: {top} down to {bottom} strips
@@ -92,8 +100,7 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
     <p class="section-lead">
       One seeded {scene.width}×{scene.height} walkthrough at {scene.hz} Hz, replayed on all{' '}
       {links.length} link presets for Emberlink and two baselines, in two network namespaces on one
-      Linux host so both ends read the same clock. <strong>Picture age</strong> is the age of the
-      oldest part of the operator’s screen.
+      Linux host so both ends read the same clock.
     </p>
 
     <div class="tables">
@@ -152,39 +159,88 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
 </Base>
 
 <style>
-  /* The slow sender grey, the answer in ink, each named beside its number. Numbers are lettered as in every figure: text face, regular, tabular. */
   .age {
     display: grid;
-    gap: var(--space-2xs);
     margin: 0;
+    container-type: inline-size;
   }
   
-  .age-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3xs) var(--space-s);
-    align-items: baseline;
-    color: var(--fg-caption);
+  /* fig. 1: a dimension line over each bar, the value centred above it as on an ISO drawing. Numbers are lettered as in every figure: text face, regular, tabular. */
+  .bars {
+    display: block;
+    inline-size: 100%;
+    block-size: calc(var(--space-l) * 5.5);
+    overflow: visible;
   }
   
-  .age-figure {
-    font-size: var(--size-h3);
+  .bar {
+    fill: var(--color-text-caption);
+  }
+  
+  .dim,
+  .zero,
+  .extension,
+  .tick {
+    stroke: var(--color-text);
+    stroke-width: var(--rule-row);
+  }
+  
+  .zero,
+  .extension {
+    stroke: var(--color-text-caption);
+  }
+  
+  /* An architect's tick: a short upright stroke turned on its own centre. */
+  .tick {
+    transform: rotate(45deg);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  
+  .bar-name,
+  .bar-value {
+    fill: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--size-label);
     font-weight: 400;
-    line-height: var(--leading-heading);
     font-variant-numeric: tabular-nums;
   }
   
-  .age-sender {
-    font-size: var(--size-small);
+  .centred {
+    text-anchor: middle;
   }
   
-  .age-mine {
-    color: var(--fg);
+  /* Each value sits centred over its own line. On a phone the short line is narrower than its value, so, as drawings do for a short dimension, the value moves outside, past its end. */
+  .outside {
+    display: none;
   }
   
-  /* Each line sits right under its own figure, the way dimension text sits on its line. */
-  .age :global(.age-scale) {
-    margin-block: calc(var(--space-xs) * -1) var(--space-xs);
+  @container (width < 22rem) {
+    .short .centred {
+      display: none;
+    }
+  
+    .short .outside {
+      display: inline;
+    }
+  }
+  
+  @media (forced-colors: active) {
+    .bar {
+      fill: canvastext;
+    }
+  
+    .dim,
+    .zero,
+    .extension,
+    .tick {
+      stroke: canvastext;
+    }
+  
+    .bar-name,
+    .bar-value {
+      fill: canvastext;
+    }
   }
   
   .age-caption {
@@ -195,11 +251,6 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-m);
     color: var(--fg-body);
-  }
-  
-  .section-lead strong {
-    color: var(--fg);
-    font-weight: 600;
   }
   
   .points {

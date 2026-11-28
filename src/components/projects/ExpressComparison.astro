@@ -149,8 +149,7 @@ const others = [
     <div class="next-work">
       <p>
         Under heavy load Express starts leaving connections unanswered. At {starved.connections}
-        concurrent connections it left
-        <strong class="bright">{starved.express} of them with no response</strong> and its slowest
+        concurrent connections it left {starved.express} of them with no response, and its slowest
         request took {worstCaseMs.express.toLocaleString('en-US')} ms, against {worstCaseMs.plusweb}
         ms here. PlusWeb starved no connections at any level tested.
       </p>
@@ -302,11 +301,6 @@ const others = [
     max-inline-size: var(--layout-prose-max);
     color: var(--fg-body);
     font-size: var(--size-small);
-  }
-  
-  .bright {
-    color: var(--fg);
-    font-weight: 600;
   }
   
   /* From tablet up the bars get their own column; below it they sit under each value. */
