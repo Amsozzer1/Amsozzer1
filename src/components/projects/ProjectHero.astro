@@ -17,6 +17,8 @@ const { project, lead, highlight = '', intro, kicker, secondary } = Astro.props;
 // never reach markup a page passes in.
 const at = highlight ? lead.indexOf(highlight) : -1;
 const hasFigure = Astro.slots.has('figure');
+// The same marker ArrowLink puts on a link that leaves the site.
+const leaves = secondary ? /^https?:\/\//.test(secondary.href) : false;
 ---
 
 <Band
@@ -50,7 +52,10 @@ const hasFigure = Astro.slots.has('figure');
           >
         </li>
         {secondary && <li>
-          <a class="secondary" href={secondary.href}>{secondary.label}</a>
+          <a class="secondary" href={secondary.href}
+            ><span class="secondary-label">{secondary.label}</span
+            >{leaves && <span aria-hidden="true">&nbsp;↗</span>}</a
+          >
         </li>}
       </ul>
     </div>
@@ -161,17 +166,27 @@ const hasFigure = Astro.slots.has('figure');
     text-decoration-line: underline;
   }
   
+  /* Inline rather than ArrowLink's flex row, so on a phone the marker stays on the last word of a wrapped label instead of floating off to the right. */
   .secondary {
-    display: inline-flex;
-    align-items: center;
+    display: inline-block;
     min-block-size: var(--layout-target-min);
+    padding-block: var(--space-xs);
     color: var(--fg);
-    font-size: var(--size-small);
-    text-decoration-color: var(--rule-color);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+    text-decoration: none;
   }
   
-  .secondary:hover {
-    text-decoration-color: var(--color-amber);
+  .secondary-label {
+    text-decoration-line: underline;
+    text-decoration-color: var(--prose-underline-color);
+    text-decoration-thickness: var(--rule-figure);
+    text-underline-offset: 0.3em;
+  }
+  
+  .secondary:hover .secondary-label {
+    text-decoration-color: currentcolor;
   }
   
   .hero-figure {
