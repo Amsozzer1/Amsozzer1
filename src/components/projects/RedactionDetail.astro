@@ -1,0 +1,214 @@
+---
+interface Props {
+  // Its label wherever it is drawn: a figure in a page's own order, or a lettered detail.
+  kind?: 'fig.' | 'detail';
+  n?: number | string;
+  class?: string;
+}
+
+const { kind = 'detail', n = 'A', class: className } = Astro.props;
+---
+
+<figure class:list={['redaction', className]}>
+  <figcaption class="caption">
+    <span class="fig">{kind}&nbsp;{n}<span class="vh">: </span></span>
+    <span class="caption-text">The document that beat all six runs</span>
+  </figcaption>
+  <dl class="states">
+    <div class="state">
+      <dt class="state-label">as redacted</dt>
+      <dd class="specimen">
+        <span class="box"
+          ><span aria-hidden="true">Jane Roe</span
+          ><span class="vh">An opaque black box over the name</span></span
+        >
+      </dd>
+    </div>
+    <div class="state">
+      <dt class="state-label">box deleted</dt>
+      <dd class="specimen exposed">
+        <span class="revealed"><span class="vh">The name is still there: </span>Jane Roe</span>
+        <span class="pointer"><span class="vh">, as </span>outlines, not text</span>
+      </dd>
+    </div>
+  </dl>
+  <p class="note">
+    A print driver drew the name as vector outlines (this one is a stand-in). It isn’t text, so text
+    extraction, string search and render comparison all pass, and it is still in the file.
+  </p>
+</figure>
+
+<style>
+  .redaction {
+    --dot: calc(var(--space-3xs) + var(--rule-row));
+  
+    container: redaction / inline-size;
+    max-inline-size: var(--layout-prose-max);
+    margin: 0;
+    padding-block-start: var(--space-s);
+    border-block-start: var(--rule-row) solid var(--fg-caption);
+  }
+  
+  .caption {
+    display: grid;
+    row-gap: var(--space-3xs);
+    padding-block-end: var(--space-xs);
+    border-block-end: var(--rule-row) solid var(--rule-color);
+    line-height: var(--leading-tight);
+  }
+  
+  .fig {
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .caption-text {
+    color: var(--fg);
+    font-size: var(--size-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-small);
+  }
+  
+  /* Both states share the figure's columns, so the two names line up one over the other. */
+  .states {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: var(--space-l);
+    margin: 0;
+  }
+  
+  .state {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding-block: var(--space-m);
+    border-block-end: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .state-label {
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .specimen {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--size-h3);
+    font-weight: 700;
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-h3);
+  }
+  
+  /* The box holds the same name in the same ink, so it covers exactly the footprint the name turns up in once the box is gone. */
+  .box,
+  .revealed {
+    display: inline-block;
+    padding-inline: 0.2em;
+    border: var(--rule-row) solid transparent;
+  }
+  
+  .box {
+    background-color: var(--color-text);
+    color: var(--color-text);
+  }
+  
+  /* Outlines, not text: the name is drawn the way the print driver left it. A border, not an outline, so the leader can start exactly on its edge. */
+  .revealed {
+    border-style: dashed;
+    border-color: var(--fg-caption);
+    color: transparent;
+    -webkit-text-stroke: var(--rule-row) var(--color-text);
+  }
+  
+  /* A leader from the dashed edge to what it is: a dot on the edge, a line, a gap, the words. Across on a wide figure, straight down on a narrow one. */
+  .exposed {
+    display: flex;
+    align-items: center;
+  }
+  
+  .pointer {
+    position: relative;
+    flex: none;
+    padding-inline-start: calc(var(--space-l) + var(--space-2xs));
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: var(--size-label);
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+    white-space: nowrap;
+  }
+  
+  .pointer::before,
+  .pointer::after {
+    position: absolute;
+    content: '';
+  }
+  
+  .pointer::before {
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    inline-size: var(--space-l);
+    border-block-start: var(--rule-row) solid var(--fg);
+  }
+  
+  .pointer::after {
+    inset-block-start: calc(50% - var(--dot) / 2 + var(--rule-row) / 2);
+    inset-inline-start: calc(var(--dot) / -2);
+    inline-size: var(--dot);
+    block-size: var(--dot);
+    border-radius: 50%;
+    background-color: var(--fg);
+  }
+  
+  @container redaction (width < 30rem) {
+    /* The name and the leader under it are taller than the label, so the label holds the name's line. */
+    .state {
+      align-items: baseline;
+    }
+  
+    .exposed {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  
+    .pointer {
+      margin-inline-start: var(--space-s);
+      padding-block-start: calc(var(--space-m) + var(--space-2xs));
+      padding-inline-start: 0;
+    }
+  
+    .pointer::before {
+      inset-block-start: 0;
+      inline-size: 0;
+      block-size: var(--space-m);
+      border-block-start: 0;
+      border-inline-start: var(--rule-row) solid var(--fg);
+    }
+  
+    .pointer::after {
+      inset-block-start: calc(var(--dot) / -2);
+      inset-inline-start: calc(var(--rule-row) / 2 - var(--dot) / 2);
+    }
+  }
+  
+  .note {
+    max-inline-size: var(--layout-prose-max);
+    margin-block-start: var(--space-s);
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
+  }
+  
+  @media (forced-colors: active) {
+    .pointer::before {
+      border-color: canvastext;
+    }
+  
+    .pointer::after {
+      background-color: canvastext;
+    }
+  }
+</style>

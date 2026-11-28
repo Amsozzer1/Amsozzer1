@@ -1,0 +1,197 @@
+---
+import { columns, dropped, rows } from '@src/components/home/_helpers/productionFigure.consts';
+import { facts } from '@src/data/facts';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const { brokenPolicies, policiesChecked } = facts.experience.fyclabs;
+
+// Each square sits in its cell flush with the cell's bottom, so the bottom row's squares end on
+// the drawing's bottom edge, where the leader below starts.
+const square = (row: number, column: number) => `M${column - 0.8} ${row - 0.6}h.6v.6h-.6z`;
+const isDropped = (row: number, column: number) =>
+  dropped.some(([r, c]) => r === row && c === column);
+
+const cells = Array.from({ length: rows * columns }, (_, index) => ({
+  row: Math.floor(index / columns) + 1,
+  column: (index % columns) + 1,
+}));
+const checked = cells
+  .filter(({ row, column }) => !isDropped(row, column))
+  .map(({ row, column }) => square(row, column))
+  .join('');
+const broken = dropped.map(([row, column]) => square(row, column)).join('');
+---
+
+<figure class:list={['production', className]}>
+  <figcaption class="caption">
+    <span class="fig">fig. 1<span class="vh">: </span></span>
+    <span class="caption-text"
+      >About {policiesChecked} insurance policies, re-checked every night</span
+    >
+  </figcaption>
+
+  <div class="plot">
+    <svg
+      class="marks"
+      viewBox={`0 0 ${columns} ${rows}`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path class="checked" d={checked}></path>
+      <path class="broken" d={broken}></path>
+    </svg>
+    <p class="key">
+      About {brokenPolicies} were missing photos the carrier had dropped without an error. The job
+      resubmitted them.
+    </p>
+  </div>
+
+  <p class="note">
+    <span class="note-label">Note<span class="vh">:</span></span>
+    I was the only engineer on it. I proved the drops by pulling the images back empty.
+  </p>
+  <p class="links">
+    <a class="more" href="/experience#insurance">How the nightly check works</a>
+  </p>
+</figure>
+
+<style>
+  .production {
+    --dot: calc(var(--space-3xs) + var(--rule-row));
+  
+    display: grid;
+    row-gap: var(--space-m);
+    max-inline-size: var(--layout-prose-max);
+    margin: 0;
+    padding-block-start: var(--space-s);
+    border-block-start: var(--rule-row) solid var(--fg-caption);
+  }
+  
+  .caption {
+    display: grid;
+    row-gap: var(--space-3xs);
+    line-height: var(--leading-tight);
+  }
+  
+  .fig {
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .caption-text {
+    color: var(--fg);
+    font-size: var(--size-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-small);
+    text-wrap: balance;
+  }
+  
+  /* As many columns as the drawing has squares across (columns in productionFigure.consts.ts), so the key can start in the column of the square it points at: the fourth. */
+  .plot {
+    display: grid;
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+  }
+  
+  .marks {
+    display: block;
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 3 / 1;
+    overflow: visible;
+  }
+  
+  .checked {
+    fill: none;
+    stroke: var(--fg-caption);
+    stroke-width: var(--rule-row);
+    vector-effect: non-scaling-stroke;
+  }
+  
+  .broken {
+    fill: var(--fg);
+  }
+  
+  /* The leader starts on the bottom edge of that square, drops to the first line and turns into it. Half a column is 100% / 54 of this box (it spans 27 of 30 columns) and 100% / 60 of the plot, which is what padding percentages measure. */
+  .key {
+    position: relative;
+    grid-column: 4 / -1;
+    padding-block-start: var(--space-s);
+    padding-inline-start: calc(100% / 60 + var(--space-s) + var(--space-2xs));
+    color: var(--fg);
+    font-size: var(--size-small);
+    line-height: var(--leading-tight);
+  }
+  
+  .key::before,
+  .key::after {
+    position: absolute;
+    content: '';
+  }
+  
+  .key::before {
+    inset-block-start: 0;
+    inset-inline-start: calc(100% / 54);
+    inline-size: var(--space-s);
+    block-size: calc(var(--space-s) + 0.5lh);
+    border-block-end: var(--rule-row) solid var(--fg);
+    border-inline-start: var(--rule-row) solid var(--fg);
+  }
+  
+  .key::after {
+    inset-block-start: calc(var(--dot) / -2);
+    inset-inline-start: calc(100% / 54 - var(--dot) / 2 + var(--rule-row) / 2);
+    inline-size: var(--dot);
+    block-size: var(--dot);
+    border-radius: 50%;
+    background-color: var(--fg);
+  }
+  
+  .note {
+    color: var(--fg-body);
+    font-size: var(--size-small);
+  }
+  
+  .note-label {
+    margin-inline-end: var(--space-2xs);
+    color: var(--fg-caption);
+  }
+  
+  .links {
+    margin-block-start: calc(-1 * var(--space-s));
+    font-size: var(--size-small);
+  }
+  
+  .more {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .more:hover {
+    text-decoration-color: var(--color-amber);
+  }
+  
+  @media (forced-colors: active) {
+    .checked,
+    .key::before {
+      stroke: canvastext;
+      border-color: canvastext;
+    }
+  
+    .broken {
+      fill: canvastext;
+    }
+  
+    .key::after {
+      background-color: canvastext;
+    }
+  }
+</style>

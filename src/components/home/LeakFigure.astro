@@ -3,10 +3,12 @@ import { facts } from '@src/data/facts';
 import { postPath } from '@src/data/routes';
 
 interface Props {
+  // Figures are numbered in the order a page reads.
+  n: number;
   class?: string;
 }
 
-const { class: className } = Astro.props;
+const { n, class: className } = Astro.props;
 const study = facts.supabaseStudy;
 
 // Each bar is drawn against every repo that replayed: the outline is that whole count, the fill
@@ -18,7 +20,6 @@ const rows = [
     part: study.everExposed,
     whole: study.replayed,
     count: `${study.everExposed} of ${study.replayed} repos that replayed`,
-    now: false,
   },
   {
     when: 'At their latest commit',
@@ -26,26 +27,23 @@ const rows = [
     part: study.stillExposed,
     whole: study.latestReplayed,
     count: `${study.stillExposed} of ${study.latestReplayed} latest commits that replayed`,
-    now: true,
   },
 ].map(row => ({ ...row, end: `${((row.part / row.whole) * 100).toFixed(2)}%` }));
 ---
 
 <figure class:list={['leak', className]}>
   <figcaption class="caption">
-    <span class="fig">fig. 1<span class="vh">: </span></span>
+    <span class="fig">fig. {n}<span class="vh">: </span></span>
     <span class="caption-text">Public Supabase repos with a table the anon key can read</span>
   </figcaption>
 
   <ul class="rows">
-    {rows.map(({ when, share, part, whole, count, end, now }, index) => <li
-      class:list={['row', { now }]}
-    >
+    {rows.map(({ when, share, part, whole, count, end }, index) => <li class="row">
       <span class="when">{when}<span class="vh">: </span></span>
       <span class="share">{share}<span class="vh">, {count}.</span></span>
       {/* Drawn in CSS pixels down and percent across, so lines stay hairline at every width. */}
       <svg class="drawing" aria-hidden="true">
-        <g class="dim">
+        <g class="dims">
           <line x1="0" y1="4" x2="0" y2="22"></line>
           <line x1={end} y1="4" x2={end} y2="22"></line>
           <line x1="0" y1="10" x2={end} y2="10"></line>
@@ -54,7 +52,7 @@ const rows = [
           <line x1="0" y1="64" x2="100%" y2="64"></line>
         </g>
         <defs>
-          <path id={`leak-tick-${index}`} d="M -3 3 L 3 -3"></path>
+          <path id={`leak-tick-${n}-${index}`} d="M -3 3 L 3 -3"></path>
         </defs>
         <g class="ticks">
           {[
@@ -63,7 +61,7 @@ const rows = [
             ['0', '64'],
             ['100%', '64'],
           ].map(([x, y]) => (
-            <use href={`#leak-tick-${index}`} x={x} y={y}></use>
+            <use href={`#leak-tick-${n}-${index}`} x={x} y={y}></use>
           ))}
         </g>
         <rect class="track" x="0" y="24" width="100%" height="8"></rect>
@@ -82,7 +80,6 @@ const rows = [
     <a class="more" href={postPath('how-often-public-supabase-repos-leave-a-table-readable')}
       >How I measured it</a
     >
-    <a class="more" href="/lintel">Run the check in your browser</a>
   </p>
 </figure>
 
@@ -142,22 +139,17 @@ const rows = [
     letter-spacing: var(--tracking-label);
   }
   
-  /* Then quiet, now in ink: the same two steps as the headline above. Its middle sits on the bar's middle, 28px down the drawing, at every size. */
+  /* One weight for both shares. Its middle sits on the bar's middle, 28px down the drawing, at every size. */
   .share {
     align-self: start;
     margin-block-start: calc(var(--space-m) + var(--space-3xs) - 0.5lh);
-    color: var(--fg-secondary);
+    color: var(--fg);
     font-family: var(--font-display);
     font-size: var(--size-h3);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
     line-height: var(--leading-heading);
     letter-spacing: var(--tracking-h3);
-  }
-  
-  .now .share {
-    color: var(--fg);
-    font-weight: 700;
   }
   
   .drawing {
@@ -167,7 +159,7 @@ const rows = [
     overflow: visible;
   }
   
-  .dim line {
+  .dims line {
     stroke: var(--fg-caption);
     stroke-width: var(--rule-row);
     shape-rendering: crispedges;
@@ -188,10 +180,6 @@ const rows = [
   }
   
   .fill {
-    fill: var(--fg-caption);
-  }
-  
-  .now .fill {
     fill: var(--fg);
   }
   

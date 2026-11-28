@@ -1,7 +1,7 @@
 ---
 import Band from '@src/components/Band.astro';
 import AgentView from '@src/components/demos/AgentView/AgentView.astro';
-import LeakFigure from '@src/components/home/LeakFigure.astro';
+import ProductionFigure from '@src/components/home/ProductionFigure.astro';
 import { facts } from '@src/data/facts';
 import { site } from '@src/data/site';
 
@@ -31,7 +31,7 @@ const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
         </li>
       </ul>
 
-      <LeakFigure slot="aside" />
+      <ProductionFigure slot="aside" />
     </AgentView>
   </div>
 </Band>

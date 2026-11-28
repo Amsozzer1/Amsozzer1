@@ -1,6 +1,8 @@
 ---
 import Band from '@src/components/Band.astro';
 import { groups } from '@src/components/home/_helpers/receipts.consts';
+import LeakFigure from '@src/components/home/LeakFigure.astro';
+import RedactionDetail from '@src/components/projects/RedactionDetail.astro';
 
 const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
@@ -27,7 +29,7 @@ const sharedStart = (a: string, b: string) => {
           {note && <p class="note">{note}</p>}
         </div>
         {receipts.length > 0 && <ul class="items">
-          {receipts.map(({ name, href, line, code, links, example }) => <li class="item">
+          {receipts.map(({ name, href, line, code, links, figure, example }) => <li class="item">
             <p class="head"><a class="name" href={href}>{name}</a></p>
             <p class="line">
               {line}
@@ -44,6 +46,10 @@ const sharedStart = (a: string, b: string) => {
                 </>
               ))}
             </p>
+            {figure?.kind === 'redaction' && (
+              <RedactionDetail kind="fig." n={figure.n} class="receipt-figure" />
+            )}
+            {figure?.kind === 'leak' && <LeakFigure n={figure.n} class="receipt-figure" />}
             {example && <figure class="detail">
               <figcaption class="detail-caption">
                 <span class="detail-label">{example.label}<span class="vh">: </span></span>
@@ -106,7 +112,6 @@ const sharedStart = (a: string, b: string) => {
   .groups {
     margin-block-start: var(--space-l);
     border-block-end: var(--rule-row) solid var(--rule-color);
-    counter-reset: group;
   }
   
   /* A rule between groups, only space between the items in one: two levels without a box. */
@@ -115,14 +120,10 @@ const sharedStart = (a: string, b: string) => {
     row-gap: var(--space-s);
     padding-block: var(--space-m) var(--space-l);
     border-block-start: var(--rule-row) solid var(--rule-color);
-    counter-increment: group;
   }
   
   /* Four grays, darkest first: name, group label (heavier, so it survives a squint), line, links. */
   .label {
-    display: flex;
-    gap: var(--space-xs);
-    align-items: center;
     color: var(--fg-secondary);
     font-family: var(--font-body);
     font-size: var(--size-label);
@@ -131,26 +132,8 @@ const sharedStart = (a: string, b: string) => {
     letter-spacing: var(--tracking-label);
   }
   
-  /* A drawing balloon: numbers the groups like callouts on a sheet. Empty alt text keeps the number out of what a screen reader says. */
-  .label::before {
-    display: grid;
-    flex: none;
-    place-items: center;
-    inline-size: var(--space-m);
-    block-size: var(--space-m);
-    border: var(--rule-row) solid var(--fg-caption);
-    border-radius: 50%;
-    color: var(--fg-caption);
-    font-size: var(--size-code);
-    font-weight: 400;
-    font-variant-numeric: tabular-nums;
-    content: counter(group) / '';
-  }
-  
-  /* Indented past the balloon, under the label it explains. */
   .note {
     margin-block-start: var(--space-3xs);
-    padding-inline-start: calc(var(--space-m) + var(--space-xs));
     color: var(--fg-caption);
     font-size: var(--size-label);
     line-height: var(--leading-tight);
@@ -168,6 +151,10 @@ const sharedStart = (a: string, b: string) => {
   .item {
     display: grid;
     row-gap: var(--space-2xs);
+  }
+  
+  .item > :global(.receipt-figure) {
+    margin-block-start: var(--space-s);
   }
   
   .head {
@@ -229,33 +216,33 @@ const sharedStart = (a: string, b: string) => {
     text-decoration-color: var(--color-amber);
   }
   
-  /* Drawn like fig. 1 up top: a darker rule, its label, then ruled rows. Wider than prose so a finding fits one line. */
+  /* Drawn like the figures above: a darker rule, its label, then ruled rows. Wider than prose so a finding fits one line. */
   .detail {
     display: grid;
     row-gap: var(--space-xs);
     max-inline-size: var(--layout-hero-max);
     margin: var(--space-s) 0 0;
-    padding-block-start: var(--space-xs);
+    padding-block-start: var(--space-s);
     border-block-start: var(--rule-row) solid var(--fg-caption);
   }
   
   .detail-caption {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-s);
-    align-items: baseline;
-    font-size: var(--size-label);
+    display: grid;
+    row-gap: var(--space-3xs);
     line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
   }
   
   .detail-label {
     color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
   }
   
   .detail-text {
     color: var(--fg);
+    font-size: var(--size-small);
     font-weight: 600;
+    letter-spacing: var(--tracking-small);
   }
   
   .example {

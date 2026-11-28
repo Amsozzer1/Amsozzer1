@@ -7,6 +7,8 @@ interface Receipt {
   // An install line worth copying, shown as code.
   code?: string;
   links?: { label: string; href: string }[];
+  // A drawing set under the line, numbered in the order the page reads.
+  figure?: { kind: 'redaction' | 'leak'; n: number };
   example?: Example;
 }
 
@@ -50,7 +52,7 @@ export const groups: Group[] = [
       {
         name: 'Insurance platform',
         href: '/experience#insurance',
-        line: `I was the only engineer on it. The carrier was dropping our policy photos without an error, and I proved it by calling its endpoints and pulling the images back empty. Jobs now check every policy each night and resubmit what it dropped. They caught about ${brokenPolicies} broken policies out of roughly ${policiesChecked}.`,
+        line: `I was the only engineer on it. The carrier was dropping our policy photos without an error, and I proved it by calling its endpoints and pulling the images back empty. Jobs now check every policy each night and resubmit what it dropped. They caught about ${brokenPolicies} broken policies out of roughly ${policiesChecked} (fig.\u00a01).`,
       },
       {
         name: 'Education sign-on',
@@ -70,13 +72,14 @@ export const groups: Group[] = [
       {
         name: 'pdf-redactor',
         href: '/projects/pdf-redactor',
-        line: `Submitted to Terminal-Bench 3. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) each tested their own redactor, got a clean result and stopped with names still recoverable. All ${runs} runs scored 0.`,
+        line: `Submitted to Terminal-Bench 3. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) each tested their own redactor, got a clean result and stopped with names still recoverable (fig.\u00a02). All ${runs} runs scored 0.`,
         links: [
           {
             label: 'write-up',
             href: '/writing/writing-a-terminal-bench-task-frontier-agents-could-not-pass',
           },
         ],
+        figure: { kind: 'redaction', n: 2 },
       },
     ],
   },
@@ -86,22 +89,23 @@ export const groups: Group[] = [
       {
         name: 'Lintel',
         href: '/lintel',
-        line: 'The check that came out of the Supabase study in fig.\u00a01. Replays a pull request’s migrations and fails when it adds a table the anon key can read.',
+        line: 'The check that came out of my study of public Supabase repos (fig.\u00a03). Replays a pull request’s migrations and fails when it adds a table the anon key can read.',
         links: [
           { label: 'try it in your browser', href: '/lintel' },
           { label: 'github', href: 'https://github.com/Amsozzer1/lintel' },
         ],
+        figure: { kind: 'leak', n: 3 },
       },
       {
         name: 'firediff',
         href: 'https://github.com/Amsozzer1/firediff',
-        line: 'Runs the old and new Firestore rules in the emulator and lists who gained or lost access (detail\u00a0A). Deterministic, no LLM.',
+        line: 'Runs the old and new Firestore rules in the emulator and lists who gained or lost access (fig.\u00a04). Deterministic, no LLM.',
         code: 'npx @amsozzer/firediff',
         links: [{ label: 'playground', href: 'https://firediff.amsozzer.com' }],
         // From running firediff on the users rules in its own test corpus (corpus/trap-01), with
         // only the read line changed. These are the three lines it reported as gained.
         example: {
-          label: 'detail A',
+          label: 'fig.\u00a04',
           caption: 'One line changed in the users rules',
           before: 'allow read: if isOwner(uid);',
           after: 'allow read: if isSignedIn();',
