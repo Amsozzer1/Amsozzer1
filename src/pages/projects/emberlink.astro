@@ -94,8 +94,16 @@ const ageOf = (sender: string) =>
           <tbody>
             {link.rows.map(row => <tr class={row.sender === 'Emberlink' ? 'mine' : undefined}>
               <th scope="row">{row.sender}</th>
-              <td class="num">{row.age}</td>
-              <td class="num">{row.alert}</td>
+              <td class="num">
+                {row.age
+                  .split(' / ')
+                  .map((part, index) => [index > 0 && ' / ', <span class="value">{part}</span>])}
+              </td>
+              <td class="num">
+                {row.alert
+                  .split(' / ')
+                  .map((part, index) => [index > 0 && ' / ', <span class="value">{part}</span>])}
+              </td>
             </tr>)}
           </tbody>
         </table></TableScroll
@@ -267,5 +275,10 @@ const ageOf = (sender: string) =>
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--space-l) var(--space-2xl);
     }
+  }
+  
+  /* p50 / p95 may wrap at the slash on a phone, never inside a value. */
+  .value {
+    white-space: nowrap;
   }
 </style>

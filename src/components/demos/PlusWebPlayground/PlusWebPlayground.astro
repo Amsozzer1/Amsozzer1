@@ -6,7 +6,10 @@ import {
   sampleRequest,
   source,
 } from '@src/components/demos/PlusWebPlayground/_helpers/plusWebPlayground.consts';
-import { routesFrom } from '@src/components/demos/PlusWebPlayground/_helpers/plusWebPlayground.functions';
+import {
+  routeCount,
+  routesFrom,
+} from '@src/components/demos/PlusWebPlayground/_helpers/plusWebPlayground.functions';
 import plusweb from '@src/data/plusweb.json';
 
 const routes = routesFrom(source);
@@ -52,7 +55,7 @@ const routes = routesFrom(source);
   <div class="routes">
     <label class="bar" for="playground-source">
       <span>routes</span>
-      <span class="count" data-pw="count">{routes.length} routes</span>
+      <span class="count" data-pw="count">{routeCount(routes.length)}</span>
     </label>
     <textarea
       id="playground-source"
@@ -62,8 +65,10 @@ const routes = routesFrom(source);
       autocomplete="off"
       spellcheck="false"
       autocapitalize="off"
+      aria-describedby="playground-draft"
       data-pw="source"
     >{source}</textarea>
+    <p id="playground-draft" class="draft" data-pw="draft"></p>
   </div>
 
   <details class="folded">
@@ -110,7 +115,19 @@ const routes = routesFrom(source);
   }
   
   .count[data-problem='true'] {
-    color: var(--color-error);
+    color: var(--color-method-delete);
+  }
+  
+  /* A half-typed route gets a quiet line under the box, not an alert: it is usually still being written. */
+  .draft {
+    padding-block-start: var(--space-2xs);
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+  }
+  
+  .draft:empty {
+    display: none;
   }
   
   /* A field on paper, edged like the path input above it, not a black slab. */

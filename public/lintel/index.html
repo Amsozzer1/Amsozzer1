@@ -9,71 +9,79 @@
     <meta
       name="description"
       content="Paste a Supabase migration and see what the public anon key could read. Runs entirely in your browser.">
+    <link rel="preload" href="/lintel/fonts/uncut-sans-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/lintel/fonts/sozzer-mono-regular.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" crossorigin src="/lintel/assets/index-DDvEVcBa.js"></script>
     <link rel="stylesheet" crossorigin href="/lintel/assets/index-a5S1NcRk.css">
   </head>
   <body>
-    <header class="masthead">
-      <div class="masthead-top">
-        <h1 class="wordmark">Lintel <span class="wordmark-sub">playground</span></h1>
-        <a class="repo" href="https://github.com/Amsozzer1/lintel">github.com/Amsozzer1/lintel</a>
-      </div>
-      <p class="lede">
-        Paste a Supabase migration and a few seed rows. Lintel applies them to Postgres, runs
-        Supabase’s linter, then reads every table as the public anon key.
-      </p>
-      <p class="privacy">Runs entirely in this tab. Nothing you paste is sent anywhere.</p>
+    <header class="site">
+      <a class="site-name" href="/">Ahmed Sozzer</a>
+      <a class="site-back" href="/#projects">back to projects</a>
     </header>
 
-    <main class="doorway">
-      <section class="side side-input" aria-labelledby="migration-label">
-        <div class="beam" aria-hidden="true"></div>
-        <div class="head">
-          <label id="migration-label" class="label" for="migration">Migration</label>
-          <p class="examples" id="examples"><span class="examples-lead">Examples</span></p>
-        </div>
-        <textarea
-          id="migration"
-          class="editor editor-migration"
-          spellcheck="false"
-          autocapitalize="off"
-          autocomplete="off"
-          placeholder="create table public.notes (…);"
-        ></textarea>
+    <main>
+      <div class="masthead">
+        <h1 class="title">Lintel <span class="title-sub">playground</span></h1>
+        <p class="lede">
+          Paste a Supabase migration and a few seed rows. Lintel applies them to Postgres, runs
+          Supabase’s linter, then reads every table as the public anon key.
+        </p>
+        <p class="privacy">Runs entirely in this tab. Nothing you paste is sent anywhere.</p>
+        <a class="repo" href="https://github.com/Amsozzer1/lintel"><span class="repo-label">Source on GitHub</span><span aria-hidden="true">↗</span></a>
+      </div>
 
-        <div class="head head-seed">
-          <label class="label" for="seed">Seed</label>
-          <p class="hint">Rows the probe tries to read as anon</p>
-        </div>
-        <textarea
-          id="seed"
-          class="editor editor-seed"
-          spellcheck="false"
-          autocapitalize="off"
-          autocomplete="off"
-          placeholder="insert into public.notes values (…);"
-        ></textarea>
+      <div class="doorway">
+        <section class="side side-input" aria-labelledby="migration-label">
+          <div class="beam" aria-hidden="true"></div>
+          <div class="head">
+            <label id="migration-label" class="label" for="migration">Migration</label>
+            <p class="examples" id="examples"><span class="examples-lead">Examples</span></p>
+          </div>
+          <textarea
+            id="migration"
+            class="editor editor-migration"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            placeholder="create table public.notes (…);"
+          ></textarea>
 
-        <div class="actions">
-          <button id="run" class="run" type="button" disabled>Check</button>
-          <p id="status" class="status" role="status"></p>
-        </div>
-      </section>
+          <div class="head head-seed">
+            <label class="label" for="seed">Seed</label>
+            <p class="hint">Rows the probe tries to read as anon</p>
+          </div>
+          <textarea
+            id="seed"
+            class="editor editor-seed"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            placeholder="insert into public.notes values (…);"
+          ></textarea>
 
-      <section class="side side-output" aria-labelledby="findings-label">
-        <div id="output-beam" class="beam" aria-hidden="true"><div id="beam-fill" class="beam-fill"></div></div>
-        <div class="head">
-          <h2 id="findings-label" class="label">Findings</h2>
-          <p id="meta" class="hint"></p>
-        </div>
-        <div id="results" class="results" aria-live="polite">
-          <p class="empty">The leaky table example runs as soon as Postgres has loaded.</p>
-          <p class="empty empty-more">
-            Then pick another example or paste your own. Findings show up here the way the CLI
-            prints them.
-          </p>
-        </div>
-      </section>
+          <div class="actions">
+            <button id="run" class="run" type="button" disabled>Check</button>
+            <p id="run-note" class="run-note">Check turns on when Postgres is ready.</p>
+            <p id="status" class="status" role="status"></p>
+          </div>
+        </section>
+
+        <section class="side side-output" aria-labelledby="findings-label">
+          <div id="output-beam" class="beam" aria-hidden="true"><div id="beam-fill" class="beam-fill"></div></div>
+          <div class="head">
+            <h2 id="findings-label" class="label">Findings</h2>
+            <p id="meta" class="hint"></p>
+          </div>
+          <div id="results" class="results" aria-live="polite">
+            <p class="empty">Loading Postgres in your browser…</p>
+            <p class="empty empty-more">
+              When it’s ready, the leaky table example runs on its own. Then pick another example
+              or paste your own. Findings show up here the way the CLI prints them.
+            </p>
+          </div>
+        </section>
+      </div>
     </main>
 
     <footer class="colophon">
@@ -85,8 +93,8 @@
         <span class="inline-code">npx @amsozzer/lintel migrations check</span>
       </p>
       <p class="credits">
-        <a href="https://github.com/Amsozzer1/lintel">Lintel</a>, MIT. Set in Charter and Commit
-        Mono. Postgres runs as <a href="https://pglite.dev">PGlite</a>.
+        <a href="https://github.com/Amsozzer1/lintel">Lintel</a>, MIT. Set in Redaction, Uncut Sans
+        and Sozzer Mono. Postgres runs as <a href="https://pglite.dev">PGlite</a>.
         <a href="/lintel/licenses/README.txt">Third-party licenses</a>.
       </p>
     </footer>

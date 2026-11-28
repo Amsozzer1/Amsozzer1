@@ -1,6 +1,5 @@
 ---
 import { projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
-import CodeFigure from '@src/components/projects/CodeFigure.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
 import ProjectSection from '@src/components/projects/ProjectSection.astro';
@@ -23,24 +22,13 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
     kicker="A one-day prototype: my spec, built with Claude Code. The numbers below are from its own test runs."
     lead="A tracker that keeps each object's identity when the picture breaks up."
     highlight="identity"
-    intro={`Frames go missing, the feed freezes on a stale image, detections drop out, and the camera is moving the whole time. A tracker that trusts the picture hands out new IDs every time that happens. On the worst input tested, Holdfast scores ${heavy.holdfast} HOTA and the baseline ${heavy.baseline}.`}
+    intro={`Frames go missing, the feed freezes on a stale image, detections drop out, and the camera is moving the whole time. A tracker that trusts the picture hands out new IDs every time that happens. On the worst input tested, Holdfast scores ${heavy.holdfast.toFixed(1)} HOTA and the baseline ${heavy.baseline.toFixed(1)}.`}
     secondary={
       project.demo
         ? { href: project.demo, label: 'Cut the video yourself, in the browser' }
         : undefined
     }
-  >
-    <CodeFigure slot="figure" title="VisDrone2019-MOT val" code meta="TrackEval">
-      <pre><code>$ ./holdfast --eval heavy   <span class="muted"># {heavy.detail}</span>
-
-           HOTA
-baseline   {heavy.baseline.toFixed(1)}
-OC-SORT    {heavy.ocsort.toFixed(1)}
-holdfast   {heavy.holdfast.toFixed(1)}
-
-tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</span></code></pre>
-    </CodeFigure>
-  </ProjectHero>
+  />
 
   <ProjectSection id="results-title" title="Results on VisDrone">
     <p class="section-lead">
@@ -49,11 +37,11 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
       rather than the detector. HOTA, higher is better.
     </p>
 
-    <TableScroll label="HOTA by input">
+    <TableScroll
+      label="HOTA by input"
+      caption="HOTA by input. The baseline is ByteTrack-style; OC-SORT is the reference."
+    >
       <table class="table">
-        <caption class="caption">
-          HOTA by input. The baseline is ByteTrack-style; OC-SORT is the reference.
-        </caption>
         <thead>
           <tr>
             <th scope="col">input</th>
@@ -65,9 +53,9 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
         <tbody>
           {runs.map(run => <tr>
             <th scope="row">{run.input} <span class="detail">{run.detail}</span></th>
-            <td class="num">{run.baseline.toFixed(1)}</td>
-            <td class="num">{run.ocsort.toFixed(1)}</td>
-            <td class="num mine">{run.holdfast.toFixed(1)}</td>
+            <td class="num" data-label="baseline">{run.baseline.toFixed(1)}</td>
+            <td class="num" data-label="OC-SORT">{run.ocsort.toFixed(1)}</td>
+            <td class="num mine" data-label="Holdfast">{run.holdfast.toFixed(1)}</td>
           </tr>)}
         </tbody>
       </table>
@@ -86,11 +74,8 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
       targets and nowhere else. The last row doesn't help anywhere.
     </p>
 
-    <TableScroll label="HOTA lost per removed piece">
+    <TableScroll label="HOTA lost per removed piece" caption="HOTA lost when removed">
       <table class="table">
-        <caption class="caption">
-          HOTA lost when removed
-        </caption>
         <thead>
           <tr>
             <th scope="col">removed</th>
@@ -100,10 +85,10 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
         <tbody>
           {ablation.map(row => <tr>
             <th scope="row">{row.piece}</th>
-            <td class="num">{signed(row.clean)}</td>
-            <td class="num">{signed(row.blackout)}</td>
-            <td class="num">{signed(row.freeze)}</td>
-            <td class="num">{signed(row.heavy)}</td>
+            <td class="num" data-label={runs[0].input}>{signed(row.clean)}</td>
+            <td class="num" data-label={runs[1].input}>{signed(row.blackout)}</td>
+            <td class="num" data-label={runs[2].input}>{signed(row.freeze)}</td>
+            <td class="num" data-label={runs[3].input}>{signed(row.heavy)}</td>
           </tr>)}
         </tbody>
       </table>
@@ -139,16 +124,8 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
   
   .table {
     inline-size: 100%;
-    margin-block-start: var(--space-l);
     border-collapse: collapse;
     font-size: var(--size-small);
-  }
-  
-  .caption {
-    padding-block-end: var(--space-2xs);
-    color: var(--fg-caption);
-    font-size: var(--size-label);
-    text-align: start;
   }
   
   .table th,
@@ -192,5 +169,60 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
   .table .mine {
     color: var(--fg);
     font-weight: 700;
+  }
+  
+  /* Narrow screens: one block per row, the row's name on top and every column under it as a label and its value, so no column is off-screen. The header row stays for screen readers. */
+  @container table (width < 30rem) {
+    .table,
+    .table tbody,
+    .table th,
+    .table td {
+      display: block;
+    }
+  
+    .table thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  
+    .table tbody tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(3.75rem, 1fr));
+      gap: var(--space-2xs);
+      padding-block: var(--space-s);
+      border-block-start: var(--rule-row) solid var(--rule-color);
+    }
+  
+    .table tbody th,
+    .table tbody td {
+      padding: 0;
+      border: 0;
+    }
+  
+    .table tbody th {
+      grid-column: 1 / -1;
+    }
+  
+    .table tbody td {
+      text-align: start;
+    }
+  
+    .table td::before {
+      content: attr(data-label) / '';
+      display: block;
+      color: var(--fg-caption);
+      font-family: var(--font-body);
+      font-size: var(--size-label);
+      font-weight: 400;
+      letter-spacing: var(--tracking-label);
+    }
+  
+    .table tbody tr:last-child {
+      border-block-end: var(--rule-row) solid var(--rule-color);
+    }
   }
 </style>

@@ -1,7 +1,9 @@
 Third-party software in the Lintel playground
 
-Charter (text face)               LICENSE-Charter.txt (Bitstream, permissive)
-Commit Mono (SQL and findings)    LICENSE-CommitMono.txt (SIL Open Font License 1.1)
+Redaction (titles)                OFL-Redaction.txt (SIL Open Font License 1.1)
+Uncut Sans (text)                 OFL-UncutSans.txt (SIL Open Font License 1.1)
+Sozzer Mono (SQL and findings)    OFL-Monaspace.txt (SIL Open Font License 1.1; a renamed
+                                  subset of Monaspace Xenon, whose license reserves the name)
 PGlite (Postgres in WebAssembly)  LICENSE-PGlite.txt (Apache-2.0)
 pgvector for PGlite               LICENSE-pglite-pgvector.txt (Apache-2.0)
 PostgreSQL                        COPYRIGHT-PostgreSQL.txt (PostgreSQL License)

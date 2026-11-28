@@ -2,7 +2,12 @@ import {
   BENCH_ITERATIONS,
   type Method,
 } from '@src/components/demos/PlusWebPlayground/_helpers/plusWebPlayground.consts';
-import { routesFrom } from '@src/components/demos/PlusWebPlayground/_helpers/plusWebPlayground.functions';
+import {
+  routeCount,
+  routesFrom,
+  unparsedLines,
+  unparsedNote,
+} from '@src/components/demos/PlusWebPlayground/_helpers/plusWebPlayground.functions';
 import {
   loadRouter,
   type Router,
@@ -85,9 +90,10 @@ export default class PlusWebPlayground extends HTMLElement {
     if (!this.#router) return;
     this.#router.reset();
 
+    const source = this.#part<HTMLTextAreaElement>('source').value;
     let registered = 0;
     let problem = '';
-    for (const { method, pattern } of routesFrom(this.#part<HTMLTextAreaElement>('source').value)) {
+    for (const { method, pattern } of routesFrom(source)) {
       try {
         this.#router.registerRoute(method, pattern);
         registered += 1;
@@ -97,8 +103,9 @@ export default class PlusWebPlayground extends HTMLElement {
     }
 
     const count = this.#part('count');
-    count.textContent = problem || `${registered} routes`;
+    count.textContent = problem || routeCount(registered);
     count.dataset.problem = String(Boolean(problem));
+    this.#part('draft').textContent = unparsedNote(unparsedLines(source));
     this.#part('trie').replaceChildren(this.#tree(this.#router.dumpTrie().root.children));
     this.#match();
   }
