@@ -1,5 +1,7 @@
 ---
 import { count, spell } from '@src/components/projects/_helpers/projects.functions';
+import Dimension from '@src/components/projects/Dimension.astro';
+import FigLabel from '@src/components/projects/FigLabel.astro';
 import { facts } from '@src/data/facts';
 
 const {
@@ -18,7 +20,14 @@ const {
 const method = `Both servers single-threaded and pinned to one core of a ${spell(box.cores)}-core ${box.cpu} box, identical routes, handlers and payloads. Both run on libuv and llhttp, so the event loop, parser and I/O model are the same.`;
 
 const fastest = Math.max(...throughput.map(row => row.plusweb));
-const share = (value: number) => `${((value / fastest) * 100).toFixed(1)}%`;
+const percent = (value: number) => (value / fastest) * 100;
+const share = (value: number) => `${percent(value).toFixed(1)}%`;
+// The two ends of the range carry the story, Express's best case and its worst, so only they get
+// a dimension across the gap.
+const dimensioned = (index: number) => index === 0 || index === throughput.length - 1;
+// px from the dimension line down to the top of each bar, with a hairline of air: half the
+// dimension's 24px box, its 8px margin, then the bar's offset in the 16px pair.
+const extension = { plusweb: 12 + 8 - 2, express: 12 + 8 + 9.6 - 2 };
 
 // Not every case in the profile narrows the lead, so the sentence is split on the headline ratio
 // instead of trusting the list's order or its comment.
@@ -57,7 +66,7 @@ const others = [
   <figure class="figure">
     <table class="table throughput">
       <caption class="caption">
-        Requests a second, as the route table grows
+        <FigLabel n={1} />Requests a second, as the route table grows
       </caption>
       <thead>
         <tr>
@@ -72,9 +81,19 @@ const others = [
         </tr>
       </thead>
       <tbody>
-        {throughput.map(row => <tr>
+        {throughput.map((row, index) => <tr>
           <th scope="row" class="routes">{count(row.routes)}</th>
           <td class="bars" aria-hidden="true">
+            {dimensioned(index) && (
+              <Dimension
+                class="gap"
+                from={percent(row.express)}
+                to={percent(row.plusweb)}
+                label={row.ratio}
+                extendFrom={extension.express}
+                extendTo={extension.plusweb}
+              />
+            )}
             <svg class="bar-pair">
               <rect class="bar-plusweb" width={share(row.plusweb)} height="40%"></rect>
               <rect class="bar-express" y="60%" width={share(row.express)} height="40%"></rect>
@@ -103,7 +122,7 @@ const others = [
   <div class="more">
     <table class="table others">
       <caption class="caption">
-        {`And everything else, at ${spell(connections)} connections`}
+        <FigLabel n={2} />{`And everything else, at ${spell(connections)} connections`}
       </caption>
       <thead>
         <tr>
@@ -253,6 +272,10 @@ const others = [
     display: block;
     inline-size: 100%;
     block-size: var(--space-s);
+  }
+  
+  .table :global(.gap) {
+    margin-block-end: var(--space-2xs);
   }
   
   .bar-plusweb {

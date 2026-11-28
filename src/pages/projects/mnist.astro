@@ -28,11 +28,8 @@ const solid = (name: string) => name.startsWith('conv') || name === 'softmax';
   />
 
   <ProjectSection id="shape-title" title="The network, layer by layer">
-    <TableScroll label="Layer output shapes">
+    <TableScroll label="Layer output shapes" fig={1} caption="Output shape after each layer">
       <table class="layers">
-        <caption class="vh">
-          The network, layer by layer
-        </caption>
         <thead>
           <tr>
             <th scope="col">layer</th>

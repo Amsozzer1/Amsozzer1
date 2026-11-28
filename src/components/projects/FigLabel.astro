@@ -1,0 +1,23 @@
+---
+interface Props {
+  n: number | string;
+  // Drawings number their views "fig. 1"; a blown-up part of one is lettered "detail A".
+  kind?: 'fig.' | 'detail';
+}
+
+const { n, kind = 'fig.' } = Astro.props;
+---
+
+<span class="fig-label">{kind}&nbsp;{n}</span>{' '}
+
+<style>
+  .fig-label {
+    margin-inline-end: var(--space-2xs);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-label);
+    white-space: nowrap;
+  }
+</style>

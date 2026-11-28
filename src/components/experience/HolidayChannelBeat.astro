@@ -2,6 +2,7 @@
 import Band from '@src/components/Band.astro';
 import BeatKicker from '@src/components/experience/BeatKicker.astro';
 import RoleLine from '@src/components/experience/RoleLine.astro';
+import Callout from '@src/components/projects/Callout.astro';
 import type resume from '@src/data/resume.json';
 
 interface Props {
@@ -13,11 +14,14 @@ const { job, number } = Astro.props;
 const id = `job-${number}`;
 ---
 
-<Band ground="paper" labelledby={id} class="beat">
+<Band ground="paper" id="holiday-channel" labelledby={id} class="beat">
   <div class="container">
     <hgroup class="heading">
       <BeatKicker number={number} place={job.location} start={job.startDate} end={job.endDate} />
-      <h2 id={id} class="headline">{job.name}</h2>
+      <h2 id={id} class="headline">
+        <Callout n={3} class="headline-callout" />
+        {job.name}
+      </h2>
     </hgroup>
 
     <div class="story">
@@ -50,6 +54,10 @@ const id = `job-${number}`;
   
   .headline {
     max-inline-size: calc(var(--layout-prose-max) * 1.5);
+  }
+  
+  .headline :global(.headline-callout) {
+    margin-inline-end: var(--space-xs);
   }
   
   .story {

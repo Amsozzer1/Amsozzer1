@@ -39,6 +39,7 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
 
     <TableScroll
       label="HOTA by input"
+      fig={1}
       caption="HOTA by input. The baseline is ByteTrack-style; OC-SORT is the reference."
     >
       <table class="table">
@@ -74,7 +75,7 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
       targets and nowhere else. The last row doesn't help anywhere.
     </p>
 
-    <TableScroll label="HOTA lost per removed piece" caption="HOTA lost when removed">
+    <TableScroll label="HOTA lost per removed piece" fig={2} caption="HOTA lost when removed">
       <table class="table">
         <thead>
           <tr>

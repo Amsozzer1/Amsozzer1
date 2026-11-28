@@ -3,6 +3,7 @@ import Band from '@src/components/Band.astro';
 import BeatKicker from '@src/components/experience/BeatKicker.astro';
 import SameJobStories from '@src/components/experience/SameJobStories.astro';
 import TechList from '@src/components/experience/TechList.astro';
+import Callout from '@src/components/projects/Callout.astro';
 import { alsoAtFyclabs, tracks } from '@src/components/experience/_helpers/fyclabsBeat.consts';
 import type resume from '@src/data/resume.json';
 
@@ -43,7 +44,10 @@ const stackOf = (name: string) =>
       <div class="body">
         {tracks.map(track => <section class="track" aria-labelledby={track.id}>
           <div class="track-head">
-            <h3 id={track.id} class="track-name">{track.name}</h3>
+            <h3 id={track.id} class="track-name">
+              {track.callout && <Callout n={track.callout} class="track-callout" />}
+              {track.name}
+            </h3>
             <TechList items={stackOf(track.name)} class="track-stack" />
           </div>
           <div class="track-body">
@@ -102,6 +106,11 @@ const stackOf = (name: string) =>
   
   .track-name {
     font-size: var(--size-h4);
+  }
+  
+  .track-name :global(.track-callout) {
+    margin-inline-end: var(--space-2xs);
+    vertical-align: text-bottom;
   }
   
   .track-name + :global(.track-stack) {

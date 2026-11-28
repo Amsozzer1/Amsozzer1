@@ -1,20 +1,27 @@
 ---
+import FigLabel from '@src/components/projects/FigLabel.astro';
+
 interface Props {
   label: string;
   caption?: string;
+  fig?: number;
 }
 
-const { label, caption } = Astro.props;
+const { label, caption, fig } = Astro.props;
 // A region that scrolls has to take focus, or a keyboard can never scroll it to the cut-off columns.
 const scrollFocus = 0;
 ---
 
 {caption ? (
   <figure class="table-figure">
-    <figcaption class="table-caption">{caption}</figcaption>
+    <figcaption class="table-caption">
+      {fig !== undefined && <FigLabel n={fig} />}
+      {caption}
+    </figcaption>
     <section class="table-scroll" aria-label={label} tabindex={scrollFocus}>
       <slot />
     </section>
+    <slot name="notes" />
   </figure>
 ) : (
   <section class="table-scroll" aria-label={label} tabindex={scrollFocus}>

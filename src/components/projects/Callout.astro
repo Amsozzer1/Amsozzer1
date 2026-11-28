@@ -1,0 +1,72 @@
+---
+interface Props {
+  n: number;
+  // A callout that names a part somewhere else on the page links to it.
+  href?: string;
+  // What a screen reader hears in place of the bare number.
+  label?: string;
+  class?: string;
+}
+
+const { n, href, label, class: className } = Astro.props;
+---
+
+{/* The number is drawn by CSS, so neither a screen reader nor the Markdown twin gets a stray digit; the label says what it means. */}
+{href ? (
+  <a class:list={['callout', 'link', className]} href={href} data-n={n}>
+    {label && <span class="vh">{label}</span>}
+  </a>
+) : (
+  <span class:list={['callout', className]} data-n={n}>
+    {label && <span class="vh">{label}</span>}
+  </span>
+)}
+
+<style>
+  /* A drawing's balloon: the number in a thin ink circle, the same everywhere it appears. */
+  .callout {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--space-m);
+    block-size: var(--space-m);
+    border: var(--rule-row) solid var(--color-text);
+    border-radius: 50%;
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--size-mono-small);
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    text-decoration-line: none;
+    vertical-align: middle;
+  }
+  
+  .callout::before {
+    content: attr(data-n) / '';
+  }
+  
+  .link {
+    cursor: pointer;
+  }
+  
+  .link:hover,
+  .link:active {
+    background-color: var(--color-text);
+    color: var(--color-ground-paper);
+  }
+  
+  @media (forced-colors: active) {
+    .callout {
+      border-color: canvastext;
+      color: canvastext;
+    }
+  
+    .link:hover {
+      background-color: highlight;
+      color: highlighttext;
+    }
+  }
+</style>
