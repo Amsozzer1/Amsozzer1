@@ -1,4 +1,5 @@
 ---
+import AmberRule from '@src/components/AmberRule.astro';
 import Band from '@src/components/Band.astro';
 import type { Project } from '@src/data/projects';
 
@@ -23,6 +24,7 @@ const leaves = secondary ? /^https?:\/\//.test(secondary.href) : false;
 
 <Band
   ground="paper"
+  graph
   labelledby="project-title"
   class:list={['project-hero', { 'with-figure': hasFigure }]}
   data-motion-hero
@@ -64,8 +66,14 @@ const leaves = secondary ? /^https?:\/\//.test(secondary.href) : false;
     </div>}
   </div>
 </Band>
+<AmberRule class="hero-rule" />
 
 <style>
+  /* Each project section opens on its own hairline; this keeps it off the amber band. */
+  .hero-rule {
+    margin-block-end: var(--space-xl);
+  }
+  
   .project-hero {
     padding-block: var(--space-l) var(--space-2xl);
   }

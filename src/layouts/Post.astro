@@ -2,8 +2,10 @@
 import AmberRule from '@src/components/AmberRule.astro';
 import ArrowLink from '@src/components/ArrowLink.astro';
 import PostMeta from '@src/components/writing/PostMeta.astro';
-import type { Post } from '@src/data/posts';
+import { getPosts, type Post } from '@src/data/posts';
+import { postSheet } from '@src/data/sheets';
 import Base from '@src/layouts/Base.astro';
+import { lastModified } from '@src/lib/dates';
 import { postSeo } from '@src/lib/seo/post';
 
 interface Props {
@@ -13,11 +15,17 @@ interface Props {
 const { post } = Astro.props;
 const seo = postSeo(post);
 const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
+const posts = await getPosts();
+const sheet = {
+  number: postSheet(posts.length - posts.findIndex(({ id }) => id === post.id), posts.length),
+  title: post.data.title,
+  modified: lastModified(post.filePath ?? 'src/content/writing'),
+};
 ---
 
-<Base seo={seo} page="post">
+<Base seo={seo} page="post" sheet={sheet}>
   <article class="post" aria-labelledby="post-title">
-    <header class="post-header">
+    <header class="post-header graph-paper">
       <div class="container">
         <nav class="crumbs" aria-label="Breadcrumb">
           <ol class="crumb-list">
@@ -40,7 +48,6 @@ const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
       </div>
     </div>
 
-    <AmberRule />
     <footer class="post-footer">
       <div class="container">
         <ArrowLink href="/writing" label="all writing" />

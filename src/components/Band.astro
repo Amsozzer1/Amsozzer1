@@ -1,22 +1,21 @@
 ---
 interface Props {
   ground: 'paper' | 'body' | 'stone' | 'ink';
-  // Graph paper is gone; the prop stays so existing pages still type-check.
+  // Graph paper marks a drawing area: heroes only, never body sections.
   graph?: boolean;
   id?: string;
   labelledby?: string;
   class?: string;
 }
 
-const { ground, id, labelledby, class: className, ...rest } = Astro.props;
-const attrs = Object.fromEntries(Object.entries(rest).filter(([key]) => key !== 'graph'));
+const { ground, graph = false, id, labelledby, class: className, ...rest } = Astro.props;
 ---
 
 <section
   id={id}
   aria-labelledby={labelledby}
-  class:list={['band', `band-${ground}`, className]}
-  {...attrs}
+  class:list={['band', `band-${ground}`, { 'graph-paper': graph }, className]}
+  {...rest}
 >
   <slot />
 </section>

@@ -1,4 +1,5 @@
 ---
+import AmberRule from '@src/components/AmberRule.astro';
 import Band from '@src/components/Band.astro';
 import ThroughLine from '@src/components/experience/ThroughLine.astro';
 import resume from '@src/data/resume.json';
@@ -14,7 +15,7 @@ const contacts = [
 ];
 ---
 
-<Band ground="paper" labelledby="experience-title" class="hero" data-motion-hero>
+<Band ground="paper" graph labelledby="experience-title" class="hero" data-motion-hero>
   <div class="container grid">
     <div class="intro">
       <h1 id="experience-title" class="headline" data-motion>
@@ -44,6 +45,7 @@ const contacts = [
     </div>
   </div>
 </Band>
+<AmberRule />
 
 <style>
   .hero {

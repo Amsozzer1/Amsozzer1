@@ -57,6 +57,8 @@ export const fontSizes = {
   code: { min: 12, max: 13.5 },
   note: { min: 14.5, max: 16 },
   stamp: { min: 12, max: 16 },
+  blockLabel: { min: 11.5, max: 12 },
+  callout: { min: 11.5, max: 12 },
 } as const;
 
 export const tracking = {
@@ -67,6 +69,7 @@ export const tracking = {
   wordmark: '-0.005em',
   small: '0.006em',
   label: '0.012em',
+  caps: '0.06em',
 } as const;
 
 export const leading = {
@@ -108,6 +111,10 @@ export const layout = {
   markTackCompact: '1.5rem',
   markCrop: '0.9375rem',
   markCropInset: '1.625rem',
+  markCropGap: '0.375rem',
+  dimTick: '0.5rem',
+  leader: '2rem',
+  callout: '1.6em',
   footnoteMax: '22rem',
 } as const;
 
