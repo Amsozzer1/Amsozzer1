@@ -12,8 +12,13 @@ interface Props {
 const { n, class: className } = Astro.props;
 const study = facts.supabaseStudy;
 
-// Each bar is drawn against every repo that replayed: the outline is that whole count, the fill
-// the exposed part, and a dimension line measures each.
+// Both bars are drawn to one scale, the larger count across the full width, so the two views
+// compare by length. The outline is every repo that replayed, the fill the exposed part, and a
+// dimension line measures each.
+const scale = Math.max(study.replayed, study.latestReplayed);
+const across = (value: number) => `${((value / scale) * 100).toFixed(2)}%`;
+const half = (value: number) => `${((value / scale) * 50).toFixed(2)}%`;
+
 const rows = [
   {
     when: 'In at least one commit',
@@ -29,7 +34,15 @@ const rows = [
     whole: study.latestReplayed,
     count: `${study.stillExposed} of ${study.latestReplayed} latest commits that replayed`,
   },
-].map(row => ({ ...row, end: `${((row.part / row.whole) * 100).toFixed(2)}%` }));
+].map(row => ({
+  ...row,
+  // Too short to hold its count between the ticks on a narrow figure, where it moves outside.
+  tight: row.part / scale < 0.1,
+  end: across(row.part),
+  endMid: half(row.part),
+  span: across(row.whole),
+  spanMid: half(row.whole),
+}));
 ---
 
 <figure class:list={['leak', className]}>
@@ -38,36 +51,42 @@ const rows = [
   </figcaption>
 
   <ul class="rows">
-    {rows.map(({ when, share, part, whole, count, end }, index) => <li class="row">
+    {rows.map(({ when, share, part, whole, count, tight, end, endMid, span, spanMid }, index) => <li
+      class="row"
+    >
       <span class="when">{when}<span class="vh">: </span></span>
       <span class="share">{share}<span class="vh">, {count}.</span></span>
-      {/* Drawn in CSS pixels down and percent across, so lines stay hairline at every width. */}
+      {/* Drawn in CSS pixels down and percent across, so lines stay hairline at every width. Each
+      count sits centred over the dimension line that measures it. */}
       <svg class="drawing" aria-hidden="true">
         <g class="dims">
-          <line x1="0" y1="4" x2="0" y2="22"></line>
-          <line x1={end} y1="4" x2={end} y2="22"></line>
-          <line x1="0" y1="10" x2={end} y2="10"></line>
-          <line x1="0" y1="35" x2="0" y2="70"></line>
-          <line x1="100%" y1="35" x2="100%" y2="70"></line>
-          <line x1="0" y1="64" x2="100%" y2="64"></line>
+          <line x1="0" y1="12" x2="0" y2="28"></line>
+          <line x1={end} y1="12" x2={end} y2="28"></line>
+          <line x1="0" y1="18" x2={end} y2="18"></line>
+          <line x1="0" y1="40" x2="0" y2="76"></line>
+          <line x1={span} y1="40" x2={span} y2="76"></line>
+          <line x1="0" y1="70" x2={span} y2="70"></line>
         </g>
         <defs>
           <path id={`leak-tick-${n}-${index}`} d="M -3 3 L 3 -3"></path>
         </defs>
         <g class="ticks">
           {[
-            ['0', '10'],
-            [end, '10'],
-            ['0', '64'],
-            ['100%', '64'],
+            ['0', '18'],
+            [end, '18'],
+            ['0', '70'],
+            [span, '70'],
           ].map(([x, y]) => (
             <use href={`#leak-tick-${n}-${index}`} x={x} y={y}></use>
           ))}
         </g>
-        <rect class="track" x="0" y="24" width="100%" height="8"></rect>
-        <rect class="fill" x="0" y="24" width={end} height="8"></rect>
-        <text class="figure" x={end} dx="9" y="10">{part}</text>
-        <text class="figure" x="50%" y="54" text-anchor="middle">{whole} replayed</text>
+        <rect class="track" x="0" y="30" width={span} height="8"></rect>
+        <rect class="fill" x="0" y="30" width={end} height="8"></rect>
+        <text class:list={['figure', { 'fits-wide': tight }]} x={endMid} y="8" text-anchor="middle"
+          >{part}</text
+        >
+        {tight && <text class="figure fits-narrow" x={end} dx="9" y="18">{part}</text>}
+        <text class="figure" x={spanMid} y="60" text-anchor="middle">{whole} replayed</text>
       </svg>
     </li>)}
   </ul>
@@ -85,6 +104,7 @@ const rows = [
 
 <style>
   .leak {
+    container: leak / inline-size;
     display: grid;
     row-gap: var(--space-m);
     max-inline-size: var(--layout-prose-max);
@@ -128,10 +148,10 @@ const rows = [
     letter-spacing: var(--tracking-label);
   }
   
-  /* Lettered like every number in a drawing: sans, regular, tabular. Its middle sits on the bar's middle, 28px down the drawing, at every size. */
+  /* Lettered like every number in a drawing: sans, regular, tabular. Its middle sits on the bar's middle, 34px down the drawing, at every size. */
   .share {
     align-self: start;
-    margin-block-start: calc(var(--space-m) + var(--space-3xs) - 0.5lh);
+    margin-block-start: calc(var(--space-l) + var(--rule-figure) - 0.5lh);
     color: var(--fg);
     font-family: var(--font-body);
     font-size: var(--size-h4);
@@ -144,7 +164,7 @@ const rows = [
   .drawing {
     display: block;
     inline-size: 100%;
-    block-size: calc(var(--space-2xl) + var(--space-2xs));
+    block-size: calc(var(--space-2xl) + var(--space-s));
     overflow: visible;
   }
   
@@ -179,6 +199,41 @@ const rows = [
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--tracking-label);
     dominant-baseline: central;
+  }
+  
+  .fits-narrow {
+    display: none;
+  }
+  
+  /* On a narrow figure the share leads its line and the bar takes the full width, so the counts keep room between their ticks. */
+  @container leak (width < 30rem) {
+    .row {
+      align-items: baseline;
+    }
+  
+    .share {
+      grid-area: 1 / 1;
+      margin-block-start: 0;
+    }
+  
+    .when {
+      grid-area: 1 / 2;
+    }
+  
+    .drawing {
+      grid-column: 1 / -1;
+    }
+  }
+  
+  /* The usual drafting move when a dimension is too short for its figure: the figure steps outside the far extension line, level with the dimension line. */
+  @container leak (width < 35rem) {
+    .fits-wide {
+      display: none;
+    }
+  
+    .fits-narrow {
+      display: inline;
+    }
   }
   
   .note {

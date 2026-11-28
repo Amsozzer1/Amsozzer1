@@ -2,7 +2,6 @@
 import Band from '@src/components/Band.astro';
 import { groups } from '@src/components/home/_helpers/receipts.consts';
 import LeakFigure from '@src/components/home/LeakFigure.astro';
-import ProductionFigure from '@src/components/home/ProductionFigure.astro';
 import FigLabel from '@src/components/projects/FigLabel.astro';
 
 const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -44,9 +43,6 @@ const sharedStart = (a: string, b: string) => {
                 </>
               ))}
             </p>
-            {figure?.kind === 'production' && (
-              <ProductionFigure n={figure.n} class="receipt-figure" />
-            )}
             {figure?.kind === 'leak' && <LeakFigure n={figure.n} class="receipt-figure" />}
             {example && <figure class="detail">
               <figcaption class="fig-line">
@@ -85,12 +81,13 @@ const sharedStart = (a: string, b: string) => {
             </figure>}
           </li>)}
         </ul>}
-        {builds && <ul class="builds">
-          {builds.map(build => <li class="build">
-            <a class="build-name" href={build.href}>{build.name}</a><span class="vh">, </span>
-            <span class="build-line">{build.line}</span>
-          </li>)}
-        </ul>}
+        {builds && <p class="builds">
+          Smaller builds:{' '}
+          {builds.map((build, index) => [
+            <a class="build-name" href={build.href}>{build.name}</a>,
+            ` (${build.what})${index === builds.length - 1 ? '.' : index === builds.length - 2 ? ' and ' : ', '}`,
+          ])}
+        </p>}
       </section>)}
     </div>
   </div>
@@ -98,7 +95,7 @@ const sharedStart = (a: string, b: string) => {
 
 <style>
   .receipts {
-    padding-block: var(--space-l) var(--space-xl);
+    padding-block: var(--space-l) 0;
   }
   
   .title {
@@ -108,30 +105,29 @@ const sharedStart = (a: string, b: string) => {
   
   .groups {
     margin-block-start: var(--space-l);
-    border-block-end: var(--rule-row) solid var(--rule-color);
   }
   
-  /* A rule between groups, only space between the items in one: two levels without a box. */
+  /* Two weights of rule, no boxes: a heavy ink rule opens a group, a light one parts its items. */
   .group {
     display: grid;
-    row-gap: var(--space-s);
-    padding-block: var(--space-m) var(--space-l);
-    border-block-start: var(--rule-row) solid var(--rule-color);
+    row-gap: var(--space-m);
+    padding-block: var(--space-s) var(--space-xl);
+    border-block-start: var(--rule-figure) solid var(--fg);
   }
   
-  /* Four levels under a squint, darkest and largest first: entry name, group label (ink, a step above the text), line, links and figure captions. */
+  /* Four levels under a squint, darkest first: the section title, the group label on its heavy rule, the entry names, then the text and captions. */
   .label {
     color: var(--fg);
     font-family: var(--font-body);
-    font-size: var(--size-body);
+    font-size: var(--size-h4);
     font-weight: 600;
     line-height: var(--leading-tight);
-    letter-spacing: normal;
+    letter-spacing: var(--tracking-h4);
   }
   
   .items {
     display: grid;
-    row-gap: var(--space-l);
+    row-gap: var(--space-m);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -140,6 +136,22 @@ const sharedStart = (a: string, b: string) => {
   .item {
     display: grid;
     row-gap: var(--space-2xs);
+  }
+  
+  .item + .item {
+    padding-block-start: var(--space-m);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .builds {
+    max-inline-size: var(--layout-prose-max);
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
+  }
+  
+  /* The figure above already closes on a light rule, so a second one here would only double it. */
+  .items + .builds {
+    padding-block-start: var(--space-2xs);
   }
   
   .item > :global(.receipt-figure) {
@@ -153,43 +165,29 @@ const sharedStart = (a: string, b: string) => {
     align-items: baseline;
   }
   
-  /* The hit area reaches a full touch target without pushing the rows apart. */
-  .name,
-  .build-name {
+  /* A heading in a list: its place says it is a link, so the underline waits for a pointer or focus. */
+  .name {
     position: relative;
     display: inline-block;
+    font-family: var(--font-display);
+    font-size: var(--size-lead);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-h4);
+    text-decoration-line: none;
     text-decoration-color: var(--rule-color);
   }
   
-  .name::after,
-  .build-name::after {
+  /* The hit area reaches a full touch target without pushing the rows apart. */
+  .name::after {
     position: absolute;
     inset: calc((100% - var(--layout-target-min)) / 2) 0;
     content: '';
   }
   
-  /* A heading in a list: its place says it is a link, so the underline waits for a pointer or focus. */
-  .name {
-    font-family: var(--font-display);
-    font-size: var(--size-h4);
-    font-weight: 700;
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-h4);
-    text-decoration-line: none;
-  }
-  
-  .build-name {
-    font-weight: 600;
-  }
-  
   .name:hover,
   .name:focus-visible {
     text-decoration-line: underline;
-  }
-  
-  .name:hover,
-  .name:focus-visible,
-  .build-name:hover {
     text-decoration-color: var(--color-amber);
   }
   
@@ -213,10 +211,10 @@ const sharedStart = (a: string, b: string) => {
     text-decoration-color: var(--color-amber);
   }
   
-  /* Wider than prose so a finding fits one line. */
+  /* Held to the prose edge like every figure on the page; a long finding wraps under itself. */
   .detail {
     display: grid;
-    max-inline-size: var(--layout-hero-max);
+    max-inline-size: var(--layout-prose-max);
     margin: var(--space-s) 0 0;
   }
   
@@ -305,29 +303,13 @@ const sharedStart = (a: string, b: string) => {
     }
   }
   
-  .builds {
-    display: grid;
-    row-gap: var(--space-2xs);
-    max-inline-size: var(--layout-prose-max);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--size-small);
+  .build-name {
+    color: var(--fg);
+    text-decoration-color: var(--rule-color);
   }
   
-  .items + .builds {
-    margin-block-start: var(--space-s);
-  }
-  
-  .build {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-xs);
-    align-items: baseline;
-  }
-  
-  .build-line {
-    color: var(--fg-caption);
+  .build-name:hover {
+    text-decoration-color: var(--color-amber);
   }
   
   @media (width >= 64rem) {

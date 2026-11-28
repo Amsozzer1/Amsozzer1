@@ -28,7 +28,7 @@ export default class AgentView extends HTMLElement {
     const control = this.#part<HTMLTemplateElement>('switch-template').content.cloneNode(true);
     const panel = this.#part<HTMLTemplateElement>('agent-template').content.cloneNode(true);
     this.#part('fallback').replaceWith(control);
-    this.#part('stage').append(panel);
+    this.#part('agent-stage').append(panel);
 
     // Both panels take focus, as the ARIA tabs pattern asks when a panel may hold no control.
     const human = this.#part('human');
@@ -63,6 +63,10 @@ export default class AgentView extends HTMLElement {
 
   #select(reader: string | undefined) {
     if (!isReader(reader) || reader === this.dataset.reader) return;
+    // The page above the switch collapses or comes back, so the switch is held where it was
+    // pressed instead of jumping away from the pointer.
+    const tablist = this.#part('tab-person').parentElement;
+    const before = tablist?.getBoundingClientRect().top;
     this.dataset.reader = reader;
 
     for (const tab of this.#tabs()) {
@@ -75,6 +79,11 @@ export default class AgentView extends HTMLElement {
     this.#part('agent').hidden = reader !== 'agent';
     if (reader === 'agent') void this.#show();
     else this.#part('status').textContent = PERSON_STATUS;
+
+    const after = tablist?.getBoundingClientRect().top;
+    if (before !== undefined && after !== undefined) {
+      scrollBy({ top: after - before, behavior: 'instant' });
+    }
 
     // The address says which reader is showing, so a link to the agent's view opens on it.
     const url = new URL(location.href);

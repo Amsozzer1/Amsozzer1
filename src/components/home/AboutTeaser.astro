@@ -1,68 +1,44 @@
 ---
-import Band from '@src/components/Band.astro';
+import ClosingSection from '@src/components/home/ClosingSection.astro';
 ---
 
-<Band ground="paper" labelledby="about-label" class="about">
-  <div class="container inner">
-    <h2 class="label" id="about-label">About</h2>
-    <div>
-      <p class="prose">
-        I was born in the US, grew up in Pakistan, and came back at eighteen. I paid my way from
-        community college to Illinois with gas-station and busboy shifts. AMS-X came out of the
-        print shop I ran on the side.
-      </p>
-      <p class="more">
-        <a href="/about">The longer version</a>
-      </p>
-    </div>
-  </div>
-</Band>
+<ClosingSection id="about-label" label="About" class="about">
+  <p class="prose">
+    I was born in the US, grew up in Pakistan, and came back at eighteen. I paid my way from
+    community college to Illinois with gas-station and busboy shifts. AMS-X came out of the print
+    shop I ran on the side.
+  </p>
+  <p class="more">
+    <a href="/about">The longer version</a>
+  </p>
+</ClosingSection>
 
 <style>
+  /* The last section before the footer keeps a little air under it. */
   .about {
-    padding-block: var(--space-l) var(--space-3xl);
-  }
-  
-  .inner {
-    display: grid;
-    gap: var(--space-s);
-  }
-  
-  /* Lettered like the group labels in the work list above, so the left column reads as one. */
-  .label {
-    color: var(--fg);
-    font-family: var(--font-body);
-    font-size: var(--size-body);
-    font-weight: 600;
-    line-height: var(--leading-tight);
-    letter-spacing: normal;
+    padding-block-end: var(--space-xl);
   }
   
   .prose {
     color: var(--fg-body);
+    font-size: var(--size-small);
   }
   
   .more {
-    margin-block-start: var(--space-s);
+    margin-block-start: var(--space-2xs);
     font-size: var(--size-small);
   }
   
   .more a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+    color: var(--fg-secondary);
     text-decoration-color: var(--rule-color);
   }
   
   .more a:hover {
+    color: var(--fg);
     text-decoration-color: var(--color-amber);
-  }
-  
-  @media (width >= 64rem) {
-    .inner {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
-      column-gap: var(--space-2xl);
-    }
-  
-    .label {
-      padding-block-start: var(--space-3xs);
-    }
   }
 </style>
