@@ -64,7 +64,7 @@ const current = ({ href, section }: NavItem) => {
     letter-spacing: var(--tracking-label);
   }
   
-  /* Phones: contact only points at the footer, so it gives up its slot first. */
+  /* Five links with 44px targets need about 327px, so on 320px phones contact (it only points at the footer) gives up its slot. */
   .wide {
     display: none;
   }
@@ -98,7 +98,7 @@ const current = ({ href, section }: NavItem) => {
     color: var(--color-text);
   }
   
-  @media (width >= 30rem) {
+  @media (width >= 24rem) {
     .wide {
       display: list-item;
     }
