@@ -225,12 +225,24 @@ const aside = Astro.slots.has('aside');
   }
   
   .agent {
+    position: relative;
+    isolation: isolate;
     padding-block: var(--space-s) var(--space-m);
     border-block: var(--rule-row) solid var(--rule-color);
     color: var(--fg-body);
     font-family: var(--font-mono);
     font-size: var(--size-code);
     line-height: var(--leading-mono);
+  }
+  
+  /* The Markdown is a document, not a drawing, so it reads on clear paper: the grid stays behind the switch above it. The band clips the sides; the page around it says how far down to clear (--agent-view-bleed-end). */
+  .agent::before {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0 calc(-1 * var(--agent-view-bleed-end));
+    inset-inline: -100vmax;
+    background-color: var(--color-ground-paper);
+    content: '';
   }
   
   .request {

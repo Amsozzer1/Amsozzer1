@@ -1,4 +1,5 @@
 ---
+import FigLabel from '@src/components/projects/FigLabel.astro';
 import { facts } from '@src/data/facts';
 import { postPath } from '@src/data/routes';
 
@@ -32,9 +33,8 @@ const rows = [
 ---
 
 <figure class:list={['leak', className]}>
-  <figcaption class="caption">
-    <span class="fig">fig. {n}<span class="vh">: </span></span>
-    <span class="caption-text">Public Supabase repos with a table the anon key can read</span>
+  <figcaption class="fig-line">
+    <FigLabel n={n} />{' '}Public Supabase repos with a table the anon key can read
   </figcaption>
 
   <ul class="rows">
@@ -89,28 +89,17 @@ const rows = [
     row-gap: var(--space-m);
     max-inline-size: var(--layout-prose-max);
     margin: 0;
-    padding-block-start: var(--space-s);
-    border-block-start: var(--rule-row) solid var(--fg-caption);
   }
   
-  .caption {
-    display: grid;
-    row-gap: var(--space-3xs);
-    line-height: var(--leading-tight);
-  }
-  
-  .fig {
-    color: var(--fg-caption);
+  /* The line every figure on the site opens with: a hairline, the number in ink, the caption in grey. */
+  .fig-line {
+    margin-block-end: calc(-1 * var(--space-xs));
+    padding-block: var(--space-xs);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-secondary);
     font-size: var(--size-label);
+    line-height: var(--leading-tight);
     letter-spacing: var(--tracking-label);
-  }
-  
-  .caption-text {
-    color: var(--fg);
-    font-size: var(--size-small);
-    font-weight: 600;
-    letter-spacing: var(--tracking-small);
-    text-wrap: balance;
   }
   
   .rows {
@@ -139,17 +128,17 @@ const rows = [
     letter-spacing: var(--tracking-label);
   }
   
-  /* One weight for both shares. Its middle sits on the bar's middle, 28px down the drawing, at every size. */
+  /* Lettered like every number in a drawing: sans, regular, tabular. Its middle sits on the bar's middle, 28px down the drawing, at every size. */
   .share {
     align-self: start;
     margin-block-start: calc(var(--space-m) + var(--space-3xs) - 0.5lh);
     color: var(--fg);
-    font-family: var(--font-display);
-    font-size: var(--size-h3);
+    font-family: var(--font-body);
+    font-size: var(--size-h4);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
-    line-height: var(--leading-heading);
-    letter-spacing: var(--tracking-h3);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-h4);
   }
   
   .drawing {

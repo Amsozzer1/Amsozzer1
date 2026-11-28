@@ -26,6 +26,8 @@ export const site = {
   },
   school: {
     name: 'University of Illinois Urbana-Champaign',
+    short: 'UIUC',
+    field: 'CS',
     url: 'https://illinois.edu',
     wikidata: 'https://www.wikidata.org/wiki/Q457281',
   },
@@ -42,6 +44,8 @@ export const site = {
   locale: 'en_US',
   resumePdf: '/resume.pdf',
   analyticsToken: '4604d8b7c03d4752b27d5baed3752359',
+  // The core of resume.json's skills, in the words a recruiter searches for.
+  stack: ['TypeScript', 'React', 'Next.js', 'React Native', 'Node', 'Postgres', 'GCP'],
   knowsAbout: [
     'AI coding agents',
     'Claude Code',

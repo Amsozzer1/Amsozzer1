@@ -17,11 +17,11 @@ const posts = [
 
     <ul class="posts">
       {posts.map(post => <li class="post">
-        <p class="name">
+        <h3 class="name">
           <a class="post-link" href={postPath(post.id)}
             >{post.data.displayTitle ?? post.data.title}</a
           >
-        </p>
+        </h3>
         <p class="finding">{findings[post.id] ?? post.data.description}</p>
       </li>)}
     </ul>
@@ -103,11 +103,15 @@ const posts = [
     text-decoration-color: var(--color-amber);
   }
   
+  /* A heading in a list: its place says it is a link, so the underline waits for a pointer or focus. */
   .post-link {
+    text-decoration-line: none;
     text-decoration-color: var(--rule-color);
   }
   
-  .post-link:hover {
+  .post-link:hover,
+  .post-link:focus-visible {
+    text-decoration-line: underline;
     text-decoration-color: var(--color-amber);
   }
   

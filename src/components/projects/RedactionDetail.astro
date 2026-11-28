@@ -1,4 +1,7 @@
 ---
+import FigLabel from '@src/components/projects/FigLabel.astro';
+import { facts } from '@src/data/facts';
+
 interface Props {
   // Its label wherever it is drawn: a figure in a page's own order, or a lettered detail.
   kind?: 'fig.' | 'detail';
@@ -7,12 +10,28 @@ interface Props {
 }
 
 const { kind = 'detail', n = 'A', class: className } = Astro.props;
+const { attempts } = facts.pdfRedactor;
+const runs = attempts.reduce((total, attempt) => total + attempt.runs, 0);
+const passed = attempts.reduce(
+  (total, attempt) => total + (attempt.score > 0 ? attempt.runs : 0),
+  0,
+);
+// "Claude Code, Opus 5.5, max effort" reads as "Claude Code (Opus 5.5)".
+const agents = attempts
+  .map(({ agent }) => {
+    const [harness, model] = agent.split(', ');
+    return `${harness} (${model})`;
+  })
+  .join(' and ');
+const each = attempts.every(attempt => attempt.runs === attempts[0].runs)
+  ? `, ${attempts[0].runs} each`
+  : '';
 ---
 
 <figure class:list={['redaction', className]}>
-  <figcaption class="caption">
-    <span class="fig">{kind}&nbsp;{n}<span class="vh">: </span></span>
-    <span class="caption-text">The document that beat all six runs</span>
+  <figcaption class="fig-line">
+    <FigLabel kind={kind} n={n} />{' '}All {runs} agent runs passed their own tests and left this
+    name in the file
   </figcaption>
   <dl class="states">
     <div class="state">
@@ -33,41 +52,35 @@ const { kind = 'detail', n = 'A', class: className } = Astro.props;
     </div>
   </dl>
   <p class="note">
-    A print driver drew the name as vector outlines (this one is a stand-in). It isn’t text, so text
-    extraction, string search and render comparison all pass, and it is still in the file.
+    {passed} of {runs} runs passed the task: {agents}{each}. A print driver drew the name as vector
+    outlines (this one is a stand-in). It isn’t text, so text extraction, string search and render
+    comparison all pass, and it is still in the file.
   </p>
 </figure>
 
 <style>
+  /* A view on a drawing sheet sits on clear paper, so a hero's grid never runs through its marks. The padding hangs outside the column, so the text still lines up with the page. Every leader length below is measured in the name's own size, from Redaction Bold's outlines: 1000 units to the em, a 0.84 em baseline in a 1.08 line. */
   .redaction {
+    --name: var(--size-h3);
     --dot: calc(var(--space-3xs) + var(--rule-row));
+    --tracking-name: var(--tracking-h3);
   
     container: redaction / inline-size;
-    max-inline-size: var(--layout-prose-max);
-    margin: 0;
-    padding-block-start: var(--space-s);
-    border-block-start: var(--rule-row) solid var(--fg-caption);
+    max-inline-size: calc(var(--layout-prose-max) + 2 * var(--space-s));
+    margin: 0 calc(-1 * var(--space-s));
+    padding: var(--space-s);
+    background-color: var(--color-ground-paper);
   }
   
-  .caption {
-    display: grid;
-    row-gap: var(--space-3xs);
-    padding-block-end: var(--space-xs);
-    border-block-end: var(--rule-row) solid var(--rule-color);
-    line-height: var(--leading-tight);
-  }
-  
-  .fig {
-    color: var(--fg-caption);
+  /* The line every figure on the site opens with: a hairline, the number in ink, the caption in grey. */
+  .fig-line {
+    padding-block: var(--space-xs);
+    border-block: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-secondary);
     font-size: var(--size-label);
+    line-height: var(--leading-tight);
     letter-spacing: var(--tracking-label);
-  }
-  
-  .caption-text {
-    color: var(--fg);
-    font-size: var(--size-small);
-    font-weight: 600;
-    letter-spacing: var(--tracking-small);
+    text-wrap: balance;
   }
   
   /* Both states share the figure's columns, so the two names line up one over the other. */
@@ -96,10 +109,10 @@ const { kind = 'detail', n = 'A', class: className } = Astro.props;
   .specimen {
     margin: 0;
     font-family: var(--font-display);
-    font-size: var(--size-h3);
+    font-size: var(--name);
     font-weight: 700;
     line-height: var(--leading-heading);
-    letter-spacing: var(--tracking-h3);
+    letter-spacing: var(--tracking-name);
   }
   
   /* The box holds the same name in the same ink, so it covers exactly the footprint the name turns up in once the box is gone. */
@@ -115,24 +128,48 @@ const { kind = 'detail', n = 'A', class: className } = Astro.props;
     color: var(--color-text);
   }
   
-  /* Outlines, not text: the name is drawn the way the print driver left it. A border, not an outline, so the leader can start exactly on its edge. */
+  /* Outlines, not text: the name is drawn the way the print driver left it. */
   .revealed {
+    position: relative;
     border-style: dashed;
     border-color: var(--fg-caption);
     color: transparent;
     -webkit-text-stroke: var(--rule-row) var(--color-text);
   }
   
-  /* A leader from the dashed edge to what it is: a dot on the edge, a line, a gap, the words. Across on a wide figure, straight down on a narrow one. */
+  /* A leader from the name to what it is: a dot on a letter's outline, a line out through the dashed edge, a gap, the words. */
   .exposed {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
+  }
+  
+  .revealed::before,
+  .revealed::after {
+    position: absolute;
+    content: '';
+  }
+  
+  /* Across on a wide figure: the dot sits where the last e's crossbar meets its bowl, 0.27 em up from the baseline and 0.012 em in from where the name ends. */
+  .revealed::after {
+    inset-block-start: calc(0.57em - var(--dot) / 2);
+    inset-inline-end: calc(0.212em - var(--dot) / 2);
+    inline-size: var(--dot);
+    block-size: var(--dot);
+    border-radius: 50%;
+    background-color: var(--fg);
+  }
+  
+  .revealed::before {
+    inset-block-start: calc(0.57em - var(--rule-row) / 2);
+    inset-inline-end: calc(-1 * var(--space-l) - var(--rule-row));
+    inline-size: calc(var(--space-l) + 0.212em + var(--rule-row));
+    border-block-start: var(--rule-row) solid var(--fg);
   }
   
   .pointer {
-    position: relative;
     flex: none;
-    padding-inline-start: calc(var(--space-l) + var(--space-2xs));
+    margin-block-start: calc(var(--rule-row) + 0.57 * var(--name) - 0.5lh - 0.12em);
+    margin-inline-start: calc(var(--space-l) + var(--space-2xs));
     color: var(--fg);
     font-family: var(--font-body);
     font-size: var(--size-label);
@@ -142,29 +179,7 @@ const { kind = 'detail', n = 'A', class: className } = Astro.props;
     white-space: nowrap;
   }
   
-  .pointer::before,
-  .pointer::after {
-    position: absolute;
-    content: '';
-  }
-  
-  .pointer::before {
-    inset-block-start: 50%;
-    inset-inline-start: 0;
-    inline-size: var(--space-l);
-    border-block-start: var(--rule-row) solid var(--fg);
-  }
-  
-  .pointer::after {
-    inset-block-start: calc(50% - var(--dot) / 2 + var(--rule-row) / 2);
-    inset-inline-start: calc(var(--dot) / -2);
-    inline-size: var(--dot);
-    block-size: var(--dot);
-    border-radius: 50%;
-    background-color: var(--fg);
-  }
-  
-  @container redaction (width < 30rem) {
+  @container redaction (width < 28rem) {
     /* The name and the leader under it are taller than the label, so the label holds the name's line. */
     .state {
       align-items: baseline;
@@ -172,26 +187,26 @@ const { kind = 'detail', n = 'A', class: className } = Astro.props;
   
     .exposed {
       flex-direction: column;
-      align-items: flex-start;
     }
   
-    .pointer {
-      margin-inline-start: var(--space-s);
-      padding-block-start: calc(var(--space-m) + var(--space-2xs));
-      padding-inline-start: 0;
+    /* Down on a narrow one: the dot sits on the bottom of the J, 0.265 em into the letter, and the words start where the line stops. */
+    .revealed::after {
+      inset-block-start: calc(0.851em - var(--dot) / 2);
+      inset-inline: calc(0.465em - var(--dot) / 2) auto;
     }
   
-    .pointer::before {
-      inset-block-start: 0;
+    .revealed::before {
+      inset-block-start: 0.851em;
+      inset-inline: calc(0.465em - var(--rule-row) / 2) auto;
       inline-size: 0;
-      block-size: var(--space-m);
+      block-size: calc(1.08em - 0.851em + var(--rule-row) + var(--space-m));
       border-block-start: 0;
       border-inline-start: var(--rule-row) solid var(--fg);
     }
   
-    .pointer::after {
-      inset-block-start: calc(var(--dot) / -2);
-      inset-inline-start: calc(var(--rule-row) / 2 - var(--dot) / 2);
+    .pointer {
+      margin-block-start: var(--space-m);
+      margin-inline-start: calc(var(--rule-row) / 2 + 0.465 * var(--name));
     }
   }
   
@@ -203,11 +218,11 @@ const { kind = 'detail', n = 'A', class: className } = Astro.props;
   }
   
   @media (forced-colors: active) {
-    .pointer::before {
+    .revealed::before {
       border-color: canvastext;
     }
   
-    .pointer::after {
+    .revealed::after {
       background-color: canvastext;
     }
   }

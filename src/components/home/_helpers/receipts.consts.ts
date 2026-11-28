@@ -8,13 +8,13 @@ interface Receipt {
   code?: string;
   links?: { label: string; href: string }[];
   // A drawing set under the line, numbered in the order the page reads.
-  figure?: { kind: 'redaction' | 'leak'; n: number };
+  figure?: { kind: 'production' | 'leak'; n: number };
   example?: Example;
 }
 
 // A real run, copied from the tool's output, drawn as a detail under the line that describes it.
 interface Example {
-  label: string;
+  n: number;
   caption: string;
   before: string;
   after: string;
@@ -31,8 +31,6 @@ interface Build {
 
 interface Group {
   label: string;
-  // Context the whole group shares, set under its label so no item has to repeat it.
-  note?: string;
   receipts: Receipt[];
   builds?: Build[];
 }
@@ -45,6 +43,7 @@ const runs = pdfRedactor.attempts.reduce((total, attempt) => total + attempt.run
 const [few] = plusweb.throughput;
 const count = (value: number) => value.toLocaleString('en-US');
 
+// The hero's redaction drawing is fig. 1; the figures below follow in the order the page reads.
 export const groups: Group[] = [
   {
     label: 'In production',
@@ -52,7 +51,8 @@ export const groups: Group[] = [
       {
         name: 'Insurance platform',
         href: '/experience#insurance',
-        line: `I was the only engineer on it. The carrier was dropping our policy photos without an error, and I proved it by calling its endpoints and pulling the images back empty. Jobs now check every policy each night and resubmit what it dropped. They caught about ${brokenPolicies} broken policies out of roughly ${policiesChecked} (fig.\u00a01).`,
+        line: `I was the only engineer on it. The carrier was dropping our policy photos without an error, and I proved it by calling its endpoints and pulling the images back empty. Jobs now check every policy each night and resubmit what it dropped. They caught about ${brokenPolicies} broken policies out of roughly ${policiesChecked} (fig.\u00a02).`,
+        figure: { kind: 'production', n: 2 },
       },
       {
         name: 'Education sign-on',
@@ -72,14 +72,13 @@ export const groups: Group[] = [
       {
         name: 'pdf-redactor',
         href: '/projects/pdf-redactor',
-        line: `Submitted to Terminal-Bench 3. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) each tested their own redactor, got a clean result and stopped with names still recoverable (fig.\u00a02). All ${runs} runs scored 0.`,
+        line: `Submitted to Terminal-Bench 3, under review. The agent writes a redactor for court filings and is graded on ${pdfRedactor.documents} hidden documents, where one miss fails the run. All ${runs} runs scored 0, each with its own tests passing (fig.\u00a01).`,
         links: [
           {
             label: 'write-up',
             href: '/writing/writing-a-terminal-bench-task-frontier-agents-could-not-pass',
           },
         ],
-        figure: { kind: 'redaction', n: 2 },
       },
     ],
   },
@@ -105,7 +104,7 @@ export const groups: Group[] = [
         // From running firediff on the users rules in its own test corpus (corpus/trap-01), with
         // only the read line changed. These are the three lines it reported as gained.
         example: {
-          label: 'fig.\u00a04',
+          n: 4,
           caption: 'One line changed in the users rules',
           before: 'allow read: if isOwner(uid);',
           after: 'allow read: if isSignedIn();',
@@ -117,33 +116,12 @@ export const groups: Group[] = [
           ],
         },
       },
+    ],
+    builds: [
       {
         name: 'php2shell-repo-audit',
         href: '/writing/finding-the-php-versions-that-need-the-php2shell-fix',
-        line: 'Finds where a repo sets its PHP version and tells you which ones still need the php2shell fix. I had it out within days of the CVEs.',
-        links: [{ label: 'github', href: 'https://github.com/Amsozzer1/php2shell-repo-audit' }],
-      },
-    ],
-  },
-  {
-    label: 'One-day prototypes',
-    note: 'Specs I wrote, each built with Claude Code in a day.',
-    receipts: [],
-    builds: [
-      {
-        name: 'Emberlink',
-        href: '/projects/emberlink',
-        line: 'robot video that sends less when the radio degrades',
-      },
-      {
-        name: 'Holdfast',
-        href: '/projects/holdfast',
-        line: 'drone-video tracking that keeps IDs through blackouts',
-      },
-      {
-        name: 'Seamline',
-        href: '/projects/seamline',
-        line: 'one Rust core checking weld plans in browser and server',
+        line: 'lists where a repo sets its PHP version and which still need the php2shell fix',
       },
     ],
   },
