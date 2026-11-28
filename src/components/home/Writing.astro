@@ -1,0 +1,147 @@
+---
+import Band from '@src/components/Band.astro';
+import FormattedDate from '@src/components/pages/FormattedDate.astro';
+import { findings, latest } from '@src/components/home/_helpers/writing.consts';
+import { getPosts } from '@src/data/posts';
+import { postPath } from '@src/data/routes';
+
+const posts = (await getPosts()).slice(0, latest);
+---
+
+{posts.length > 0 && <Band ground="paper" labelledby="writing-title" class="writing">
+  <div class="container">
+    <h2 id="writing-title" class="title">Writing</h2>
+
+    <ul class="posts">
+      {posts.map(post => <li class="post">
+        <p class="name"><a class="post-link" href={postPath(post.id)}>{post.data.title}</a></p>
+        <p class="date"><FormattedDate date={post.data.pubDate} /></p>
+        <p class="finding">{findings[post.id] ?? post.data.description}</p>
+      </li>)}
+    </ul>
+
+    <div class="foot">
+      <ul class="more">
+        <li><a href="/writing">All writing</a></li>
+        <li><a href="/feed.xml">RSS feed</a></li>
+      </ul>
+    </div>
+  </div>
+</Band>}
+
+<style>
+  .writing {
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  
+  .title {
+    font-size: var(--size-h3);
+    letter-spacing: var(--tracking-h3);
+  }
+  
+  .posts {
+    display: grid;
+    row-gap: var(--space-l);
+    margin-block-start: var(--space-l);
+    padding-block: var(--space-m) var(--space-l);
+    padding-inline: 0;
+    border-block: var(--rule-row) solid var(--rule-color);
+    list-style: none;
+  }
+  
+  /* Title first in the source, so the list reads by name; the date sits beside it on wide screens. */
+  .post {
+    display: grid;
+    row-gap: var(--space-2xs);
+  }
+  
+  .name,
+  .finding {
+    max-inline-size: var(--layout-prose-max);
+  }
+  
+  .name {
+    font-family: var(--font-display);
+    font-size: var(--size-h4);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-h4);
+    text-wrap: balance;
+  }
+  
+  .date {
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+    font-variant-numeric: tabular-nums;
+  }
+  
+  .finding {
+    color: var(--fg-body);
+    font-size: var(--size-small);
+  }
+  
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-l);
+    margin-block-start: var(--space-s);
+    padding: 0;
+    font-size: var(--size-small);
+    list-style: none;
+  }
+  
+  .more a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+    color: var(--fg-secondary);
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .more a:hover {
+    color: var(--fg);
+    text-decoration-color: var(--color-amber);
+  }
+  
+  .post-link {
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .post-link:hover {
+    text-decoration-color: var(--color-amber);
+  }
+  
+  @media (width >= 64rem) {
+    .post,
+    .foot {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
+      column-gap: var(--space-2xl);
+    }
+  
+    .post {
+      grid-template-areas:
+        'date name'
+        '. finding';
+    }
+  
+    .name {
+      grid-area: name;
+    }
+  
+    .finding {
+      grid-area: finding;
+    }
+  
+    .date {
+      grid-area: date;
+      padding-block-start: var(--space-3xs);
+    }
+  
+    .more {
+      grid-column: 2;
+    }
+  }
+</style>

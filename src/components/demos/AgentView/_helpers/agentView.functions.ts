@@ -15,6 +15,32 @@ export const headerLines = (headers: Headers) =>
     })
     .join('\n');
 
+export interface TwinParts {
+  frontmatter?: string;
+  fields: string[];
+  body: string;
+}
+
+// The YAML block at the top is what an agent indexes and a person skims past, so it is split off
+// to be folded, not dropped.
+export const splitTwin = (text: string): TwinParts => {
+  const match = /^---\n([\s\S]*?)\n---\n/.exec(text);
+  if (!match) return { fields: [], body: text.trim() };
+  return {
+    frontmatter: match[0].trimEnd(),
+    fields: match[1].split('\n').flatMap(line => /^([\w-]+):/.exec(line)?.[1] ?? []),
+    body: text.slice(match[0].length).trim(),
+  };
+};
+
+export interface TwinLine {
+  text: string;
+  heading: boolean;
+}
+
+export const twinLines = (body: string): TwinLine[] =>
+  body.split('\n').map(text => ({ text, heading: /^\s*#{1,6} /.test(text) }));
+
 // Arrow keys wrap, Home and End jump, as the ARIA tabs pattern expects.
 export const tabAfterKey = (key: string, index: number, count: number) => {
   if (key === 'ArrowRight') return (index + 1) % count;

@@ -238,6 +238,9 @@ export const facts = {
   // not of all 1,000 sampled.
   supabaseStudy: { repos: 1_000, everReadable: '18.8%', stillReadable: '10.9%' },
 
+  // From the php2shell post: declarations labeled by hand across the corpus before the tool ran.
+  php2shell: { repos: 10, declarations: 112, unproven: 111 },
+
   experience: {
     since: 2024,
     roles: 4,

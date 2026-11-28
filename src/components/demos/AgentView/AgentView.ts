@@ -1,12 +1,17 @@
 import { PARAM } from '@src/components/demos/AgentView/_helpers/agentView.consts';
 import {
   isReader,
+  splitTwin,
   tabAfterKey,
+  twinLines,
 } from '@src/components/demos/AgentView/_helpers/agentView.functions';
 import { fetchTwin, type Twin } from '@src/components/demos/AgentView/_helpers/agentView.resolvers';
 
+const PERSON_STATUS = 'Showing the page as a person reads it.';
+
 export default class AgentView extends HTMLElement {
   #twin?: Promise<Twin>;
+  #shown?: string;
 
   #part<T extends Element = HTMLElement>(name: string) {
     const element = this.querySelector<T>(`[data-av="${name}"]`);
@@ -23,12 +28,13 @@ export default class AgentView extends HTMLElement {
     const panel = this.#part<HTMLTemplateElement>('agent-template').content.cloneNode(true);
     this.#part('fallback').replaceWith(control);
     this.#part('stage').append(panel);
-    // The agent's text scrolls inside the panel, so the panel itself takes focus to be scrolled.
-    this.#part('agent').tabIndex = 0;
 
+    // Both panels take focus, as the ARIA tabs pattern asks when a panel may hold no control.
     const human = this.#part('human');
     human.setAttribute('role', 'tabpanel');
     human.setAttribute('aria-labelledby', this.#part('tab-person').id);
+    human.tabIndex = 0;
+    this.#part('agent').tabIndex = 0;
 
     for (const tab of this.#tabs()) {
       tab.addEventListener('click', () => this.#select(tab.dataset.reader));
@@ -64,8 +70,10 @@ export default class AgentView extends HTMLElement {
       tab.tabIndex = selected ? 0 : -1;
     }
 
+    this.#part('human').hidden = reader === 'agent';
     this.#part('agent').hidden = reader !== 'agent';
     if (reader === 'agent') void this.#show();
+    else this.#part('status').textContent = PERSON_STATUS;
 
     // The address says which reader is showing, so a link to the agent's view opens on it.
     const url = new URL(location.href);
@@ -79,29 +87,53 @@ export default class AgentView extends HTMLElement {
     return this.#twin;
   }
 
+  #render(twin: Twin) {
+    const { frontmatter, fields, body } = splitTwin(twin.body);
+    if (!body) throw new Error('empty twin');
+
+    this.#part('headers').textContent = twin.headers;
+
+    const folded = this.#part('frontmatter');
+    folded.hidden = !frontmatter;
+    if (frontmatter) {
+      this.#part('frontmatter-fields').textContent = `(${fields.join(', ')})`;
+      this.#part('frontmatter-text').textContent = frontmatter;
+    }
+
+    const lines = twinLines(body).flatMap(({ text, heading }, index) => {
+      const line: Node = heading
+        ? Object.assign(document.createElement('span'), { className: 'heading', textContent: text })
+        : document.createTextNode(text);
+      return index === 0 ? [line] : [document.createTextNode('\n'), line];
+    });
+    this.#part('body').replaceChildren(...lines);
+    this.#part('response').hidden = false;
+  }
+
   async #show() {
-    const body = this.#part('body');
-    if (body.textContent) return;
+    const status = this.#part('status');
+    if (this.#shown) {
+      status.textContent = this.#shown;
+      return;
+    }
 
     const loading = this.#part('loading');
     const failed = this.#part('failed');
-    const status = this.#part('status');
     loading.hidden = false;
     failed.hidden = true;
 
     try {
       const twin = await this.#load();
-      if (!twin.body.trim()) throw new Error('empty twin');
-      this.#part('headers').textContent = twin.headers;
-      body.textContent = twin.body;
-      this.#part('response').hidden = false;
-      status.textContent = twin.negotiated
+      this.#render(twin);
+      this.#shown = twin.negotiated
         ? 'Showing what this page returns for Accept: text/markdown.'
-        : 'Showing index.md, the Markdown copy of this page.';
+        : `Showing ${this.dataset.twin ?? 'the Markdown copy'}, the Markdown copy of this page.`;
+      // A switch back while the request was out has already said what is showing.
+      if (this.dataset.reader === 'agent') status.textContent = this.#shown;
     } catch {
       this.#twin = undefined;
       failed.hidden = false;
-      status.textContent = 'The Markdown did not load.';
+      if (this.dataset.reader === 'agent') status.textContent = 'The Markdown did not load.';
     } finally {
       loading.hidden = true;
     }
