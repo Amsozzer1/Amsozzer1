@@ -20,17 +20,19 @@ const shifts = [
   },
   {
     before: 'a store that existed only as Figma designs',
-    after: 'a React Native app in the App Store, built on my own',
+    after: 'a React Native app in the App Store, on my own',
   },
 ];
 ---
 
 <div class:list={['through-line', className]} {...rest}>
-  <p class="label">before and after <span class="meta">FYCLabs and Holiday Channel</span></p>
+  <p class="label">
+    the problem, and what I built <span class="meta">FYCLabs and Holiday Channel</span>
+  </p>
   <ul class="shifts">
     {shifts.map(({ before, after }) => <li class="shift">
       <span class="before">{before}</span>
-      <span class="arrow" aria-hidden="true">→</span><span class="vh">became</span>
+      <span class="arrow" aria-hidden="true">→</span><span class="vh">so I built</span>
       <span class="after">{after}</span>
     </li>)}
   </ul>

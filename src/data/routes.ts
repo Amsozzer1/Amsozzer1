@@ -20,7 +20,7 @@ export const routes = {
     name: 'Home',
     title: 'Ahmed Sozzer · Full-Stack Engineer · Austin, TX',
     description:
-      'Full-stack engineer in Austin. Coding agents write a lot of my code. I build the checks that catch their mistakes, then ship the work to production.',
+      'Full-stack engineer in Austin. I ship startup products to production and build the checks that catch where agent-written code breaks.',
     schema: 'ProfilePage',
     card: {
       kicker: 'austin, tx',
@@ -91,7 +91,7 @@ export const routes = {
     name: 'Emberlink',
     title: 'Emberlink \u00b7 a robot video link for bad radio \u00b7 Ahmed Sozzer',
     description:
-      'A one-day build with Claude Code: thermal video from a robot that sends less when the radio degrades, instead of falling behind. Alerts go first.',
+      'A one-day build with Claude Code: live video from a robot that sends less when the radio degrades, instead of falling behind. Alerts go first.',
     schema: 'WebPage',
     card: {
       kicker: '05 · emberlink',
