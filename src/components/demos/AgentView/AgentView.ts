@@ -100,11 +100,13 @@ export default class AgentView extends HTMLElement {
       this.#part('frontmatter-text').textContent = frontmatter;
     }
 
-    const lines = twinLines(body).flatMap(({ text, heading }, index) => {
-      const line: Node = heading
-        ? Object.assign(document.createElement('span'), { className: 'heading', textContent: text })
-        : document.createTextNode(text);
-      return index === 0 ? [line] : [document.createTextNode('\n'), line];
+    const span = (className: string, textContent: string) =>
+      Object.assign(document.createElement('span'), { className, textContent });
+    const lines = twinLines(body).map(({ hang, text, heading }) => {
+      const line = span(heading ? 'line heading' : 'line', '');
+      if (hang) line.append(span('hang', hang));
+      line.append(span('text', text));
+      return line;
     });
     this.#part('body').replaceChildren(...lines);
     this.#part('response').hidden = false;

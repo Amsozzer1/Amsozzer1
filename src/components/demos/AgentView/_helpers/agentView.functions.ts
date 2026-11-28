@@ -34,12 +34,19 @@ export const splitTwin = (text: string): TwinParts => {
 };
 
 export interface TwinLine {
+  // Indent and list marker, kept apart so a wrapped item lines up under its own text.
+  hang: string;
   text: string;
   heading: boolean;
 }
 
+const HANG = /^(\s*(?:(?:[-*+>]|\d+\.)\s+)?)(.*)$/;
+
 export const twinLines = (body: string): TwinLine[] =>
-  body.split('\n').map(text => ({ text, heading: /^\s*#{1,6} /.test(text) }));
+  body.split('\n').map(line => {
+    const [, hang = '', text = line] = HANG.exec(line) ?? [];
+    return { hang, text, heading: /^\s*#{1,6} /.test(line) };
+  });
 
 // Arrow keys wrap, Home and End jump, as the ARIA tabs pattern expects.
 export const tabAfterKey = (key: string, index: number, count: number) => {

@@ -10,24 +10,12 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     <h2 id="receipts-title" class="title">Work I can point to</h2>
 
     <div class="groups">
-      {groups.map(({ label, cases, receipts }) => <section
+      {groups.map(({ label, receipts, builds }) => <section
         class="group"
         aria-labelledby={`receipts-${slug(label)}`}
       >
         <h3 class="label" id={`receipts-${slug(label)}`}>{label}</h3>
         <ul class="items">
-          {cases?.map(({ name, href, role, beats }) => <li class="item">
-            <p class="head">
-              <a class="name" href={href}>{name}</a><span class="vh">. </span>
-              <span class="role">{role}</span>
-            </p>
-            <ul class="beats">
-              {beats.map(beat => <li class="beat">
-                <span class="beat-label">{beat.label}<span class="vh">: </span></span>
-                <span class="line">{beat.text}</span>
-              </li>)}
-            </ul>
-          </li>)}
           {receipts.map(({ name, href, line, code, links }) => <li class="item">
             <p class="head"><a class="name" href={href}>{name}</a></p>
             <p class="line">
@@ -46,6 +34,15 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
               ))}
             </p>
           </li>)}
+          {builds && <li class="item">
+            <p class="line">{builds.line}</p>
+            <ul class="builds">
+              {builds.items.map(build => <li class="build">
+                <a class="build-name" href={build.href}>{build.name}</a><span class="vh">, </span>
+                <span class="build-line">{build.line}</span>
+              </li>)}
+            </ul>
+          </li>}
         </ul>
       </section>)}
     </div>
@@ -75,14 +72,12 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
-  /* Four grays, darkest first: the name, the line, the links inside it, the labels around it. */
-  .label,
-  .beat-label,
-  .role {
-    color: var(--fg-caption);
+  /* Four grays, darkest first: name, group label (heavier, so it survives a squint), line, links. */
+  .label {
+    color: var(--fg-secondary);
     font-family: var(--font-body);
     font-size: var(--size-label);
-    font-weight: 400;
+    font-weight: 600;
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-label);
   }
@@ -107,16 +102,35 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     align-items: baseline;
   }
   
+  /* The hit area reaches a full touch target without pushing the rows apart. */
+  .name,
+  .build-name {
+    position: relative;
+    display: inline-block;
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .name::after,
+  .build-name::after {
+    position: absolute;
+    inset: calc((100% - var(--layout-target-min)) / 2) 0;
+    content: '';
+  }
+  
   .name {
     font-family: var(--font-display);
     font-size: var(--size-h4);
     font-weight: 700;
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-h4);
-    text-decoration-color: var(--rule-color);
   }
   
-  .name:hover {
+  .build-name {
+    font-weight: 600;
+  }
+  
+  .name:hover,
+  .build-name:hover {
     text-decoration-color: var(--color-amber);
   }
   
@@ -140,28 +154,25 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     text-decoration-color: var(--color-amber);
   }
   
-  /* Three short beats down one hairline, so the case scans before it reads. */
-  .beats {
+  .builds {
     display: grid;
-    row-gap: var(--space-xs);
+    row-gap: var(--space-2xs);
     max-inline-size: var(--layout-prose-max);
-    margin: var(--space-3xs) 0 0;
-    padding: 0 0 0 var(--space-s);
+    margin: 0;
+    padding: 0;
     list-style: none;
-    border-inline-start: var(--rule-row) solid var(--rule-color);
+    font-size: var(--size-small);
   }
   
-  .beat {
-    display: grid;
-    row-gap: var(--space-3xs);
+  .build {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-xs);
+    align-items: baseline;
   }
   
-  @media (width >= 48rem) {
-    .beat {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-      column-gap: var(--space-m);
-      align-items: baseline;
-    }
+  .build-line {
+    color: var(--fg-caption);
   }
   
   @media (width >= 64rem) {

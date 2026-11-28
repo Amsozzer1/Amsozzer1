@@ -9,18 +9,16 @@ interface Receipt {
   links?: { label: string; href: string }[];
 }
 
-// A case told in three beats instead of one line, for the claim the hero makes.
-interface Case {
-  name: string;
-  href: string;
-  role: string;
-  beats: { label: string; text: string }[];
+// Small builds that share one sentence of context instead of a line each.
+interface Builds {
+  line: string;
+  items: { name: string; href: string; line: string }[];
 }
 
 interface Group {
   label: string;
-  cases?: Case[];
   receipts: Receipt[];
+  builds?: Builds;
 }
 
 const { pdfRedactor, supabaseStudy, plusweb } = facts;
@@ -33,32 +31,16 @@ const count = (value: number) => value.toLocaleString('en-US');
 export const groups: Group[] = [
   {
     label: 'In production',
-    cases: [
+    receipts: [
       {
         name: 'Insurance platform',
         href: '/experience#insurance',
-        role: 'I was the only engineer on it.',
-        beats: [
-          {
-            label: 'At stake',
-            text: 'Policies whose photos had gone missing at the carrier, with nothing on our side to say so.',
-          },
-          {
-            label: 'What I found',
-            text: 'I called its endpoints directly and pulled the images back. Most were empty, so the carrier was dropping our photos without an error.',
-          },
-          {
-            label: 'Every night now',
-            text: `Jobs re-check every policy against the carrier and resubmit what it dropped. They caught about ${brokenPolicies} broken policies out of roughly ${policiesChecked}.`,
-          },
-        ],
+        line: `I was the only engineer on it. The carrier was dropping our policy photos without an error, and I proved it by calling its endpoints and pulling the images back empty. Jobs now check every policy each night and resubmit what it dropped. They caught about ${brokenPolicies} broken policies out of roughly ${policiesChecked}.`,
       },
-    ],
-    receipts: [
       {
         name: 'Education sign-on',
         href: '/experience#sign-on',
-        line: `One login for ${newPortals} new and ${legacyPortals} legacy portals, used by ${count(dailyUsers)}+ people a day.`,
+        line: `One login across ${newPortals} new and ${legacyPortals} legacy portals, used by ${count(dailyUsers)}+ people a day. A separate app checks each token and whether that person can open that portal. I put the new portals on one deployment instead of a repo each.`,
       },
     ],
   },
@@ -79,12 +61,12 @@ export const groups: Group[] = [
     ],
   },
   {
-    label: 'A leak I measured, and the checks I built',
+    label: 'Checks I built',
     receipts: [
       {
         name: 'Open Supabase tables',
         href: '/writing/how-often-public-supabase-repos-leave-a-table-readable',
-        line: `I replayed the migrations of ${count(supabaseStudy.repos)} public Supabase repos. ${supabaseStudy.everReadable} of the ones that ran left a table readable with the anon key, and I wrote to the owners before publishing.`,
+        line: `Where the first check came from. I replayed the migrations of ${count(supabaseStudy.repos)} public Supabase repos: ${supabaseStudy.everReadable} of the ${supabaseStudy.replayed} that replayed had a table the anon key could read at some point, and ${supabaseStudy.stillReadable} of the ${supabaseStudy.latestReplayed} whose latest commit replayed still do.`,
       },
       {
         name: 'Lintel',
@@ -102,10 +84,34 @@ export const groups: Group[] = [
       {
         name: 'php2shell-repo-audit',
         href: '/writing/finding-the-php-versions-that-need-the-php2shell-fix',
-        line: 'An inventory of every PHP version a repo declares, and which ones need the php2shell fix. Out within days of the CVEs.',
+        line: 'Finds every place a repo sets its PHP version and tells you which ones still need the php2shell fix. I had it out within days of the CVEs.',
         links: [{ label: 'github', href: 'https://github.com/Amsozzer1/php2shell-repo-audit' }],
       },
     ],
+  },
+  {
+    label: 'One-day prototypes',
+    receipts: [],
+    builds: {
+      line: 'My spec, built with Claude Code.',
+      items: [
+        {
+          name: 'Emberlink',
+          href: '/projects/emberlink',
+          line: 'robot video that sends less when the radio degrades',
+        },
+        {
+          name: 'Holdfast',
+          href: '/projects/holdfast',
+          line: 'a drone-video tracker that keeps IDs through blackouts and frozen frames',
+        },
+        {
+          name: 'Seamline',
+          href: '/projects/seamline',
+          line: 'one Rust core checking weld plans in the browser and the server',
+        },
+      ],
+    },
   },
   {
     label: 'Further down the stack',
