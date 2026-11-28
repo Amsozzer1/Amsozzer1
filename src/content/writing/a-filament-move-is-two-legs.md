@@ -1,13 +1,14 @@
 ---
 title: 'One ESP32, eight spools, two legs per filament move'
-description: 'ESP32 firmware for eight filament spools on a Bambu Lab printer over MQTT: two sensors per move, a shared TMC2209 step bus, and why unloading needs both.'
+description: 'ESP32 firmware written for eight filament spools on a Bambu Lab printer over MQTT: two sensors per move, a shared TMC2209 step bus, and why unloading needs both.'
 pubDate: 2026-09-27
 tags: ['esp32', 'firmware', 'cpp', '3d-printing', 'bambu-lab', 'mqtt', 'platformio']
 ---
 
 A Bambu Lab printer will run one spool at a time from its external feed. [AMS-X](/projects/ams-x) is the box
-that decides which spool that is: eight modules, each with a stepper and a filament sensor, and a
-server that tells them when to swap. [The protocol side I wrote up
+that decides which spool that is. It's designed for eight modules, each with a stepper and a
+filament sensor, plus a server that tells them when to swap. Four of the motors turn on my desk so
+far, and none are mounted yet. [The protocol side I wrote up
 already](/writing/driving-a-bambu-lab-printer-over-mqtt). This post is the firmware.
 
 Feeding filament sounds like one operation. You turn the motor until the filament arrives. It
@@ -57,7 +58,7 @@ or the wrong module engaged. One timeout, five causes, and me walking over to lo
 
 ## Keeping MQTT alive while a stepper runs
 
-One ESP32 runs all eight modules and the MQTT connection. A load takes seconds. If the move
+One ESP32 is meant to run all eight modules and the MQTT connection. A load takes seconds. If the move
 blocked, the connection would go quiet for the length of it, the broker would time out the
 keep-alive, and the server would lose the board mid-swap.
 

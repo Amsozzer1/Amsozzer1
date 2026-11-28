@@ -1,0 +1,49 @@
+---
+interface Props {
+  items: string[];
+  class?: string;
+}
+
+const { items, class: className, ...rest } = Astro.props;
+---
+
+<div class:list={['tech', className]} {...rest}>
+  <ul class="list">
+    {items.map(item => <li class="item">{item}</li>)}
+  </ul>
+</div>
+
+<style>
+  /* Every item carries its dot in front. The list starts one dot-width left of the box and the box clips that strip, so the first item on each line loses its dot and no dot is left hanging at a wrap. */
+  .tech {
+    --tech-sep: var(--space-m);
+  
+    overflow-x: clip;
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: var(--space-3xs);
+    margin: 0;
+    margin-inline-start: calc(var(--tech-sep) * -1);
+    padding: 0;
+    list-style: none;
+  }
+  
+  .item {
+    white-space: nowrap;
+  }
+  
+  .item::before {
+    content: '·' / '';
+    display: inline-block;
+    inline-size: var(--tech-sep);
+    color: var(--rule-color);
+    text-align: center;
+  }
+</style>

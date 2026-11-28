@@ -12,7 +12,7 @@ a while it was on one.
 It runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) now,
 because I wanted three things a static host can't do:
 
-- per-company tracking links, where `/r/stripe` records a visit and redirects
+- short links that count visits, where `/r/gh`, the link on my GitHub profile, records a visit and redirects
 - content negotiation, so an agent asking for `text/markdown` gets markdown instead of HTML
 - response headers that depend on the request, not just on the path
 
@@ -44,7 +44,7 @@ has a reason to see:
 ]
 ```
 
-That's the documents and the tracking links. The `.md` files, the fonts, the résumé PDF and the WebAssembly module
+That's the documents and the short links. The `.md` files, the fonts, the résumé PDF and the WebAssembly module
 are all served straight from the asset host and the Worker never knows they were requested.
 
 The cost is that the list is now a thing you can forget to update. I deleted a page and left its
@@ -91,7 +91,7 @@ asset host disagree, every page view costs a redirect and every document has two
 
 ## Write to D1 after you have answered
 
-The tracking links insert a row and redirect. The naive version makes the visitor wait for a
+The short links insert a row and redirect. The naive version makes the visitor wait for a
 database write before they get their redirect:
 
 ```ts
@@ -112,7 +112,7 @@ return new Response(null, {
 
 Two other things in those five lines. Every slug redirects to `/` and nothing else, ever, which means the endpoint cannot be turned into
 an open redirect no matter what somebody puts in the path. And `no-store` plus `noindex` keep it
-out of caches and out of search results, because once a search engine indexes a tracking URL, its
+out of caches and out of search results, because once a search engine indexes a short link, its
 visit count stops telling you anything.
 
 ## Serving markdown through content negotiation

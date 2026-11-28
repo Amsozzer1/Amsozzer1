@@ -1,8 +1,8 @@
 ---
 import Band from '@src/components/Band.astro';
-import StackList from '@src/components/StackList.astro';
 import BeatKicker from '@src/components/experience/BeatKicker.astro';
 import SameJobStories from '@src/components/experience/SameJobStories.astro';
+import TechList from '@src/components/experience/TechList.astro';
 import { alsoAtFyclabs, tracks } from '@src/components/experience/_helpers/fyclabsBeat.consts';
 import type resume from '@src/data/resume.json';
 
@@ -15,18 +15,13 @@ const { job, number } = Astro.props;
 const id = `job-${number}`;
 const focus = job.summary ? `. ${job.summary}` : '';
 
-// The stack line for each track is the one on the résumé, so the two cannot drift.
-const stackOf = (name: string) => job.tracks?.find(track => track.name === name)?.stack ?? '';
-
-const stack = [
-  'Next.js',
-  'React',
-  'TypeScript',
-  'PostgreSQL + Prisma',
-  'GCP',
-  'React Native',
-  'REST & webhooks',
-];
+// The stack line for each track is the one on the résumé, so the two cannot drift. The résumé
+// spells apostrophes straight; the page sets them curly.
+const stackOf = (name: string) =>
+  job.tracks
+    ?.find(track => track.name === name.replaceAll('’', "'"))
+    ?.stack.split(', ')
+    .filter(Boolean) ?? [];
 ---
 
 <section class="job" aria-labelledby={id}>
@@ -43,14 +38,13 @@ const stack = [
           <h2 id={id} class="company">{job.name}</h2>
           <p class="position">{job.position}{focus}</p>
         </hgroup>
-        <StackList items={stack} class="stack" />
       </div>
 
       <div class="body">
         {tracks.map(track => <section class="track" aria-labelledby={track.id}>
           <div class="track-head">
             <h3 id={track.id} class="track-name">{track.name}</h3>
-            <p class="track-stack">{stackOf(track.name)}</p>
+            <TechList items={stackOf(track.name)} class="track-stack" />
           </div>
           <div class="track-body">
             {track.heading && <h4 class="track-heading">{track.heading}</h4>}
@@ -110,12 +104,8 @@ const stack = [
     font-size: var(--size-h4);
   }
   
-  .track-stack {
-    margin-block-start: var(--space-3xs);
-    color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono-small);
-    line-height: var(--leading-mono);
+  .track-name + :global(.track-stack) {
+    margin-block-start: var(--space-2xs);
   }
   
   .track-heading {
@@ -133,18 +123,6 @@ const stack = [
   }
   
   @media (width >= 64rem) {
-    .head {
-      grid-template-columns: minmax(0, 1fr) auto;
-      column-gap: var(--space-xl);
-      align-items: end;
-    }
-  
-    .stack {
-      justify-content: flex-end;
-      max-inline-size: calc(var(--space-4xl) * 2);
-      text-align: end;
-    }
-  
     .track {
       display: grid;
       grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);

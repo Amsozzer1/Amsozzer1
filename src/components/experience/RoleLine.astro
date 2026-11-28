@@ -1,5 +1,5 @@
 ---
-import StackList from '@src/components/StackList.astro';
+import TechList from '@src/components/experience/TechList.astro';
 
 interface Props {
   position: string;
@@ -17,20 +17,19 @@ const { position, company, stack, class: className, ...rest } = Astro.props;
     <span class="sep" aria-hidden="true">·</span><span class="vh">{' at '}</span>
     <span>{company}</span>
   </p>
-  <span class="sep" aria-hidden="true">·</span>
-  <StackList items={stack} />
+  <TechList items={stack} />
 </div>
 
 <style>
-  /* Phone: position, company and stack each take a line. From 48rem they share one, split by dots. */
-  .role-line,
+  /* Phone: position and company each take a line. From 48rem they share one, split by a dot. The stack always sits on the line under them. */
   .role {
     display: flex;
     flex-direction: column;
   }
   
-  /* The role reads as text; only the stack after it is set in mono. */
   .role-line {
+    display: grid;
+    gap: var(--space-3xs);
     color: var(--fg-caption);
     font-size: var(--size-label);
     line-height: var(--leading-tight);
@@ -43,7 +42,6 @@ const { position, company, stack, class: className, ...rest } = Astro.props;
   }
   
   @media (width >= 48rem) {
-    .role-line,
     .role {
       flex-flow: row wrap;
       align-items: baseline;

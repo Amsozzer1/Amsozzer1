@@ -47,10 +47,10 @@ const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
       I published.
     </p>
     <p>
-      When I find a failure like that, I write the check that fails the pull request, so nobody has
-      to remember. <a href="https://github.com/Amsozzer1/lintel">Lintel</a> catches Supabase tables
-      the anon key can read. <a href="https://github.com/Amsozzer1/firediff">firediff</a> runs the
-      old and new Firestore rules in the emulator and lists who gained or lost access.
+      After the Supabase one, I wrote <a href="https://github.com/Amsozzer1/lintel">Lintel</a>, so a
+      PR that leaves a table readable with the anon key fails CI. For Firestore I wrote
+      <a href="https://github.com/Amsozzer1/firediff">firediff</a>, which runs the old and new rules
+      in the emulator and lists who gained or lost access.
     </p>
     <p>
       When the php2shell CVEs came out, I published
