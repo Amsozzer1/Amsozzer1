@@ -44,7 +44,7 @@ export const projects: Project[] = [
     tagline:
       'Filament swaps past Bambu\u2019s own AMS, driven over the printer\u2019s undocumented local MQTT.',
     summary:
-      "Started for the print shop I ran. Any filament change past Bambu's own AMS needs a person at the printer. AMS-X plans each swap from the sliced 3MF and drives the printer over its local MQTT from a FastAPI server and a Next.js dashboard. A person still feeds the spool until the motor modules are mounted.",
+      'Started for the print shop I ran. Any filament change past Bambu’s own AMS needs a person at the printer. AMS-X plans each swap from the sliced 3MF and drives the printer over its local MQTT from a FastAPI server and a Next.js dashboard. A person still feeds the spool until the motor modules are mounted.',
     specs: [
       { label: 'plan source', value: 'the sliced .3mf, parsed server-side' },
       { label: 'transport', value: 'MQTT over TLS, FTPS on LAN' },
@@ -66,7 +66,7 @@ export const projects: Project[] = [
     kind: 'a web framework',
     tagline: 'An Express-style HTTP framework in C++17, published in Microsoft\u2019s vcpkg.',
     summary:
-      "An Express-style HTTP framework in C++17, in Microsoft's vcpkg. I first wrote the whole path myself, a blocking accept loop and a parser that split strings, then moved the loop onto libuv and the parsing onto llhttp, the two pieces Node runs on. The trie router, the middleware chain and the request and response layer are mine. 4.8× Express at 5 routes, and throughput stays flat up to 10,000.",
+      'An Express-style HTTP framework in C++17, in Microsoft’s vcpkg. I first wrote the whole path myself, a blocking accept loop and a parser that split strings, then moved the loop onto libuv and the parsing onto llhttp, the two pieces Node runs on. The trie router, the middleware chain and the request and response layer are mine. 4.8× Express at 5 routes, and throughput stays flat up to 10,000.',
     specs: [
       { label: 'dependencies', value: 'libuv, llhttp, nlohmann/json' },
       { label: 'tested', value: 'GoogleTest, ASan + UBSan in CI' },
@@ -81,7 +81,7 @@ export const projects: Project[] = [
     },
     writing: ['i-could-not-understand-express-so-i-wrote-my-own'],
     repo: 'https://github.com/Amsozzer1/PlusWeb',
-    stack: ['C++17', 'libuv', 'llhttp', 'CMake', 'MIT'],
+    stack: ['C++17', 'libuv', 'llhttp', 'CMake'],
     programmingLanguage: ['C++17'],
     license: 'MIT',
     runtimePlatform: ['Linux', 'macOS'],
@@ -93,9 +93,9 @@ export const projects: Project[] = [
     name: 'pdf-redactor',
     kind: 'a benchmark task',
     tagline:
-      'A task submitted to Terminal-Bench 3. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) failed it on every run, each sure it had passed.',
+      'A task submitted to Terminal-Bench 3, under review. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) failed it on every run, each sure it had passed.',
     summary:
-      'A task submitted to Terminal-Bench 3: redact court filings so nothing under the box is recoverable and nothing else changes. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on all six runs. Each agent tested its own redactor, got a clean result, and stopped with names still recoverable.',
+      'A task submitted to Terminal-Bench 3, under review: redact court filings so nothing under the box is recoverable and nothing else changes. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on all six runs. Each agent tested its own redactor, got a clean result, and stopped with names still recoverable.',
     specs: [
       { label: 'graded on', value: `${pdfRedactor.documents} hidden documents, one miss fails` },
       { label: 'given', value: `a written policy and ${pdfRedactor.samples} sample filings` },
@@ -108,7 +108,7 @@ export const projects: Project[] = [
     cta: 'Read the runs',
     writing: ['writing-a-terminal-bench-task-frontier-agents-could-not-pass'],
     repo: 'https://github.com/Amsozzer1/tb3-pdf-redactor',
-    stack: ['Python', 'PDF', 'Docker', 'Harbor'],
+    stack: ['Python', 'PDF tooling', 'Docker', 'Harbor'],
     programmingLanguage: ['Python'],
     runtimePlatform: ['Docker'],
   },
@@ -136,7 +136,7 @@ export const projects: Project[] = [
     ],
     cta: 'Draw a digit',
     repo: 'https://github.com/Amsozzer1/MNIST',
-    stack: ['Python', 'CNN'],
+    stack: ['Python'],
     programmingLanguage: ['Python'],
     license: 'MIT',
     runtimePlatform: ['Python', 'Web browser'],

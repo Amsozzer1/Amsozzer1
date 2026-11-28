@@ -140,11 +140,12 @@ const routes = routesFrom(source);
     color: var(--fg);
     font-family: var(--font-mono);
   
-    /* 16px on touch screens, so iOS does not zoom on focus. A route is wider than a phone at that size, so lines wrap and the field grows to fit them. */
+    /* 16px on touch screens, so iOS does not zoom on focus. A route is wider than a phone at that size; the lines are aligned in columns, so they scroll sideways and never wrap. */
     font-size: var(--size-body);
     line-height: var(--leading-code);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: auto;
     field-sizing: content;
     resize: vertical;
   }

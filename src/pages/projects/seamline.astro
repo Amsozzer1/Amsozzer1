@@ -12,9 +12,13 @@ const { wasmTargets, jointWeldsPerCrossing } = facts.seamline;
 ---
 
 <Base page="project" seo={routeSeo('/projects/seamline')}>
+  {/* @TODO: say what I checked myself beyond the agent's own tests, if anything */}
   <ProjectHero
     project={project}
-    kicker="A one-day prototype: my spec, built with Claude Code. The numbers below are from its own test runs."
+    provenance={{
+      label: 'One-day prototype',
+      text: 'Claude Code built it from my spec in a day and wrote its tests. This page describes the design and reports no measured results.',
+    }}
     lead="A steel panel goes in, and a weld plan you can review comes out."
     highlight="review"
     intro={`It finds every seam, puts them in a build order, shows the plan in 3D for review, releases it, and runs it on a simulated cell that faults and recovers. The browser and the server share one compiled Rust core.`}
@@ -34,7 +38,7 @@ const { wasmTargets, jointWeldsPerCrossing } = facts.seamline;
       sequencer and the plan checker. It is compiled to WebAssembly {spell(wasmTargets.length)}
       {' '}times, once for the {wasmTargets[0]} and once for {wasmTargets[1]}. The editor runs it on
       every keystroke and the server runs it on every saved plan, so the validation is written once
-      and there's no second copy to keep in sync.
+      and there’s no second copy to keep in sync.
     </p>
     <ul class="points">
       <li>
@@ -64,7 +68,7 @@ const { wasmTargets, jointWeldsPerCrossing } = facts.seamline;
       STEP geometry properly needs a kernel and a lot more than the one day this was built in, and
       faking it on top of a mesh would have spent the time in the wrong place. The sequencing rules
       are a stand-in for real distortion modeling. The weld cell is simulated: no robot motion, no
-      weld parameters, no controller. There's no login because it's a public link.
+      weld parameters, no controller. There’s no login because it’s a public link.
     </p>
     <p class="section-lead">
       Crossings are modeled the way the parts are actually built: longitudinals run continuously,

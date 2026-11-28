@@ -31,14 +31,24 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
 ---
 
 <Base page="project" seo={routeSeo('/projects/emberlink')}>
+  {/* @TODO: say what I checked myself beyond the agent's own tests, if anything (the repo's design notes say the operator-restart fix was checked live; confirm that was me) */}
   <ProjectHero
     project={project}
-    kicker="A one-day prototype: my spec, built with Claude Code. The numbers below are from its own test runs."
+    provenance={{
+      label: 'One-day prototype',
+      text: 'Claude Code built it from my spec in a day and wrote its tests. Every number on this page comes from those test runs.',
+    }}
     lead="A robot-to-operator link that keeps the useful picture alive when the radio gets bad."
     highlight="useful picture"
     intro={`As the link degrades it sends less instead of falling behind, so the operator never gets a frozen frame that looks live.`}
   >
     <figure slot="figure" class="age">
+      <figcaption class="age-caption">
+        <FigLabel n={1}
+          >How old the oldest part of the operator&rsquo;s screen is, p50, on the{' '}
+          <code>{deep.name}</code> preset: {deep.detail}.</FigLabel
+        >
+      </figcaption>
       <p class="age-row">
         <span class="age-figure">{ageOf('TCP')}</span>
         <span class="age-sender">TCP, and still climbing</span>
@@ -49,10 +59,6 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
         <span class="age-sender">Emberlink</span>
       </p>
       <Dimension class="age-scale" from={0} to={toScale('Emberlink')} />
-      <figcaption class="age-caption">
-        <FigLabel n={1} />How old the oldest part of the operator&rsquo;s screen is, p50, on
-        the{' '} <code>{deep.name}</code> preset: {deep.detail}.
-      </figcaption>
     </figure>
   </ProjectHero>
 
@@ -65,7 +71,7 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
     </p>
     <ul class="points">
       <li>
-        Alerts and telemetry go before pixels. They come off the robot's full-precision frame,
+        Alerts and telemetry go before pixels. They come off the robot’s full-precision frame,
         before any quantization, and are sent {spell(alert.repeats)} times {alert.spacingMs} ms
         apart, then retried until the operator acks. The ordering only works because the send queue
         stays empty.
@@ -76,7 +82,7 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
         capacity. A growing queue means the sender is going faster than the link can carry.
       </li>
       <li>
-        If the operator's reports stop for {stallMs} ms, the sender drops to the lowest rung and
+        If the operator’s reports stop for {stallMs} ms, the sender drops to the lowest rung and
         stops spending a link that may be gone.
       </li>
     </ul>
@@ -87,16 +93,16 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
       One seeded {scene.width}×{scene.height} walkthrough at {scene.hz} Hz, replayed on all{' '}
       {links.length} link presets for Emberlink and two baselines, in two network namespaces on one
       Linux host so both ends read the same clock. <strong>Picture age</strong> is the age of the
-      oldest part of the operator's screen.
+      oldest part of the operator’s screen.
     </p>
 
     <div class="tables">
       {links.map((link, index) => <TableScroll label={`${link.name} preset, ${link.detail}`}
         ><table class="table">
           <caption class="caption">
-            <FigLabel n={index + 2} />
-            <code class="caption-title">{link.name}</code>
-            <span class="caption-detail">{link.detail}</span>
+            <FigLabel n={index + 2}
+              ><code class="caption-title">{link.name}</code> preset, {link.detail}</FigLabel
+            >
           </caption>
           <thead>
             <tr>
@@ -131,9 +137,9 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
     </p>
     <p class="section-lead">
       It loses on the good link, in the last table. With 10 Mbps of headroom the right answer is to
-      send everything the moment it's captured, which is what naive UDP does. Emberlink opens at the
+      send everything the moment it’s captured, which is what naive UDP does. Emberlink opens at the
       second-lowest rung and takes about {spell(rampSeconds)} seconds to climb, and that climb is
-      all of its p95. It starts low so it doesn't flood a bad link.
+      all of its p95. It starts low so it doesn’t flood a bad link.
     </p>
     <p class="section-lead">
       CI reruns the deep and blackout presets on every push and fails the build if Emberlink misses
@@ -146,7 +152,7 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
 </Base>
 
 <style>
-  /* One number set the way the home hero sets its two lines: the slow one grey, the answer in ink. */
+  /* The slow sender grey, the answer in ink, each named beside its number. Numbers are lettered as in every figure: text face, regular, tabular. */
   .age {
     display: grid;
     gap: var(--space-2xs);
@@ -162,11 +168,9 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
   }
   
   .age-figure {
-    font-family: var(--font-display);
-    font-size: var(--size-h2);
-    font-weight: 700;
+    font-size: var(--size-h3);
+    font-weight: 400;
     line-height: var(--leading-heading);
-    letter-spacing: var(--tracking-h2);
     font-variant-numeric: tabular-nums;
   }
   
@@ -184,12 +188,7 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
   }
   
   .age-caption {
-    max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-s);
-    padding-block-start: var(--space-s);
-    border-block-start: var(--rule-row) solid var(--rule-color);
-    color: var(--fg-secondary);
-    font-size: var(--size-small);
+    margin-block-end: var(--space-xs);
   }
   
   .section-lead {
@@ -231,19 +230,11 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
   }
   
   .caption {
-    padding-block-end: var(--space-2xs);
     text-align: start;
   }
   
   .caption-title {
     color: var(--fg);
-    font-size: var(--size-mono);
-  }
-  
-  .caption-detail {
-    margin-inline-start: var(--space-2xs);
-    color: var(--fg-caption);
-    font-size: var(--size-label);
   }
   
   .table th,
@@ -265,8 +256,7 @@ const toScale = (sender: string) => (seconds(ageOf(sender)) / scaleTo) * 100;
   }
   
   .table tbody .num {
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
+    font-variant-numeric: tabular-nums;
   }
   
   .table tbody th {

@@ -17,10 +17,14 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
 ---
 
 <Base page="project" seo={routeSeo('/projects/holdfast')}>
+  {/* @TODO: say what I checked myself beyond the agent's own evaluation, if anything */}
   <ProjectHero
     project={project}
-    kicker="A one-day prototype: my spec, built with Claude Code. The numbers below are from its own test runs."
-    lead="A tracker that keeps each object's identity when the picture breaks up."
+    provenance={{
+      label: 'One-day prototype',
+      text: 'Claude Code built it from my spec in a day and wrote its tests and its evaluation. The HOTA scores and timings on this page come from those runs.',
+    }}
+    lead="A tracker that keeps each object’s identity when the picture breaks up."
     highlight="identity"
     intro={`Frames go missing, the feed freezes on a stale image, detections drop out, and the camera is moving the whole time. A tracker that trusts the picture hands out new IDs every time that happens. On the worst input tested, Holdfast scores ${heavy.holdfast.toFixed(1)} HOTA and the baseline ${heavy.baseline.toFixed(1)}.`}
     secondary={
@@ -28,16 +32,10 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
         ? { href: project.demo, label: 'Cut the video yourself, in the browser' }
         : undefined
     }
-  />
-
-  <ProjectSection id="results-title" title="Results on VisDrone">
-    <p class="section-lead">
-      VisDrone2019-MOT val, {spell(dev + heldOut)} sequences from a moving drone camera, scored with
-      TrackEval. Detections are ground truth plus seeded noise, so the table measures the tracker
-      rather than the detector. HOTA, higher is better.
-    </p>
-
+  >
     <TableScroll
+      slot="figure"
+      class="hero-table"
       label="HOTA by input"
       fig={1}
       caption="HOTA by input. The baseline is ByteTrack-style; OC-SORT is the reference."
@@ -61,10 +59,18 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
         </tbody>
       </table>
     </TableScroll>
+  </ProjectHero>
+
+  <ProjectSection id="results-title" title="Results on VisDrone">
+    <p class="section-lead">
+      VisDrone2019-MOT val, {spell(dev + heldOut)} sequences from a moving drone camera, scored with
+      TrackEval. Detections are ground truth plus seeded noise, so fig. 1 measures the tracker
+      rather than the detector. HOTA, higher is better.
+    </p>
 
     <p class="section-lead">
       Every decision was tuned on {spell(dev)} sequences. The other {spell(heldOut)} were held out
-      and scored once. That doesn't make Holdfast a better general-purpose tracker. OC-SORT runs
+      and scored once. That doesn’t make Holdfast a better general-purpose tracker. OC-SORT runs
       here without camera-motion compensation, as in its paper, and most of the gap is that.
     </p>
   </ProjectSection>
@@ -72,7 +78,7 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
   <ProjectSection id="ablation-title" title="What each piece adds">
     <p class="section-lead">
       HOTA lost when one piece is removed from the full tracker. Each piece helps on the input it
-      targets and nowhere else. The last row doesn't help anywhere.
+      targets and nowhere else. The last row doesn’t help anywhere.
     </p>
 
     <TableScroll label="HOTA lost per removed piece" fig={2} caption="HOTA lost when removed">
@@ -96,14 +102,14 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
     </TableScroll>
 
     <p class="section-lead">
-      The OC-SORT re-update is neutral on this data. It stays because it's cheap and has a unit test
+      The OC-SORT re-update is neutral on this data. It stays because it’s cheap and has a unit test
       for the case it fixes.
     </p>
     <p class="section-lead">
       A Mahalanobis gate on the first matching stage is the textbook move. Measured, it cost about
       {spell(gateCost)} HOTA, so it came out. The same seed gives byte-identical results on
       macOS/Clang and Linux/GCC. The random distributions are written by hand because the standard
-      library's aren't portable between implementations.
+      library’s aren’t portable between implementations.
     </p>
     <p class="section-lead">
       The tracker itself is {trackerMs} ms a frame. End to end with a real detector it is{' '}
@@ -117,6 +123,10 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
 </Base>
 
 <style>
+  :global(.table-figure.hero-table) {
+    margin-block-start: 0;
+  }
+  
   .section-lead {
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-m);
@@ -149,8 +159,7 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
   }
   
   .table tbody .num {
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
+    font-variant-numeric: tabular-nums;
   }
   
   .table tbody th {

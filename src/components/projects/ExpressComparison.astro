@@ -28,8 +28,10 @@ const share = (value: number) => `${percent(value).toFixed(1)}%`;
 const gap = (row: (typeof throughput)[number]) => `${count(row.plusweb - row.express)} req/s`;
 const dimensioned = (index: number) => index === 0 || index === throughput.length - 1;
 // px from the dimension line down to the top of each bar, with a hairline of air: half the
-// dimension's 24px box, its 8px margin, then the bar's offset in the 16px pair.
-const extension = { plusweb: 12 + 8 - 2, express: 12 + 8 + 9.6 - 2 };
+// dimension's 24px box, its 8px margin, then the bar's offset in the 16px pair. Express is drawn on
+// top, so its extension line rises from the end of its own bar and crosses nothing; PlusWeb's
+// longer bar ends past Express's, so its line drops through clear paper to the lower bar.
+const extension = { express: 12 + 8 - 2, plusweb: 12 + 8 + 9.6 - 2 };
 
 // Not every case in the profile narrows the lead, so the sentence is split on the headline ratio
 // instead of trusting the list's order or its comment.
@@ -68,14 +70,14 @@ const others = [
   <figure class="figure">
     <table class="table throughput">
       <caption class="caption">
-        <FigLabel n={1} />Requests a second, as the route table grows
+        <FigLabel n={1}>Requests a second, as the route table grows</FigLabel>
       </caption>
       <thead>
         <tr>
           <th scope="col" class="routes">routes</th>
           <td class="bars" aria-hidden="true">
-            <span class="key key-plusweb"></span> PlusWeb <span class="key key-express"></span>
-            Express
+            <span class="key key-express"></span> Express <span class="key key-plusweb"></span>
+            PlusWeb
           </td>
           <th scope="col" class="num">PlusWeb</th>
           <th scope="col" class="num">Express</th>
@@ -97,8 +99,8 @@ const others = [
               />
             )}
             <svg class="bar-pair">
-              <rect class="bar-plusweb" width={share(row.plusweb)} height="40%"></rect>
-              <rect class="bar-express" y="60%" width={share(row.express)} height="40%"></rect>
+              <rect class="bar-express" width={share(row.express)} height="40%"></rect>
+              <rect class="bar-plusweb" y="60%" width={share(row.plusweb)} height="40%"></rect>
             </svg>
           </td>
           <td class="num plusweb">
@@ -124,7 +126,7 @@ const others = [
   <div class="more">
     <table class="table others">
       <caption class="caption">
-        <FigLabel n={2} />{`And everything else, at ${spell(connections)} connections`}
+        <FigLabel n={2}>{`And everything else, at ${spell(connections)} connections`}</FigLabel>
       </caption>
       <thead>
         <tr>
@@ -175,17 +177,12 @@ const others = [
     inline-size: 100%;
     border-collapse: collapse;
     color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-size: var(--size-small);
+    font-variant-numeric: tabular-nums;
   }
   
+  /* Figures letter every number one way: the text face, regular, tabular. */
   .caption {
-    padding-block-end: var(--space-xs);
-    color: var(--fg-caption);
-    font-family: var(--font-body);
-    font-size: var(--size-small);
-    line-height: var(--leading-tight);
     text-align: start;
   }
   
