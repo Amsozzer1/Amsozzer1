@@ -1,7 +1,6 @@
 ---
-import Band from '@src/components/Band.astro';
 import { projectBySlug } from '@src/components/projects/_helpers/projects.functions';
-import SectionHeading from '@src/components/SectionHeading.astro';
+import ProjectSection from '@src/components/projects/ProjectSection.astro';
 import { getPosts } from '@src/data/posts';
 import type { ProjectSlug } from '@src/data/projects';
 
@@ -22,47 +21,40 @@ const related = (project.writing ?? []).map(id => {
 });
 ---
 
-{related.length > 0 && <Band ground="body" labelledby="writing-title">
-  <div class="container">
-    <SectionHeading id="writing-title" class="h3" title="Written up" />
-    <ul class="list">
-      {related.map(post => <li class="item">
-        <a class="link" href={`/writing/${post.id}`}>
-          {post.data.title}
-        </a>
-        <p class="description">{post.data.description}</p>
-      </li>)}
-    </ul>
-  </div>
-</Band>}
+{related.length > 0 && <ProjectSection id="writing-title" title="Written up">
+  <ul class="list">
+    {related.map(post => <li class="item">
+      <a class="link" href={`/writing/${post.id}`}>{post.data.title}</a>
+      <p class="description">{post.data.description}</p>
+    </li>)}
+  </ul>
+</ProjectSection>}
 
 <style>
   .list {
     display: grid;
-    gap: var(--space-l);
-    margin-block-start: var(--space-m);
-    padding-inline-start: 0;
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
     list-style: none;
   }
   
   .item {
     display: grid;
-    gap: var(--space-2xs);
+    gap: var(--space-3xs);
     max-inline-size: var(--layout-prose-max);
   }
   
   .link {
-    color: var(--fg);
+    justify-self: start;
     font-family: var(--font-display);
-    font-size: var(--size-h3);
-    line-height: var(--leading-display);
-    letter-spacing: var(--tracking-h3);
-    text-decoration: none;
+    font-size: var(--size-h4);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-h4);
+    text-decoration-color: var(--rule-color);
   }
   
   .link:hover {
-    text-decoration-line: underline;
-    text-decoration-thickness: var(--rule-figure);
     text-decoration-color: var(--color-amber);
   }
   

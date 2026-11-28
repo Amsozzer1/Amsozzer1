@@ -1,9 +1,5 @@
 ---
-import AmberRule from '@src/components/AmberRule.astro';
 import Band from '@src/components/Band.astro';
-import Kicker from '@src/components/Kicker.astro';
-import CtaButton from '@src/components/CtaButton.astro';
-import StackList from '@src/components/StackList.astro';
 import type { Project } from '@src/data/projects';
 
 interface Props {
@@ -11,31 +7,35 @@ interface Props {
   lead: string;
   highlight?: string;
   intro: string;
-  back?: { href: string; label: string };
   kicker?: string;
+  secondary?: { href: string; label: string };
 }
 
-// A project the home list doesn't carry has nowhere to go back to, so it points home instead.
-const {
-  project,
-  lead,
-  highlight = '',
-  intro,
-  back = { href: '/#projects', label: 'projects' },
-  kicker,
-} = Astro.props;
+const { project, lead, highlight = '', intro, kicker, secondary } = Astro.props;
+
+// The home list is where a listed project came from. An unlisted one was reached some other way,
+// and /#projects would land on a list without it, so it goes home instead.
+const back = project.unlisted
+  ? { href: '/', label: 'home' }
+  : { href: '/#projects', label: 'projects' };
 
 // The lead arrives as text, not as a slot: the highlight has to be styled here, and scoped styles
 // never reach markup a page passes in.
 const at = highlight ? lead.indexOf(highlight) : -1;
+const hasFigure = Astro.slots.has('figure');
 ---
 
-<Band ground="paper" graph labelledby="project-title" class="project-hero" data-motion-hero>
+<Band
+  ground="paper"
+  labelledby="project-title"
+  class:list={['project-hero', { 'with-figure': hasFigure }]}
+  data-motion-hero
+>
   <div class="container hero-inner">
     <div class="hero-text">
       <a class="back-link" href={back.href}>back to {back.label}</a>
-      {kicker && <Kicker class="hero-kicker">{kicker}</Kicker>}
       <h1 id="project-title" class="title" data-shared-title={project.slug}>{project.name}</h1>
+      {kicker && <p class="kicker">{kicker}</p>}
       <p class="lead">
         {at === -1
           ? lead
@@ -46,40 +46,34 @@ const at = highlight ? lead.indexOf(highlight) : -1;
             ]}
       </p>
       <p class="intro">{intro}</p>
-      <StackList class="stack" items={project.stack} />
+      <ul class="stack" aria-label="Built with">
+        {project.stack.map(item => <li>{item}</li>)}
+      </ul>
+      <ul class="actions">
+        <li>
+          <a class="source" href={project.repo}
+            ><span class="vh">{project.name} </span>Source on GitHub</a
+          >
+        </li>
+        {secondary && <li>
+          <a class="secondary" href={secondary.href}>{secondary.label}</a>
+        </li>}
+      </ul>
     </div>
-    <div class="hero-figure">
+    {hasFigure && <div class="hero-figure">
       <slot name="figure" />
-    </div>
-    <div class="hero-foot">
-      <div class="cta-anchor">
-        <CtaButton href={project.repo} direction="up-right" bleed
-          ><span class="vh">{project.name} </span>Source on GitHub</CtaButton
-        >
-        <slot name="annotation" />
-      </div>
-      <slot name="foot" />
-    </div>
+    </div>}
   </div>
 </Band>
-<AmberRule />
 
 <style>
   .project-hero {
-    padding-block: var(--space-m) 0;
+    padding-block: var(--space-l) var(--space-2xl);
   }
   
   .hero-inner {
     display: grid;
-    grid-template:
-      'text' auto
-      'figure' auto
-      'foot' auto;
     row-gap: var(--space-xl);
-  }
-  
-  .hero-text {
-    grid-area: text;
   }
   
   .back-link {
@@ -90,119 +84,116 @@ const at = highlight ? lead.indexOf(highlight) : -1;
     font-size: var(--size-label);
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-label);
-    text-decoration-color: var(--prose-underline-color);
-    text-decoration-thickness: var(--rule-figure);
+    text-decoration-color: var(--rule-color);
     text-underline-offset: 0.3em;
   }
   
   .back-link:hover {
     color: var(--fg);
-    text-decoration-color: currentcolor;
-  }
-  
-  .hero-kicker {
-    margin-block-start: var(--space-l);
-    max-inline-size: var(--layout-prose-max);
+    text-decoration-color: var(--color-amber);
   }
   
   .title {
     margin-block-start: var(--space-m);
-    font-size: var(--size-display-project);
   }
   
-  /* The kicker already carries the space above the title. */
-  .hero-kicker + .title {
-    margin-block-start: var(--space-xs);
+  .kicker {
+    max-inline-size: var(--layout-prose-max);
+    margin-block-start: var(--space-s);
+    color: var(--fg-caption);
+    font-size: var(--size-small);
   }
   
   .lead {
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-m);
-    color: var(--color-text-body);
+    color: var(--fg-body);
     font-size: var(--size-lead);
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-small);
   }
   
-  /* Value and weight mark the phrase; the amber block it used to sit on read as a shout. */
+  /* Value and weight mark the phrase; an amber block under it read as a shout. */
   .highlight {
-    color: var(--color-text);
+    color: var(--fg);
     font-weight: 600;
   }
   
   .intro {
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-m);
-    color: var(--color-text-secondary);
+    color: var(--fg-secondary);
   }
   
   .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-s);
     margin-block-start: var(--space-m);
+    padding: 0;
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+    list-style: none;
+  }
+  
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-l);
+    align-items: center;
+    margin-block-start: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  
+  /* The page's one filled control, the same amber button as the home page's. */
+  .source {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+    padding: var(--space-s) var(--space-m);
+    border: var(--rule-row) solid var(--color-amber);
+    background-color: var(--color-amber);
+    color: var(--color-text);
+    font-size: var(--size-small);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    text-decoration: none;
+  }
+  
+  .source:hover {
+    text-decoration-line: underline;
+  }
+  
+  .secondary {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+    color: var(--fg);
+    font-size: var(--size-small);
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .secondary:hover {
+    text-decoration-color: var(--color-amber);
   }
   
   .hero-figure {
-    position: relative;
-    grid-area: figure;
-    align-self: start;
+    min-inline-size: 0;
   }
   
-  /* One strip of tape on the panel's top edge, mostly above it, so it never covers the caption. A second strip is one mark too many. */
-  .hero-figure :global(.tape) {
-    inset-block-start: calc(var(--layout-mark-tape-height) * -0.7);
-    inset-inline: auto var(--space-xl);
-    rotate: 4deg;
-  }
-  
-  .hero-figure :global(.tape ~ .tape) {
-    display: none;
-  }
-  
-  .hero-foot {
-    display: flex;
-    grid-area: foot;
-    gap: var(--space-l);
-    align-items: center;
-    align-self: end;
-    justify-content: space-between;
-  }
-  
-  .cta-anchor {
-    position: relative;
-    z-index: 2;
-    flex-grow: 1;
-    margin-inline: calc(var(--layout-gutter) * -1);
-  }
-  
-  /* Desktop: text left, the artifact right and bleeding into the gutter, the CTA hanging over the amber band. */
-  @media (width < 48rem) {
-    .hero-figure :global(.tape) {
-      inset-block-start: calc(var(--layout-mark-tape-height-compact) * -0.7);
-      inset-inline-end: var(--space-m);
-    }
-  }
-  
+  /* Desktop: the text on the left and the code beside it, starting level with the lead. */
   @media (width >= 64rem) {
-    .project-hero {
-      padding-block-start: var(--space-l);
-    }
-  
-    .hero-inner {
-      grid-template:
-        'text figure' auto
-        'foot foot' auto
-        / minmax(0, 11fr) minmax(0, 9fr);
-      gap: var(--space-xl) var(--space-xl);
+    .with-figure .hero-inner {
+      grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+      column-gap: var(--space-3xl);
+      align-items: start;
     }
   
     .hero-figure {
-      inline-size: calc(100% + var(--layout-gutter));
-      margin-block-start: var(--space-xl);
-    }
-  
-    .cta-anchor {
-      flex-grow: 0;
-      margin-inline: 0;
-      translate: 0 50%;
+      padding-block-start: calc(var(--layout-target-min) + var(--space-m) + var(--space-xl));
     }
   }
 </style>

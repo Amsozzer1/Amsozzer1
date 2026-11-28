@@ -1,0 +1,64 @@
+---
+import Band from '@src/components/Band.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  sectionId?: string;
+  class?: string;
+}
+
+const { id, title, sectionId, class: className } = Astro.props;
+---
+
+<Band ground="paper" id={sectionId} labelledby={id} class:list={['project-section', className]}>
+  <div class="container">
+    <div class="grid">
+      <h2 id={id} class="title">{title}</h2>
+      <div class="content">
+        <slot />
+      </div>
+    </div>
+  </div>
+</Band>
+
+<style>
+  .project-section {
+    padding-block: 0 var(--space-2xl);
+  }
+  
+  /* The home page's grammar: a rule above, the heading on the left, the work on the right. */
+  .grid {
+    display: grid;
+    row-gap: var(--space-m);
+    padding-block-start: var(--space-m);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .title {
+    max-inline-size: var(--layout-prose-max);
+    font-size: var(--size-h4);
+    font-weight: 700;
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-h4);
+  }
+  
+  .content {
+    min-inline-size: 0;
+  }
+  
+  .content > :global(:first-child) {
+    margin-block-start: 0;
+  }
+  
+  @media (width >= 64rem) {
+    .grid {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
+      column-gap: var(--space-2xl);
+    }
+  
+    .title {
+      padding-block-start: var(--space-3xs);
+    }
+  }
+</style>

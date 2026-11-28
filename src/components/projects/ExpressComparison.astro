@@ -1,16 +1,41 @@
 ---
-import ArrowLink from '@src/components/ArrowLink.astro';
-import Footnote from '@src/components/Footnote.astro';
 import { count, spell } from '@src/components/projects/_helpers/projects.functions';
 import { facts } from '@src/data/facts';
 
-const { throughput, box, connections, p99Ms, memoryMb, starved, worstCaseMs, narrows, ceiling } =
-  facts.plusweb;
+const {
+  throughput,
+  box,
+  connections,
+  p99Ms,
+  memoryMb,
+  starved,
+  worstCaseMs,
+  narrows,
+  ceiling,
+  stats,
+} = facts.plusweb;
 
 const method = `Both servers single-threaded and pinned to one core of a ${spell(box.cores)}-core ${box.cpu} box, identical routes, handlers and payloads. Both run on libuv and llhttp, so the event loop, parser and I/O model are the same.`;
 
 const fastest = Math.max(...throughput.map(row => row.plusweb));
 const share = (value: number) => `${((value / fastest) * 100).toFixed(1)}%`;
+
+// Not every case in the profile narrows the lead, so the sentence is split on the headline ratio
+// instead of trusting the list's order or its comment.
+const lead = Number.parseFloat(stats.speedup);
+const ratioOf = (ratio: string) => Number.parseFloat(ratio);
+const and = (parts: string[]) =>
+  parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
+const narrower = narrows.filter(({ ratio }) => ratioOf(ratio) < lead);
+const wider = narrows.filter(({ ratio }) => ratioOf(ratio) >= lead);
+const spread = [
+  narrower.length > 0 &&
+    `Where it narrows: ${and(narrower.map(({ case: name, ratio }) => `with ${name} it’s ${ratio}`))}.`,
+  wider.length > 0 &&
+    `With ${and(wider.map(({ case: name, ratio }) => `${name} it widens to ${ratio}`))}.`,
+]
+  .filter(Boolean)
+  .join(' ');
 
 const others = [
   {
@@ -29,54 +54,56 @@ const others = [
 ---
 
 <div class="comparison">
-  <table class="table throughput">
-    <caption class="caption">
-      <span class="caption-title">requests a second, as the route table grows</span>
-      <Footnote id="express-method" label="how it was measured">{method}</Footnote>
-      {/* @TODO: numbers pass - link the published benchmark JSON and env.json from this footnote */}
-    </caption>
-    <thead>
-      <tr>
-        <th scope="col" class="routes">routes</th>
-        <td class="bars" aria-hidden="true">
-          <span class="key key-plusweb">▬</span> PlusWeb <span class="key key-express">▬</span>
-          Express
-        </td>
-        <th scope="col" class="num">PlusWeb</th>
-        <th scope="col" class="num">Express</th>
-        <th scope="col" class="num">ratio</th>
-      </tr>
-    </thead>
-    <tbody>
-      {throughput.map(row => <tr>
-        <th scope="row" class="routes">{count(row.routes)}</th>
-        <td class="bars" aria-hidden="true">
-          <svg class="bar-pair">
-            <rect class="bar-plusweb" width={share(row.plusweb)} height="40%"></rect>
-            <rect class="bar-express" y="60%" width={share(row.express)} height="40%"></rect>
-          </svg>
-        </td>
-        <td class="num plusweb">
-          {count(row.plusweb)}
-          <svg class="cell-bar" aria-hidden="true">
-            <rect class="bar-plusweb" width={share(row.plusweb)} height="100%"></rect>
-          </svg>
-        </td>
-        <td class="num express">
-          {count(row.express)}
-          <svg class="cell-bar" aria-hidden="true">
-            <rect class="bar-express" width={share(row.express)} height="100%"></rect>
-          </svg>
-        </td>
-        <td class="num ratio">{row.ratio}</td>
-      </tr>)}
-    </tbody>
-  </table>
+  <figure class="figure">
+    <table class="table throughput">
+      <caption class="caption">
+        Requests a second, as the route table grows
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col" class="routes">routes</th>
+          <td class="bars" aria-hidden="true">
+            <span class="key key-plusweb"></span> PlusWeb <span class="key key-express"></span>
+            Express
+          </td>
+          <th scope="col" class="num">PlusWeb</th>
+          <th scope="col" class="num">Express</th>
+          <th scope="col" class="num">ratio</th>
+        </tr>
+      </thead>
+      <tbody>
+        {throughput.map(row => <tr>
+          <th scope="row" class="routes">{count(row.routes)}</th>
+          <td class="bars" aria-hidden="true">
+            <svg class="bar-pair">
+              <rect class="bar-plusweb" width={share(row.plusweb)} height="40%"></rect>
+              <rect class="bar-express" y="60%" width={share(row.express)} height="40%"></rect>
+            </svg>
+          </td>
+          <td class="num plusweb">
+            {count(row.plusweb)}
+            <svg class="cell-bar" aria-hidden="true">
+              <rect class="bar-plusweb" width={share(row.plusweb)} height="100%"></rect>
+            </svg>
+          </td>
+          <td class="num express">
+            {count(row.express)}
+            <svg class="cell-bar" aria-hidden="true">
+              <rect class="bar-express" width={share(row.express)} height="100%"></rect>
+            </svg>
+          </td>
+          <td class="num ratio">{row.ratio}</td>
+        </tr>)}
+      </tbody>
+    </table>
+    {/* @TODO: numbers pass - link the published benchmark JSON and env.json from this note */}
+    <figcaption class="method">{method}</figcaption>
+  </figure>
 
   <div class="more">
     <table class="table others">
       <caption class="caption">
-        <span class="caption-title">and everything else, at {spell(connections)} connections</span>
+        {`And everything else, at ${spell(connections)} connections`}
       </caption>
       <thead>
         <tr>
@@ -105,16 +132,9 @@ const others = [
         ms here. PlusWeb starved no connections at any level tested.
       </p>
       <p>
-        Where it narrows:
-        {narrows.map(({ case: name, ratio }) => `${name} bring it to ${ratio}`).join(', ')}. The
-        framework is no longer the main cost. At {ceiling.plusweb} of what a bare epoll server
-        reaches on the same box, parsing and routing together are under a tenth of the CPU.
+        {spread} The framework is no longer the main cost. At {ceiling.plusweb} of what a bare epoll
+        server reaches on the same box, parsing and routing together are under a tenth of the CPU.
       </p>
-      <ArrowLink
-        class="write-up"
-        href="/writing/i-could-not-understand-express-so-i-wrote-my-own"
-        label="read the write-up"
-      />
     </div>
   </div>
 </div>
@@ -126,9 +146,12 @@ const others = [
     margin-block-start: var(--space-xl);
   }
   
+  .figure {
+    margin: 0;
+  }
+  
   .table {
     inline-size: 100%;
-    border-block-start: var(--rule-figure) solid var(--color-amber);
     border-collapse: collapse;
     color: var(--fg);
     font-family: var(--font-mono);
@@ -138,11 +161,11 @@ const others = [
   
   .caption {
     padding-block-end: var(--space-xs);
-    text-align: start;
-  }
-  
-  .caption-title {
     color: var(--fg-caption);
+    font-family: var(--font-body);
+    font-size: var(--size-small);
+    line-height: var(--leading-tight);
+    text-align: start;
   }
   
   .table th,
@@ -157,16 +180,17 @@ const others = [
   .table thead td {
     padding-block: var(--space-xs);
     color: var(--fg-caption);
-    font-size: var(--size-mono-small);
+    font-family: var(--font-body);
+    font-size: var(--size-label);
     font-weight: 400;
   }
   
   .table tr {
-    border-block-end: var(--rule-row) solid var(--rule-color);
+    border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
   .table tbody tr:last-child {
-    border-block-end: 0;
+    border-block-end: var(--rule-row) solid var(--rule-color);
   }
   
   .table tbody th {
@@ -181,49 +205,69 @@ const others = [
     color: var(--fg);
   }
   
-  .plusweb {
+  .table td.num {
+    white-space: nowrap;
+  }
+  
+  .plusweb,
+  .ratio {
     font-weight: 700;
   }
   
   .express {
-    color: var(--fg-secondary);
-  }
-  
-  .ratio {
-    color: var(--color-amber);
+    color: var(--fg-caption);
   }
   
   .bars {
     display: none;
   }
   
+  .key {
+    display: inline-block;
+    inline-size: var(--space-s);
+    block-size: var(--space-3xs);
+    margin-inline-start: var(--space-2xs);
+    vertical-align: middle;
+  }
+  
+  .key:first-child {
+    margin-inline-start: 0;
+  }
+  
   .key-plusweb {
-    color: var(--color-amber);
+    background-color: var(--color-text);
   }
   
   .key-express {
-    color: var(--color-text-on-ink-subtle);
+    background-color: var(--color-rule-light);
   }
   
   .cell-bar {
     display: block;
     inline-size: 100%;
-    block-size: var(--space-2xs);
+    block-size: var(--space-3xs);
     margin-block-start: var(--space-3xs);
   }
   
   .bar-pair {
     display: block;
     inline-size: 100%;
-    block-size: calc(var(--space-s) + var(--space-3xs));
+    block-size: var(--space-s);
   }
   
   .bar-plusweb {
-    fill: var(--color-amber);
+    fill: var(--color-text);
   }
   
   .bar-express {
-    fill: var(--color-text-on-ink-subtle);
+    fill: var(--color-rule-light);
+  }
+  
+  .method {
+    max-inline-size: var(--layout-prose-max);
+    margin-block-start: var(--space-s);
+    color: var(--fg-caption);
+    font-size: var(--size-label);
   }
   
   .more {
@@ -233,20 +277,19 @@ const others = [
   }
   
   .next-work {
+    display: grid;
+    gap: var(--space-s);
+    max-inline-size: var(--layout-prose-max);
     color: var(--fg-body);
     font-size: var(--size-small);
   }
   
   .bright {
     color: var(--fg);
-    font-weight: inherit;
+    font-weight: 600;
   }
   
-  .write-up {
-    margin-block-start: var(--space-m);
-  }
-  
-  /* From tablet up the bars get their own column, as on the canvas; below it they sit under each value. */
+  /* From tablet up the bars get their own column; below it they sit under each value. */
   @media (width >= 48rem) {
     .table th.num,
     .table td.num {
@@ -275,14 +318,10 @@ const others = [
     }
   }
   
-  @media (width >= 64rem) {
+  @media (width >= 80rem) {
     .more {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       gap: var(--space-2xl);
-    }
-  
-    .next-work {
-      padding-block-start: var(--space-l);
     }
   }
   
@@ -293,6 +332,14 @@ const others = [
   
     .bar-express {
       fill: graytext;
+    }
+  
+    .key-plusweb {
+      background-color: canvastext;
+    }
+  
+    .key-express {
+      background-color: graytext;
     }
   }
 </style>

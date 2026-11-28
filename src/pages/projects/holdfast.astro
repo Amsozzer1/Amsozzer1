@@ -1,12 +1,10 @@
 ---
-import Band from '@src/components/Band.astro';
-import Tape from '@src/components/marks/Tape.astro';
 import { projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
+import CodeFigure from '@src/components/projects/CodeFigure.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
+import ProjectSection from '@src/components/projects/ProjectSection.astro';
 import ProjectWriting from '@src/components/projects/ProjectWriting.astro';
-import SectionHeading from '@src/components/SectionHeading.astro';
-import Terminal from '@src/components/Terminal.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
@@ -21,14 +19,18 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
 <Base page="project" seo={routeSeo('/projects/holdfast')}>
   <ProjectHero
     project={project}
-    kicker="A one-day prototype. I wrote the spec, Claude Code wrote the code, and the numbers below come from its own test runs."
+    kicker="A one-day prototype: my spec, built with Claude Code. The numbers below are from its own test runs."
     lead="A tracker that keeps each object's identity when the picture breaks up."
     highlight="identity"
     intro={`Frames go missing, the feed freezes on a stale image, detections drop out, and the camera is moving the whole time. A tracker that trusts the picture hands out new IDs every time that happens. On the worst input tested, Holdfast scores ${heavy.holdfast} HOTA and the baseline ${heavy.baseline}.`}
+    secondary={
+      project.demo
+        ? { href: project.demo, label: 'Cut the video yourself, in the browser' }
+        : undefined
+    }
   >
-    <div slot="figure" class="artifact">
-      <Terminal class="code-panel" title="eval · VisDrone2019-MOT val" meta="TrackEval">
-        <pre><code>$ ./holdfast --eval heavy   <span class="muted"># {heavy.detail}</span>
+    <CodeFigure slot="figure" title="VisDrone2019-MOT val" code meta="TrackEval">
+      <pre><code>$ ./holdfast --eval heavy   <span class="muted"># {heavy.detail}</span>
 
            HOTA
 baseline   {heavy.baseline.toFixed(1)}
@@ -36,121 +38,94 @@ OC-SORT    {heavy.ocsort.toFixed(1)}
 holdfast   {heavy.holdfast.toFixed(1)}
 
 tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</span></code></pre>
-      </Terminal>
-      <Tape class="tape-corner" />
-      <Tape class="tape-edge" />
-    </div>
-    <a slot="foot" class="demo-hint" href={project.demo}>
-      Cut the video yourself, in the browser
-    </a>
+    </CodeFigure>
   </ProjectHero>
 
-  <Band ground="body" labelledby="results-title">
-    <div class="container">
-      <SectionHeading id="results-title" class="h3" title="Results on VisDrone" />
-      <p class="section-lead">
-        VisDrone2019-MOT val, {spell(dev + heldOut)} sequences from a moving drone camera, scored
-        with TrackEval. Detections are ground truth plus seeded noise, so the table measures the
-        tracker rather than the detector. HOTA, higher is better.
-      </p>
+  <ProjectSection id="results-title" title="Results on VisDrone">
+    <p class="section-lead">
+      VisDrone2019-MOT val, {spell(dev + heldOut)} sequences from a moving drone camera, scored with
+      TrackEval. Detections are ground truth plus seeded noise, so the table measures the tracker
+      rather than the detector. HOTA, higher is better.
+    </p>
 
-      <table class="table">
-        <caption class="caption">
-          <span class="caption-title">HOTA by input</span>
-          <span class="caption-detail">baseline is ByteTrack-style; OC-SORT is the reference</span>
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">input</th>
-            <th scope="col" class="num">baseline</th>
-            <th scope="col" class="num">OC-SORT</th>
-            <th scope="col" class="num">Holdfast</th>
-          </tr>
-        </thead>
-        <tbody>
-          {runs.map(run => <tr>
-            <th scope="row">{run.input} <span class="detail">{run.detail}</span></th>
-            <td class="num">{run.baseline.toFixed(1)}</td>
-            <td class="num">{run.ocsort.toFixed(1)}</td>
-            <td class="num mine">{run.holdfast.toFixed(1)}</td>
-          </tr>)}
-        </tbody>
-      </table>
+    <table class="table">
+      <caption class="caption">
+        HOTA by input. The baseline is ByteTrack-style; OC-SORT is the reference.
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">input</th>
+          <th scope="col" class="num">baseline</th>
+          <th scope="col" class="num">OC-SORT</th>
+          <th scope="col" class="num">Holdfast</th>
+        </tr>
+      </thead>
+      <tbody>
+        {runs.map(run => <tr>
+          <th scope="row">{run.input} <span class="detail">{run.detail}</span></th>
+          <td class="num">{run.baseline.toFixed(1)}</td>
+          <td class="num">{run.ocsort.toFixed(1)}</td>
+          <td class="num mine">{run.holdfast.toFixed(1)}</td>
+        </tr>)}
+      </tbody>
+    </table>
 
-      <p class="section-lead">
-        Every decision was tuned on {spell(dev)} sequences. The other {spell(heldOut)} were held out
-        and scored once. That doesn't make Holdfast a better general-purpose tracker. OC-SORT runs
-        here without camera-motion compensation, as in its paper, and most of the gap is that.
-      </p>
-    </div>
-  </Band>
+    <p class="section-lead">
+      Every decision was tuned on {spell(dev)} sequences. The other {spell(heldOut)} were held out
+      and scored once. That doesn't make Holdfast a better general-purpose tracker. OC-SORT runs
+      here without camera-motion compensation, as in its paper, and most of the gap is that.
+    </p>
+  </ProjectSection>
 
-  <Band ground="paper" graph labelledby="ablation-title">
-    <div class="container">
-      <SectionHeading id="ablation-title" class="h3" title="What each piece adds" />
-      <p class="section-lead">
-        HOTA lost when one piece is removed from the full tracker. Each piece helps on the input it
-        targets and nowhere else. The last row doesn't help anywhere.
-      </p>
+  <ProjectSection id="ablation-title" title="What each piece adds">
+    <p class="section-lead">
+      HOTA lost when one piece is removed from the full tracker. Each piece helps on the input it
+      targets and nowhere else. The last row doesn't help anywhere.
+    </p>
 
-      <table class="table">
-        <caption class="caption">
-          <span class="caption-title">HOTA lost when removed</span>
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">removed</th>
-            {runs.map(run => <th scope="col" class="num">{run.input}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {ablation.map(row => <tr>
-            <th scope="row">{row.piece}</th>
-            <td class="num">{signed(row.clean)}</td>
-            <td class="num">{signed(row.blackout)}</td>
-            <td class="num">{signed(row.freeze)}</td>
-            <td class="num">{signed(row.heavy)}</td>
-          </tr>)}
-        </tbody>
-      </table>
+    <table class="table">
+      <caption class="caption">
+        HOTA lost when removed
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">removed</th>
+          {runs.map(run => <th scope="col" class="num">{run.input}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {ablation.map(row => <tr>
+          <th scope="row">{row.piece}</th>
+          <td class="num">{signed(row.clean)}</td>
+          <td class="num">{signed(row.blackout)}</td>
+          <td class="num">{signed(row.freeze)}</td>
+          <td class="num">{signed(row.heavy)}</td>
+        </tr>)}
+      </tbody>
+    </table>
 
-      <p class="section-lead">
-        The OC-SORT re-update is neutral on this data. It stays because it's cheap and has a unit
-        test for the case it fixes.
-      </p>
-      <p class="section-lead">
-        A Mahalanobis gate on the first matching stage is the textbook move. Measured, it cost about
-        {spell(gateCost)} HOTA, so it came out. The same seed gives byte-identical results on
-        macOS/Clang and Linux/GCC. The random distributions are written by hand because the standard
-        library's aren't portable between implementations.
-      </p>
-      <p class="section-lead">
-        The tracker itself is {trackerMs} ms a frame. End to end with a real detector it is{' '}
-        {fps.oneCore} fps on one core and {fps.twoCores} on two, so the detector is what should move
-        to a GPU.
-      </p>
-    </div>
-  </Band>
+    <p class="section-lead">
+      The OC-SORT re-update is neutral on this data. It stays because it's cheap and has a unit test
+      for the case it fixes.
+    </p>
+    <p class="section-lead">
+      A Mahalanobis gate on the first matching stage is the textbook move. Measured, it cost about
+      {spell(gateCost)} HOTA, so it came out. The same seed gives byte-identical results on
+      macOS/Clang and Linux/GCC. The random distributions are written by hand because the standard
+      library's aren't portable between implementations.
+    </p>
+    <p class="section-lead">
+      The tracker itself is {trackerMs} ms a frame. End to end with a real detector it is{' '}
+      {fps.oneCore} fps on one core and {fps.twoCores} on two, so the detector is what should move
+      to a GPU.
+    </p>
+  </ProjectSection>
 
   <ProjectWriting current="holdfast" />
   <NextProject current="holdfast" />
 </Base>
 
 <style>
-  .artifact {
-    position: relative;
-  }
-  
-  .muted {
-    color: var(--fg-secondary);
-  }
-  
-  .demo-hint {
-    color: var(--fg-secondary);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-  }
-  
   .section-lead {
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-m);
@@ -166,45 +141,47 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
   
   .caption {
     padding-block-end: var(--space-2xs);
+    color: var(--fg-caption);
+    font-size: var(--size-label);
     text-align: start;
-  }
-  
-  .caption-title {
-    color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-  }
-  
-  .caption-detail {
-    margin-inline-start: var(--space-2xs);
-    color: var(--fg-secondary);
   }
   
   .table th,
   .table td {
     padding-block: var(--space-2xs);
+    padding-inline-start: var(--space-s);
     border-block-end: var(--rule-row) solid var(--rule-color);
     text-align: start;
     font-weight: 400;
   }
   
   .table thead th {
-    color: var(--fg-secondary);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-caption);
+    font-size: var(--size-label);
   }
   
   .table .num {
-    font-family: var(--font-mono);
     text-align: end;
+  }
+  
+  .table tbody .num {
+    font-family: var(--font-mono);
+    font-size: var(--size-mono);
   }
   
   .table tbody th {
     color: var(--fg-body);
   }
   
+  .table th:first-child {
+    padding-inline-start: 0;
+  }
+  
   .detail {
-    color: var(--fg-secondary);
+    display: block;
+    color: var(--fg-caption);
+    font-size: var(--size-label);
   }
   
   .table .mine {
