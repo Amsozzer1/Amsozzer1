@@ -143,7 +143,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'emberlink',
-    unlisted: true,
     path: '/projects/emberlink',
     number: '05',
     name: 'Emberlink',
@@ -169,7 +168,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'holdfast',
-    unlisted: true,
     path: '/projects/holdfast',
     number: '06',
     name: 'Holdfast',
@@ -200,7 +198,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'seamline',
-    unlisted: true,
     path: '/projects/seamline',
     number: '07',
     name: 'Seamline',

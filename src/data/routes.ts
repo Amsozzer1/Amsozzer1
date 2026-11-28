@@ -88,7 +88,6 @@ export const routes = {
     sources: ['src/pages/projects/mnist.astro', 'src/data/projects.ts', 'src/data/facts.ts'],
   },
   '/projects/emberlink': {
-    unlisted: true,
     name: 'Emberlink',
     title: 'Emberlink \u00b7 a robot video link for bad radio \u00b7 Ahmed Sozzer',
     description:
@@ -101,7 +100,6 @@ export const routes = {
     sources: ['src/pages/projects/emberlink.astro', 'src/data/projects.ts', 'src/data/facts.ts'],
   },
   '/projects/holdfast': {
-    unlisted: true,
     name: 'Holdfast',
     title: 'Holdfast \u00b7 tracking through blackouts and freezes \u00b7 Ahmed Sozzer',
     description:
@@ -114,7 +112,6 @@ export const routes = {
     sources: ['src/pages/projects/holdfast.astro', 'src/data/projects.ts', 'src/data/facts.ts'],
   },
   '/projects/seamline': {
-    unlisted: true,
     name: 'Seamline',
     title: 'Seamline \u00b7 one Rust core, two WebAssembly targets \u00b7 Ahmed Sozzer',
     description:
