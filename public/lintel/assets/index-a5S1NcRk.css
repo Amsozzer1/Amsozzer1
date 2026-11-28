@@ -75,6 +75,8 @@ a:hover{text-decoration-color:currentColor}
 .editor:focus-visible{outline-offset:4px}
 .editor-migration{height:clamp(200px,100svh - 520px,417px)}
 .editor-seed{height:136px}
+/* Each example's seed is a different length; the box grows to show all of it instead of cutting a row in half. */
+@supports (field-sizing:content){.editor-seed{field-sizing:content;height:auto;min-height:136px}}
 
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin-top:1.5rem}
 .run{appearance:none;min-height:var(--target);padding:0 1.5rem;border:1px solid var(--amber);border-radius:0;background:var(--amber);color:var(--ink);font-family:var(--text);font-size:var(--size-small);font-weight:600;letter-spacing:.006em;cursor:pointer}

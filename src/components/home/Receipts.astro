@@ -10,12 +10,15 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     <h2 id="receipts-title" class="title">Work I can point to</h2>
 
     <div class="groups">
-      {groups.map(({ label, receipts, builds }) => <section
+      {groups.map(({ label, note, receipts, builds }) => <section
         class="group"
         aria-labelledby={`receipts-${slug(label)}`}
       >
-        <h3 class="label" id={`receipts-${slug(label)}`}>{label}</h3>
-        <ul class="items">
+        <div class="label-block">
+          <h3 class="label" id={`receipts-${slug(label)}`}>{label}</h3>
+          {note && <p class="note">{note}</p>}
+        </div>
+        {receipts.length > 0 && <ul class="items">
           {receipts.map(({ name, href, line, code, links, example }) => <li class="item">
             <p class="head"><a class="name" href={href}>{name}</a></p>
             <p class="line">
@@ -57,16 +60,13 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
               </div>
             </dl>}
           </li>)}
-          {builds && <li class="item">
-            <p class="line">{builds.line}</p>
-            <ul class="builds">
-              {builds.items.map(build => <li class="build">
-                <a class="build-name" href={build.href}>{build.name}</a><span class="vh">, </span>
-                <span class="build-line">{build.line}</span>
-              </li>)}
-            </ul>
-          </li>}
-        </ul>
+        </ul>}
+        {builds && <ul class="builds">
+          {builds.map(build => <li class="build">
+            <a class="build-name" href={build.href}>{build.name}</a><span class="vh">, </span>
+            <span class="build-line">{build.line}</span>
+          </li>)}
+        </ul>}
       </section>)}
     </div>
   </div>
@@ -101,6 +101,14 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     font-family: var(--font-body);
     font-size: var(--size-label);
     font-weight: 600;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .note {
+    margin-block-start: var(--space-3xs);
+    color: var(--fg-caption);
+    font-size: var(--size-label);
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-label);
   }
@@ -271,7 +279,7 @@ const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       column-gap: var(--space-2xl);
     }
   
-    .label {
+    .label-block {
       padding-block-start: var(--space-3xs);
     }
   }

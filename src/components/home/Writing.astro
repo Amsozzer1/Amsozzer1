@@ -1,6 +1,5 @@
 ---
 import Band from '@src/components/Band.astro';
-import FormattedDate from '@src/components/pages/FormattedDate.astro';
 import { findings, latest, lead } from '@src/components/home/_helpers/writing.consts';
 import { getPosts } from '@src/data/posts';
 import { postPath } from '@src/data/routes';
@@ -23,7 +22,6 @@ const posts = [
             >{post.data.displayTitle ?? post.data.title}</a
           >
         </p>
-        <p class="date"><FormattedDate date={post.data.pubDate} /></p>
         <p class="finding">{findings[post.id] ?? post.data.description}</p>
       </li>)}
     </ul>
@@ -57,7 +55,7 @@ const posts = [
     list-style: none;
   }
   
-  /* Title first in the source, so the list reads by name; the date sits beside it on wide screens. */
+  /* No dates here: the pinned post leads, so dates would read out of order. They live on /writing and each post. */
   .post {
     display: grid;
     row-gap: var(--space-2xs);
@@ -75,14 +73,6 @@ const posts = [
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-h4);
     text-wrap: balance;
-  }
-  
-  .date {
-    color: var(--fg-caption);
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
-    font-variant-numeric: tabular-nums;
   }
   
   .finding {
@@ -129,25 +119,7 @@ const posts = [
       column-gap: var(--space-2xl);
     }
   
-    .post {
-      grid-template-areas:
-        'date name'
-        '. finding';
-    }
-  
-    .name {
-      grid-area: name;
-    }
-  
-    .finding {
-      grid-area: finding;
-    }
-  
-    .date {
-      grid-area: date;
-      padding-block-start: var(--space-3xs);
-    }
-  
+    .post > *,
     .more {
       grid-column: 2;
     }

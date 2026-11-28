@@ -36,7 +36,7 @@ export const tracks: Track[] = [
     id: 'womens-health',
     name: 'Women’s health app',
     paragraphs: [
-      `With one other engineer, I built the React Native app from zero to launch, and I owned it after. The client came back for a second phase. Front end and back end, I built the onboarding that places each user in one of ${phenotypes} phenotypes, and the community where doctors, other users and an AI bot steered by the lead doctor answer each post.`,
+      `With one other engineer, I built the React Native app from zero to launch, and I owned it after. The client came back for a second phase. I built the onboarding, front and back end, that places each user in one of ${phenotypes} phenotypes, and the community where doctors, other users and an AI bot steered by the lead doctor answer each post.`,
     ],
   },
 ];

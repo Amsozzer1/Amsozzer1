@@ -18,16 +18,19 @@ interface Example {
   findings: string[];
 }
 
-// Small builds that share one sentence of context instead of a line each.
-interface Builds {
+// A smaller build: a name and a few words, no paragraph.
+interface Build {
+  name: string;
+  href: string;
   line: string;
-  items: { name: string; href: string; line: string }[];
 }
 
 interface Group {
   label: string;
+  // Context the whole group shares, set under its label so no item has to repeat it.
+  note?: string;
   receipts: Receipt[];
-  builds?: Builds;
+  builds?: Build[];
 }
 
 const { pdfRedactor, plusweb } = facts;
@@ -80,9 +83,9 @@ export const groups: Group[] = [
     receipts: [
       {
         name: 'Lintel',
-        href: 'https://github.com/Amsozzer1/lintel',
+        href: '/lintel',
         line: 'The check that came out of the Supabase study up top. Replays a pull request’s migrations and fails when it adds a table the anon key can read.',
-        links: [{ label: 'playground', href: '/lintel' }],
+        links: [{ label: 'github', href: 'https://github.com/Amsozzer1/lintel' }],
       },
       {
         name: 'firediff',
@@ -106,47 +109,46 @@ export const groups: Group[] = [
       {
         name: 'php2shell-repo-audit',
         href: '/writing/finding-the-php-versions-that-need-the-php2shell-fix',
-        line: 'Finds every place a repo sets its PHP version and tells you which ones still need the php2shell fix. I had it out within days of the CVEs.',
+        line: 'Finds where a repo sets its PHP version and tells you which ones still need the php2shell fix. I had it out within days of the CVEs.',
         links: [{ label: 'github', href: 'https://github.com/Amsozzer1/php2shell-repo-audit' }],
       },
     ],
   },
   {
     label: 'One-day prototypes',
+    note: 'Specs I wrote, each built with Claude Code in a day.',
     receipts: [],
-    builds: {
-      line: 'Each one is a spec I wrote, built with Claude Code in a day to test one idea.',
-      items: [
-        {
-          name: 'Emberlink',
-          href: '/projects/emberlink',
-          line: 'robot video that sends less when the radio degrades',
-        },
-        {
-          name: 'Holdfast',
-          href: '/projects/holdfast',
-          line: 'a drone-video tracker that keeps IDs through blackouts and frozen frames',
-        },
-        {
-          name: 'Seamline',
-          href: '/projects/seamline',
-          line: 'one Rust core checking weld plans in the browser and the server',
-        },
-      ],
-    },
+    builds: [
+      {
+        name: 'Emberlink',
+        href: '/projects/emberlink',
+        line: 'robot video that sends less when the radio degrades',
+      },
+      {
+        name: 'Holdfast',
+        href: '/projects/holdfast',
+        line: 'drone-video tracking that keeps IDs through blackouts',
+      },
+      {
+        name: 'Seamline',
+        href: '/projects/seamline',
+        line: 'one Rust core checking weld plans in browser and server',
+      },
+    ],
   },
   {
     label: 'Further down the stack',
-    receipts: [
+    receipts: [],
+    builds: [
       {
         name: 'PlusWeb',
         href: '/projects/plusweb',
-        line: `An Express-style HTTP framework in C++17, in Microsoft’s vcpkg. ${few.ratio} the throughput of Express at ${few.routes} routes.`,
+        line: `a C++17 HTTP framework in vcpkg, ${few.ratio} Express’s throughput at ${few.routes} routes`,
       },
       {
         name: 'AMS-X',
         href: '/projects/ams-x',
-        line: 'Filament swaps on a Bambu printer, planned from the sliced 3MF and driven over its local MQTT.',
+        line: 'drives a Bambu printer’s filament changes over its local MQTT',
       },
     ],
   },

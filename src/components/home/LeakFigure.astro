@@ -12,7 +12,7 @@ const study = facts.supabaseStudy;
 // Each bar is drawn against every repo that replayed, so the empty rule is the rest of them.
 const rows = [
   {
-    when: 'At some point',
+    when: 'In at least one commit',
     share: study.everReadable,
     count: `${study.everExposed} of ${study.replayed} repos that replayed`,
     width: (study.everExposed / study.replayed) * 100,

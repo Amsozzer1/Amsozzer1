@@ -6,11 +6,11 @@ pubDate: 2026-10-16
 tags: ['supabase', 'postgres', 'security', 'rls', 'lintel']
 ---
 
-While going through some of my older projects, I found a Supabase table with row level security off. It came in with a PR I'd mostly vibe coded, and I'd never turned RLS on for it. Anyone holding the anon key could read it, and the anon key ships in the frontend bundle. I fixed it as soon as I saw it.
+Of the 777 public Supabase repos whose migrations I could replay, 146 (18.8%) had a table anyone with the anon key could read at some point in their history. Of the 393 whose latest commit replays, 43 (10.9%) still have one. Counting the exposures still open, the median one lasted 47 days.
 
-Then I wanted to know how common that is. So I replayed the migration history of 1,000 public Supabase repos into throwaway local databases and checked every table, commit by commit.
+It started with my own code. Going through some of my older projects, I found a Supabase table with row level security off. It came in with a PR I'd mostly vibe coded, and I'd never turned RLS on for it. Anyone holding the anon key could read it, and the anon key ships in the frontend bundle. I fixed it as soon as I saw it.
 
-Of the 777 repos I could replay, 146 (18.8%) had a fully readable table at some point. Of the 393 whose latest commit replays, 43 (10.9%) still have one there.
+To see how common that is, I replayed the migration history of 1,000 public Supabase repos into throwaway local databases and checked every table, commit by commit.
 
 ## Why this happens
 
