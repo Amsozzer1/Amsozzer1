@@ -1,10 +1,12 @@
-import { projects } from '@src/data/projects';
+import { listedProjects } from '@src/data/projects';
 
 // The fixed order of the drawing set. A page's place here is its sheet number in the title block.
+// An unlisted project sits outside the set, so the numbers stay contiguous and "Next project",
+// which walks the same list, never skips a sheet.
 export const sheetOrder: readonly string[] = [
   '/',
   '/experience',
-  ...projects.map(({ path }) => path),
+  ...listedProjects.map(({ path }) => path),
   '/writing',
   '/about',
   '/uses',

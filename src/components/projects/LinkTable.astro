@@ -1,0 +1,106 @@
+---
+import FigLabel from '@src/components/projects/FigLabel.astro';
+import TableScroll from '@src/components/projects/TableScroll.astro';
+import type { facts } from '@src/data/facts';
+
+interface Props {
+  link: (typeof facts.emberlink.links)[number];
+  n: number;
+}
+
+const { link, n } = Astro.props;
+const split = (pair: string) => pair.split(' / ');
+---
+
+<TableScroll label={`${link.name} preset, ${link.detail}`}
+  ><table class="table">
+    <caption class="caption">
+      <FigLabel n={n}
+        ><code class="caption-title">{link.name}</code> preset, {link.detail}</FigLabel
+      >
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" class="sender">sender</th>
+        <th scope="col" class="num">picture age</th>
+        <th scope="col" class="num">alert latency</th>
+      </tr>
+    </thead>
+    <tbody>
+      {link.rows.map(row => <tr class={row.sender === 'Emberlink' ? 'mine' : undefined}>
+        <th scope="row">{row.sender}</th>
+        {[row.age, row.alert].map(pair => <td class="num">
+          {split(pair).map((part, index) => [
+            index > 0 && ' / ',
+            <span class="value">{part}</span>,
+          ])}
+        </td>)}
+      </tr>)}
+    </tbody>
+  </table></TableScroll
+>
+
+<style>
+  /* One column template for every table on the page, so the values line up from one table to the next. */
+  .table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--size-small);
+    table-layout: fixed;
+  }
+  
+  .sender {
+    inline-size: 24%;
+  }
+  
+  .caption {
+    text-align: start;
+  }
+  
+  .caption-title {
+    color: var(--fg);
+  }
+  
+  .table th,
+  .table td {
+    padding-block: var(--space-2xs);
+    border-block-end: var(--rule-row) solid var(--rule-color);
+    text-align: start;
+    font-weight: 400;
+  }
+  
+  .table thead th {
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+  }
+  
+  .table .num {
+    padding-inline-start: var(--space-s);
+    text-align: end;
+  }
+  
+  .table tbody .num {
+    font-variant-numeric: tabular-nums;
+  }
+  
+  /* Every value keeps one weight; the subject row is named in bold and its values set in full ink. */
+  .table tbody th,
+  .table tbody td {
+    color: var(--fg-body);
+  }
+  
+  .table .mine th,
+  .table .mine td {
+    color: var(--fg);
+  }
+  
+  .table .mine th {
+    font-weight: 700;
+  }
+  
+  /* p50 / p95 may wrap at the slash on a phone, never inside a value. */
+  .value {
+    white-space: nowrap;
+  }
+</style>

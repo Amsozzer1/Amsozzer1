@@ -91,6 +91,14 @@ import resume from '@src/data/resume.json';
     }
   }
   
+  /* The page grid: each group's name in the label column, the list in the body column. */
+  @media (width >= 64rem) {
+    .row {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
+      column-gap: var(--space-2xl);
+    }
+  }
+  
   @media print {
     .beat {
       padding-block: var(--space-s);

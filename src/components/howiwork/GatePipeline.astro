@@ -33,21 +33,19 @@ const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
 
 <figure class="gates">
   <figcaption><FigLabel n={n}>The gates in ci.yml, in the order they run</FigLabel></figcaption>
-  <div class="sheet graph-paper">
-    <div class="view">
-      <ol class="line">
-        {gates.map(({ name }) => <li class="station">
-          <span class="number"></span>
-          <span class="dot" aria-hidden="true"></span>
-          <span class="name">{name}</span>
-        </li>)}
-        <li class="station end">
-          <span class="number"></span>
-          <span class="arrow" aria-hidden="true"></span>
-          <span class="name">Deploy<span class="vh">, from main only</span></span>
-        </li>
-      </ol>
-    </div>
+  <div class="view">
+    <ol class="line">
+      {gates.map(({ name }) => <li class="station">
+        <span class="number"></span>
+        <span class="dot" aria-hidden="true"></span>
+        <span class="name">{name}</span>
+      </li>)}
+      <li class="station end">
+        <span class="number"></span>
+        <span class="arrow" aria-hidden="true"></span>
+        <span class="name">Deploy<span class="vh">, from main only</span></span>
+      </li>
+    </ol>
   </div>
 </figure>
 
@@ -57,15 +55,9 @@ const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
     --station-mark: var(--space-s);
   }
   
-  /* The grid is the drawing area; the view sits on clear paper inside it, the way a view does on a sheet. */
-  .sheet {
-    padding: var(--layout-graph-cell);
-    background-position: 0 0;
-  }
-  
+  /* Plain paper: a ring of graph paper around the view read as a box. */
   .view {
-    padding: var(--space-m);
-    background-color: var(--color-ground-paper);
+    padding-block: var(--space-l);
     container-type: inline-size;
   }
   

@@ -24,18 +24,20 @@ const id = `job-${number}`;
       </h2>
     </hgroup>
 
-    <div class="story">
-      <p>
-        I built Holiday Channel’s store on my own in React Native, from checkout through order
-        fulfillment, and took the iOS app from the Figma designs to an App Store release.
-      </p>
-      <p>
-        It took five months, the same five as my last semester at Illinois, and I shipped it the
-        month I graduated.
-      </p>
-    </div>
+    <div class="grid">
+      <div class="story">
+        <p>
+          I built Holiday Channel’s store on my own in React Native, from checkout through order
+          fulfillment, and took the iOS app from the Figma designs to an App Store release.
+        </p>
+        <p>
+          It took five months, the same five as my last semester at Illinois, and I shipped it the
+          month I graduated.
+        </p>
+      </div>
 
-    <RoleLine class="role" position={job.position} stack={['React Native', 'iOS', 'Figma']} />
+      <RoleLine class="role" position={job.position} stack={['React Native', 'iOS', 'Figma']} />
+    </div>
   </div>
 </Band>
 
@@ -55,9 +57,14 @@ const id = `job-${number}`;
     margin-inline-start: var(--space-xs);
   }
   
+  .grid {
+    display: grid;
+    gap: var(--space-l);
+    margin-block-start: var(--space-l);
+  }
+  
   .story {
     max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-l);
     color: var(--fg-body);
   }
   
@@ -65,8 +72,22 @@ const id = `job-${number}`;
     margin-block-start: var(--space-s);
   }
   
-  .role {
-    margin-block-start: var(--space-l);
+  /* The page grid: what the job was in the label column, the story in the body column. */
+  @media (width >= 64rem) {
+    .grid {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
+      grid-template-areas: 'role story';
+      column-gap: var(--space-2xl);
+      align-items: start;
+    }
+  
+    .story {
+      grid-area: story;
+    }
+  
+    .role {
+      grid-area: role;
+    }
   }
   
   @media print {
@@ -78,14 +99,14 @@ const id = `job-${number}`;
       font-size: var(--size-h4);
     }
   
-    .story {
-      max-inline-size: none;
+    .grid {
+      gap: var(--space-s);
       margin-block-start: var(--space-s);
-      font-size: var(--size-small);
     }
   
-    .role {
-      margin-block-start: var(--space-s);
+    .story {
+      max-inline-size: none;
+      font-size: var(--size-small);
     }
   }
 </style>
