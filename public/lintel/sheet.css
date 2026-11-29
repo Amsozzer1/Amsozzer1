@@ -15,13 +15,13 @@
 .wordmark:hover{text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:.25rem}
 .nav{grid-area:nav;border-top:1px solid var(--rule)}
 .nav-list{display:flex;justify-content:space-between;column-gap:.75rem;margin:0;padding:0;list-style:none;font-size:var(--size-label);line-height:1.3;letter-spacing:.012em}
-.nav-wide{display:none}
+.nav-wide{display:none}.nav-glyph{display:none}@media (max-width:23.99rem){.nav-list{column-gap:.5rem}}
 .nav-link{display:flex;gap:.5ch;align-items:center;min-height:var(--target);color:var(--secondary);text-decoration:none;white-space:nowrap}
 .nav-link:hover{color:var(--ink);text-decoration-line:underline;text-decoration-color:currentColor;text-underline-offset:.35em}
 /* Weight and a heavier underline mark where you are; neither depends on color. */
 .nav-link[aria-current]{color:var(--ink);font-weight:600;text-decoration-line:underline;text-decoration-color:currentColor;text-decoration-thickness:2px;text-underline-offset:.35em}
 .nav-resume{color:var(--ink)}
-@media (min-width:24rem){.nav-wide{display:list-item}}
+@media (min-width:24rem){.nav-glyph{display:inline}}@media (min-width:26rem){.nav-wide{display:list-item}}
 @media (min-width:64rem){
   .bar{grid-template-areas:'mark nav';grid-template-rows:none;grid-template-columns:auto 1fr;align-content:end;align-items:baseline;padding-block:0 .25rem}
   .nav{justify-self:end;border-top:0}
@@ -53,13 +53,13 @@
 .sheet-hero{display:flex;flex-direction:column;min-height:calc(100svh - var(--header-block))}
 .sheet-hero .masthead{display:flex;flex-direction:column;flex-grow:1;align-items:flex-start;justify-content:flex-end;width:100%;padding-block:2rem 3rem}
 .sheet-back{display:inline-flex;align-items:center;min-height:var(--target);margin-bottom:1rem;color:var(--secondary);font-size:var(--size-label);line-height:1.3;letter-spacing:.012em;text-decoration:none}
-.sheet-back:hover{color:var(--ink);text-decoration-line:underline;text-decoration-color:var(--amber);text-underline-offset:.3em}
+.sheet-back:hover,.sheet-back:focus-visible{color:var(--ink);text-decoration-line:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:.2em}
 .sheet-hero .title{font-size:var(--size-h1)}
 .sheet-hero .lede{margin-top:2rem;line-height:1.58}
 .sheet-hero .privacy{margin-top:1rem;color:var(--secondary);font-size:var(--size-small);line-height:1.58;letter-spacing:normal}
 .sheet-hero .repo{margin-top:2rem;color:var(--ink);font-size:var(--size-small);letter-spacing:normal}
-.sheet-hero .repo-label{text-decoration-thickness:1px;text-decoration-color:var(--rule)}
-.sheet-hero .repo:hover .repo-label{text-decoration-color:var(--amber)}
+.sheet-hero .repo-label{text-decoration-thickness:1px;text-decoration-color:var(--rule);text-underline-offset:.2em}
+.sheet-hero .repo:hover .repo-label,.sheet-hero .repo:focus-visible .repo-label{text-decoration-color:var(--amber);text-decoration-thickness:2px}
 
 /* The site's two-tone headline: the quiet part first in grey and regular weight, the answer in ink. */
 .title-quiet,.title-ink{display:block}
@@ -75,12 +75,12 @@
 .site-footer{position:relative}
 .footer-inner{display:grid;gap:1rem;max-width:calc(var(--measure) + 2 * var(--gutter));margin:0 auto;padding:2rem var(--gutter) var(--crop-inset)}
 .footer-inner::before{content:'';grid-column:1 / -1;margin-bottom:1rem;border-top:1px solid var(--rule)}
-.footer-label{margin:0;color:var(--caption);font-family:var(--text);font-size:var(--size-small);font-weight:400;line-height:1.3;letter-spacing:normal}
+.footer-label{margin:0;color:var(--caption);font-family:var(--text);font-size:var(--size-label);font-weight:400;line-height:1.3;letter-spacing:.012em}
 .footer-body p{margin:0}
-.footer-line{max-width:40rem;color:var(--ink)}
+.footer-line{max-width:40rem;color:var(--body)}
 .footer-body .footer-reach{display:flex;flex-wrap:wrap;gap:0 1.5rem;align-items:baseline;margin-top:.5rem}
-.footer-email{display:inline-flex;align-items:center;min-height:var(--target);color:var(--ink);text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:.25em;overflow-wrap:anywhere}
-.footer-email:hover{text-decoration-color:currentColor}
+.footer-email{display:inline-flex;align-items:center;min-height:var(--target);color:var(--ink);overflow-wrap:anywhere}
+
 .footer-place{color:var(--caption);font-size:var(--size-small)}
 .footer-links{display:grid;gap:0;margin-top:1.5rem}
 .footer-list{display:flex;flex-wrap:wrap;gap:0 1.5rem;margin:0;padding:0;list-style:none;font-size:var(--size-label);line-height:1.3;letter-spacing:.012em}
@@ -120,3 +120,7 @@
   .amber-band{border-top:var(--band) solid canvastext}
   .crop-marks{display:none}
 }
+/* The site's one link style, as src/styles/base.css sets it: ink, a light hairline 0.2em under the text that turns amber and 2px under a pointer or focus. It overrides the playground's own link rules, which draw a heavier underline further down. */
+a{text-decoration-color:var(--rule);text-decoration-thickness:1px;text-underline-offset:.2em}
+a:hover,a:focus-visible{text-decoration-color:var(--amber);text-decoration-thickness:2px}
+.example{text-underline-offset:.2em}
