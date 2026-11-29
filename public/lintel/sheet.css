@@ -3,13 +3,14 @@
 @font-face{font-family:"Redaction Regular";src:url(/lintel/fonts/redaction-regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Redaction Regular";src:url(/lintel/fonts/redaction-arrows.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+2190-2199}
 
-:root{--display-regular:"Redaction Regular",var(--display);--band:.875rem;--crop:#a3a099;--crop-arm:.9375rem;--crop-inset:1.625rem;--crop-gap:.375rem;--header-height:5.25rem}
+:root{--display-regular:"Redaction Regular",var(--display);--band:.875rem;--crop:#a3a099;--crop-arm:.9375rem;--crop-inset:1.625rem;--crop-gap:.375rem;--header-height:5.25rem;--header-height-phone:6.5rem;--header-block:var(--header-height-phone);--size-h1:clamp(2.125rem,1.4286rem + 2.8571vw,4rem)}
+@media (min-width:64rem){:root{--header-block:var(--header-height)}}
 
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 
-/* The site header, as src/components/Header.astro draws it. Phone: the wordmark gets its own row and the nav runs full width under a rule. */
-.site-header{position:relative;background:var(--paper)}
-.bar{display:grid;grid-template-areas:'mark' 'nav';column-gap:1rem;align-items:center;max-width:calc(var(--measure) + 2 * var(--gutter));margin:0 auto;padding:.5rem var(--gutter) 0}
+/* The site header, as src/components/Header.astro draws it: a fixed height at each layout, so the masthead fills exactly the rest of the first screen. Phone: the wordmark gets its own row and the nav runs full width under a rule. */
+.site-header{position:relative;height:var(--header-block);background:var(--paper)}
+.bar{display:grid;grid-template-areas:'mark' 'nav';grid-template-rows:minmax(0,1fr) auto;column-gap:1rem;align-items:center;height:100%;max-width:calc(var(--measure) + 2 * var(--gutter));margin:0 auto;padding:0 var(--gutter)}
 .wordmark{grid-area:mark;justify-self:start;display:block;padding-block:.75rem;color:var(--ink);font-family:var(--display-regular);font-size:var(--size-lead);font-weight:400;line-height:1.3;letter-spacing:-.005em;text-decoration:none}
 .wordmark:hover{text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:.25rem}
 .nav{grid-area:nav;border-top:1px solid var(--rule)}
@@ -22,7 +23,7 @@
 .nav-resume{color:var(--ink)}
 @media (min-width:24rem){.nav-wide{display:list-item}}
 @media (min-width:64rem){
-  .bar{grid-template-areas:'mark nav';grid-template-columns:auto 1fr;align-content:end;align-items:baseline;min-height:var(--header-height);padding-block:0 .25rem}
+  .bar{grid-template-areas:'mark nav';grid-template-rows:none;grid-template-columns:auto 1fr;align-content:end;align-items:baseline;padding-block:0 .25rem}
   .nav{justify-self:end;border-top:0}
   .nav-list{column-gap:2rem}
 }
@@ -48,11 +49,17 @@
 /* A phone gutter has no room outside the column for them. */
 @media (max-width:47.99rem){.crop-marks{display:none}}
 
-/* The breadcrumb posts use, so the way back reads the same on every sheet. */
-.crumb-list{display:flex;flex-wrap:wrap;margin:0 0 .5rem;padding:0;color:var(--caption);font-size:var(--size-label);line-height:1.3;letter-spacing:.012em;list-style:none}
-.crumb-list li{display:flex;align-items:baseline}
-.crumb-sep{padding-inline:.75rem}
-.crumb-list a{display:inline-flex;align-items:center;min-height:var(--target);color:var(--caption)}
+/* The site's hero, as src/components/SheetHero.astro draws it: header plus masthead fill the first screen, the content anchored to the bottom a fixed 3rem above the amber band, free space above it. Taller content grows past the fold. */
+.sheet-hero{display:flex;flex-direction:column;min-height:calc(100svh - var(--header-block))}
+.sheet-hero .masthead{display:flex;flex-direction:column;flex-grow:1;align-items:flex-start;justify-content:flex-end;width:100%;padding-block:2rem 3rem}
+.sheet-back{display:inline-flex;align-items:center;min-height:var(--target);margin-bottom:1rem;color:var(--secondary);font-size:var(--size-label);line-height:1.3;letter-spacing:.012em;text-decoration:none}
+.sheet-back:hover{color:var(--ink);text-decoration-line:underline;text-decoration-color:var(--amber);text-underline-offset:.3em}
+.sheet-hero .title{font-size:var(--size-h1)}
+.sheet-hero .lede{margin-top:2rem;line-height:1.58}
+.sheet-hero .privacy{margin-top:1rem;color:var(--secondary);font-size:var(--size-small);line-height:1.58;letter-spacing:normal}
+.sheet-hero .repo{margin-top:2rem;color:var(--ink);font-size:var(--size-small);letter-spacing:normal}
+.sheet-hero .repo-label{text-decoration-thickness:1px;text-decoration-color:var(--rule)}
+.sheet-hero .repo:hover .repo-label{text-decoration-color:var(--amber)}
 
 /* The site's two-tone headline: the quiet part first in grey and regular weight, the answer in ink. */
 .title-quiet,.title-ink{display:block}
@@ -60,7 +67,6 @@
 
 /* The site's content column: the measure is the text width, the gutters sit outside it. */
 .masthead,.doorway,.colophon{max-width:calc(var(--measure) + 2 * var(--gutter))}
-.masthead{padding-top:1rem}
 .amber-band{height:var(--band);background:var(--amber)}
 .doorway{padding-top:clamp(2rem,1.5rem + 2vw,3.5rem)}
 

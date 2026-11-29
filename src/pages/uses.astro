@@ -1,11 +1,9 @@
 ---
+import SheetHero from '@src/components/SheetHero.astro';
 import FactList from '@src/components/pages/FactList.astro';
-import PageHero from '@src/components/pages/PageHero.astro';
 import PageSection from '@src/components/pages/PageSection.astro';
 import { facts } from '@src/data/facts';
-import { routes } from '@src/data/routes';
 import Base from '@src/layouts/Base.astro';
-import { lastModified } from '@src/lib/dates';
 import { routeSeo } from '@src/lib/seo/meta';
 
 interface Tool {
@@ -77,17 +75,15 @@ const groups: Group[] = [
     ],
   },
 ];
-
-const updated = lastModified(...routes['/uses'].sources);
 ---
 
 <Base seo={routeSeo('/uses')}>
-  <PageHero kicker="uses" title="The hardware and software I work with." updated={updated}>
-    <p>
+  <SheetHero quiet="Uses." ink="The hardware and software I work with.">
+    <p slot="lede">
       One laptop, one screen, a Linux box for benchmarks, and four printers that came in a lot I
       bought. <a href="/projects/ams-x">AMS-X</a> was tested on two of them.
     </p>
-  </PageHero>
+  </SheetHero>
 
   {groups.map(({ id, title, tools }) => <PageSection id={id} title={title}>
     <FactList>

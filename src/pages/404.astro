@@ -1,12 +1,12 @@
 ---
-import Kicker from '@src/components/Kicker.astro';
+import SheetHero from '@src/components/SheetHero.astro';
 import Base from '@src/layouts/Base.astro';
 
 const links = [
-  { label: 'home', href: '/' },
-  { label: 'projects', href: '/#projects' },
-  { label: 'writing', href: '/writing' },
-  { label: 'experience', href: '/experience' },
+  { label: 'Home', href: '/' },
+  { label: 'Projects', href: '/#projects' },
+  { label: 'Writing', href: '/writing' },
+  { label: 'Experience', href: '/experience' },
 ];
 ---
 
@@ -18,70 +18,10 @@ const links = [
     noindex: true,
   }}
 >
-  <div class="not-found" data-motion-hero>
-    <div class="container inner">
-      <Kicker>404 <span aria-hidden="true">·</span> not found</Kicker>
-      <h1 class="title" data-motion>This page was redacted.</h1>
-      <p class="line">Nothing is filed at this address. The link may be old, or mistyped.</p>
-      <ul class="links">
-        {links.map(({ label, href }) => <li>
-          <a href={href}>{label}</a>
-        </li>)}
-      </ul>
-    </div>
-  </div>
+  <SheetHero quiet="404." ink="This page was redacted." redacted>
+    <p slot="lede">Nothing is filed at this address. The link may be old, or mistyped.</p>
+    <Fragment slot="actions">
+      {links.map(({ label, href }) => <a href={href}>{label}</a>)}
+    </Fragment>
+  </SheetHero>
 </Base>
-
-<style>
-  .inner {
-    padding-block: var(--space-2xl);
-  }
-  
-  .title {
-    max-inline-size: var(--layout-prose-max);
-    margin-block: var(--space-s) 0;
-    font-family: var(--font-redacted);
-    font-size: var(--size-display);
-    font-weight: 400;
-    line-height: var(--leading-display);
-    letter-spacing: var(--tracking-display);
-    color: var(--color-text);
-    text-wrap: balance;
-  }
-  
-  .line {
-    max-inline-size: var(--layout-prose-max);
-    margin-block: var(--space-l) 0;
-    font-size: var(--size-lead);
-    line-height: var(--leading-body);
-    color: var(--color-text-body);
-    text-wrap: pretty;
-  }
-  
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--space-m);
-    margin: var(--space-l) 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--size-small);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-small);
-  }
-  
-  .links a {
-    display: flex;
-    align-items: center;
-    min-block-size: var(--layout-target-min);
-    color: var(--color-text);
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-amber);
-    text-decoration-thickness: var(--rule-figure);
-    text-underline-offset: var(--space-2xs);
-  }
-  
-  .links a:hover {
-    text-decoration-color: currentcolor;
-  }
-</style>

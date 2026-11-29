@@ -21,8 +21,8 @@ const expressStart = Math.round(smallest.express / 1_000) * 1_000;
 <Base page="project" seo={routeSeo('/projects/plusweb')}>
   <ProjectHero
     project={project}
-    lead="An Express-style HTTP framework in C++17, written to learn what sits between app.get() and a socket."
-    intro={`${project.registry ? `Published in Microsoft’s ${project.registry.name} registry. ` : ''}One event loop handles every connection, and requests resolve through a segment trie keyed on method and path.`}
+    ink="An Express-style HTTP framework in C++17, in Microsoft’s vcpkg."
+    intro="I wrote it to learn what sits between app.get() and a socket. One event loop handles every connection, and requests resolve through a segment trie keyed on method and path."
     secondary={{ href: '#playground', label: 'Try the router' }}
     graph={false}
   >

@@ -1,7 +1,7 @@
 ---
-import AmberRule from '@src/components/AmberRule.astro';
 import ArrowLink from '@src/components/ArrowLink.astro';
-import PostMeta from '@src/components/writing/PostMeta.astro';
+import FormattedDate from '@src/components/pages/FormattedDate.astro';
+import SheetHero from '@src/components/SheetHero.astro';
 import { getPosts, type Post } from '@src/data/posts';
 import { postSheet } from '@src/data/sheets';
 import Base from '@src/layouts/Base.astro';
@@ -13,33 +13,33 @@ interface Props {
 
 const { post } = Astro.props;
 const seo = postSeo(post);
-const trail = seo.breadcrumbs?.slice(0, -1) ?? [];
+const title = post.data.displayTitle ?? post.data.title;
+const { pubDate, updated } = post.data;
+// The same estimate the writing index shows beside each post.
+const minutes = Math.max(
+  1,
+  Math.round((post.body?.split(/\s+/).filter(Boolean).length ?? 0) / 230),
+);
 const posts = await getPosts();
 const sheet = {
   number: postSheet(posts.length - posts.findIndex(({ id }) => id === post.id), posts.length),
-  title: post.data.displayTitle ?? post.data.title,
-  date: post.data.pubDate,
+  title,
+  date: pubDate,
 };
 ---
 
 <Base seo={seo} page="post" sheet={sheet}>
   <article class="post" aria-labelledby="post-title">
-    <header class="post-header">
-      <div class="container">
-        <nav class="crumbs" aria-label="Breadcrumb">
-          <ol class="crumb-list">
-            {trail.map(({ name, path }, index) => <li>
-              {index > 0 && <span class="crumb-sep" aria-hidden="true">/</span>}
-              <a href={path}>{name}</a>
-            </li>)}
-          </ol>
-        </nav>
-        <h1 id="post-title" class="title">{post.data.displayTitle ?? post.data.title}</h1>
-        <p class="standfirst">{post.data.description}</p>
-        <PostMeta class="meta" post={post} withUpdated />
-      </div>
-    </header>
-    <AmberRule />
+    <SheetHero quietAbove ink={title} id="post-title" back={{ href: '/writing', label: 'Writing' }}>
+      <Fragment slot="quiet"
+        >Write-up<span aria-hidden="true"> · </span><span class="vh">, </span
+        ><FormattedDate date={pubDate}
+      /></Fragment>
+      <p slot="lede">{post.data.description}</p>
+      <Fragment slot="meta">
+        {updated && <>Updated <FormattedDate date={updated} />. </>}{minutes} min read.
+      </Fragment>
+    </SheetHero>
 
     <div class="container">
       <div class="post-body prose">
@@ -56,55 +56,6 @@ const sheet = {
 </Base>
 
 <style>
-  .post-header {
-    padding-block: var(--space-s) var(--space-xl);
-  }
-  
-  .crumb-list {
-    display: flex;
-    flex-wrap: wrap;
-    padding: 0;
-    color: var(--fg-caption);
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
-    list-style: none;
-  }
-  
-  .crumb-list li {
-    display: flex;
-    align-items: baseline;
-  }
-  
-  .crumb-sep {
-    padding-inline: var(--space-xs);
-  }
-  
-  .crumb-list a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--layout-target-min);
-    color: var(--fg-caption);
-  }
-  
-  .meta {
-    margin-block-start: var(--space-l);
-  }
-  
-  .title {
-    max-inline-size: calc(var(--layout-prose-max) * 1.25);
-    margin-block-start: var(--space-s);
-  }
-  
-  .standfirst {
-    max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-m);
-    color: var(--fg-body);
-    font-size: var(--size-lead);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-small);
-  }
-  
   /* The measure goes on each block instead of the column, so a wide figure can take the whole content column. */
   .post-body {
     max-inline-size: none;
@@ -116,14 +67,6 @@ const sheet = {
   }
   
   @media print {
-    .post-header {
-      padding-block: 0 var(--space-m);
-    }
-  
-    .title {
-      font-size: var(--size-h2);
-    }
-  
     .post-footer {
       display: none;
     }

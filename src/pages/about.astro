@@ -1,26 +1,24 @@
 ---
-import PageHero from '@src/components/pages/PageHero.astro';
+import SheetHero from '@src/components/SheetHero.astro';
 import PageSection from '@src/components/pages/PageSection.astro';
 import { facts } from '@src/data/facts';
 import resume from '@src/data/resume.json';
-import { routes } from '@src/data/routes';
 import { site } from '@src/data/site';
 import Base from '@src/layouts/Base.astro';
-import { lastModified, monthYearLong } from '@src/lib/dates';
+import { monthYearLong } from '@src/lib/dates';
 import { routeSeo } from '@src/lib/seo/meta';
 
-const updated = lastModified(...routes['/about'].sources);
 const [current] = resume.work;
 const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
 ---
 
 <Base seo={routeSeo('/about')}>
-  <PageHero kicker="about" title="How I got here." updated={updated}>
-    <p>
+  <SheetHero quiet="About me." ink="How I got here.">
+    <p slot="lede">
       A two-year college, a transfer to Illinois, and a job I emailed my way into before I
       graduated. How I work with coding agents has <a href="/how-i-work">its own page</a>.
     </p>
-  </PageHero>
+  </SheetHero>
 
   <PageSection id="school" title="School">
     <p>

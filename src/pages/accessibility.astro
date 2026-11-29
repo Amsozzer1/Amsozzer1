@@ -1,13 +1,9 @@
 ---
-import PageHero from '@src/components/pages/PageHero.astro';
+import SheetHero from '@src/components/SheetHero.astro';
 import PageSection from '@src/components/pages/PageSection.astro';
-import { routes } from '@src/data/routes';
 import { site } from '@src/data/site';
 import Base from '@src/layouts/Base.astro';
-import { lastModified } from '@src/lib/dates';
 import { routeSeo } from '@src/lib/seo/meta';
-
-const updated = lastModified(...routes['/accessibility'].sources);
 
 const measures = [
   'Real landmarks on every page (header, primary navigation, main and footer), with a skip link as the first thing you reach by keyboard.',
@@ -37,13 +33,13 @@ const untested = [
 ---
 
 <Base seo={routeSeo('/accessibility')}>
-  <PageHero kicker="accessibility" title="What is checked, and what is not." updated={updated}>
-    <p>
+  <SheetHero quiet="Accessibility." ink="What is checked, and what is not.">
+    <p slot="lede">
       This site is built to <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a> level AA. It is not
       certified. The automated checks below run on every push, and the manual testing below that has
       not happened yet.
     </p>
-  </PageHero>
+  </SheetHero>
 
   <PageSection id="how" title="How the site is built">
     <ul class="measures">

@@ -19,12 +19,9 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
   {/* @TODO: say what I checked myself beyond the agent's own evaluation, if anything */}
   <ProjectHero
     project={project}
-    provenance={{
-      label: 'One-day prototype',
-      text: 'Claude Code built it from my spec in a day and wrote its tests and its evaluation. The HOTA scores and timings on this page come from those runs.',
-    }}
-    lead="A tracker that keeps each object’s identity when the picture breaks up."
-    intro={`Frames go missing, the feed freezes on a stale image, detections drop out, and the camera is moving the whole time. A tracker that trusts the picture hands out new IDs every time that happens.`}
+    ink="Keeps each object’s identity when the picture breaks up."
+    intro="Frames go missing, the feed freezes on a stale image, detections drop out, and the camera is moving the whole time; a tracker that trusts the picture hands out new IDs every time that happens. Claude Code built this one from my spec in a day and wrote its tests and its evaluation. The HOTA scores and timings on this page come from those runs."
+    status="One-day prototype"
     secondary={
       project.demo
         ? { href: project.demo, label: 'Cut the video yourself, in the browser' }

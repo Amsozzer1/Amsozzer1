@@ -1,167 +1,41 @@
 ---
-import Band from '@src/components/Band.astro';
+import CtaButton from '@src/components/CtaButton.astro';
+import AgentSwitch from '@src/components/demos/AgentView/_components/AgentSwitch.astro';
 import AgentView from '@src/components/demos/AgentView/AgentView.astro';
 import RedactionDetail from '@src/components/projects/RedactionDetail.astro';
+import SheetHero from '@src/components/SheetHero.astro';
 import { facts } from '@src/data/facts';
-import { postPath } from '@src/data/routes';
 import { site } from '@src/data/site';
 
 const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
-const { everExposed, replayed } = facts.supabaseStudy;
 const { stack, school } = site;
 // A name like React Native never breaks across two lines.
-const keep = (words: string) => words.replaceAll(' ', '\u00a0');
+const keep = (words: string) => words.replaceAll(' ', ' ');
 ---
 
-<Band ground="paper" graph labelledby="hero-title" class="hero">
-  <div class="container">
-    <AgentView page="/" twin="/index.md">
-      <h1 slot="heading" id="hero-title" class="headline">
-        <span class="line quiet">AI writes a lot of my code.</span>
-        <span class="line">I make sure it holds&nbsp;up in production.</span>
-      </h1>
-      <p class="lead">
-        I’m {site.name}, a full-stack engineer at {site.employer.name} in {site.location.city}.
-        Since UIUC I’ve shipped startup products end to end, including an insurance platform and a
-        sign-on {dailyUsers}+ people use every day. I work with coding agents all day. When a PR I’d
-        mostly vibe coded left a Supabase table readable with the anon key, I fixed it,
-        <a href={postPath('how-often-public-supabase-repos-leave-a-table-readable')}
-          >measured how often that happens</a
-        >
-        ({everExposed} of the {replayed} public repos I could replay), and built
-        <a href="/lintel">Lintel</a> so a PR like that fails CI.
-      </p>
-      <p class="facts">
-        {stack.map(keep).join(', ')}. {keep(`${school.short} ${school.field}`)}, {facts.graduated}.
-      </p>
-
-      <ul slot="after" class="actions">
-        <li>
-          <a class="email" href={`mailto:${site.email}?subject=Hi%20Ahmed`}>Email me</a>
-        </li>
-        <li>
-          <a class="action" href={site.links.github}>GitHub</a>
-        </li>
-      </ul>
-
-      <div slot="aside" class="graph-paper sheet">
-        <RedactionDetail kind="fig." n={1} />
-      </div>
-    </AgentView>
-  </div>
-</Band>
-
-<style>
-  .hero {
-    padding-block: var(--space-xl);
-  }
-  
-  /* Two weights carry the thesis: what the tools do, set quiet, then what I do about it. */
-  .headline {
-    max-inline-size: var(--layout-hero-max);
-  }
-  
-  /* Once the first line fits on one line at the larger size, the headline takes the full sheet. */
-  @media (width >= 80rem) {
-    .headline {
-      max-inline-size: none;
-      font-size: var(--size-display-project);
-    }
-  }
-  
-  .quiet {
-    color: var(--fg-secondary);
-    font-weight: 400;
-  }
-  
-  /* Each sentence starts its own line at every width, so the two weights never share one. */
-  .line {
-    display: block;
-  }
-  
-  .lead {
-    max-inline-size: var(--layout-prose-max);
-    color: var(--fg-body);
-  }
-  
-  /* The same link as everywhere else on the page: ink, a light underline that turns amber under a pointer. */
-  .lead a {
-    text-decoration-color: var(--rule-color);
-  }
-  
-  .lead a:hover {
-    text-decoration-color: var(--color-amber);
-  }
-  
-  /* For the reader scanning for a stack and a degree: one quiet line, no labels. */
-  .facts {
-    max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-s);
-    color: var(--fg-secondary);
-  }
-  
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-l);
-    align-items: center;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  
-  /* The one filled control on the page. */
-  .email {
-    display: inline-block;
-    padding: var(--space-s) var(--space-m);
-    background-color: var(--color-amber);
-    color: var(--color-text);
-    font-size: var(--size-small);
-    font-weight: 600;
-    line-height: var(--leading-tight);
-    text-decoration: none;
-  }
-  
-  .email:hover {
-    text-decoration-line: underline;
-  }
-  
-  .action {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--layout-target-min);
-    font-size: var(--size-small);
-    text-decoration-color: var(--rule-color);
-  }
-  
-  .action:hover {
-    text-decoration-color: var(--color-amber);
-  }
-  
-  @media (width >= 48rem) {
-    .hero {
-      padding-block: var(--space-2xl);
-    }
-  }
-  
-  /* Stacked, the headline and lede run a screen or more before the drawing, so the grid leaves the band and sits behind the drawing alone, from just above it down to the amber band. */
-  @media (width < 60rem) {
-    .hero {
-      padding-block-end: 0;
-      background-image: none;
-    }
-  
-    .sheet {
-      margin-inline: calc(-1 * var(--layout-gutter));
-      padding: var(--space-l) var(--layout-gutter) var(--space-xl);
-      background-position: var(--layout-gutter) 0;
-    }
-  }
-  
-  /* Side by side, the whole band is the drawing sheet. */
-  @media (width >= 60rem) {
-    .sheet {
-      background-image: none;
-    }
-  }
-</style>
+<AgentView page="/" twin="/index.md">
+  <SheetHero
+    display
+    quiet="AI writes a lot of my code."
+    ink={'I make sure it holds up in production.'}
+    id="hero-title"
+    rule={false}
+    body={{ id: 'agent-view-human', 'data-av': 'human' }}
+  >
+    <p slot="lede">
+      I’m {site.name}, a full-stack engineer at {site.employer.name} in {site.location.city}. I’ve
+      shipped startup products to production, including a sign-on {dailyUsers}+ people use every
+      day. I build with coding agents all day, and I write the checks that catch where their code
+      breaks.
+    </p>
+    <Fragment slot="meta">
+      {stack.map(keep).join(', ')}. {keep(`${school.short} ${school.field}`)}, {facts.graduated}.
+    </Fragment>
+    <Fragment slot="actions">
+      <CtaButton href={`mailto:${site.email}?subject=Hi%20Ahmed`}>Email me</CtaButton>
+      <a href={site.links.github}>GitHub</a>
+    </Fragment>
+    <AgentSwitch slot="after" page="/" twin="/index.md" />
+    <RedactionDetail slot="figure" kind="fig." n={1} />
+  </SheetHero>
+</AgentView>
