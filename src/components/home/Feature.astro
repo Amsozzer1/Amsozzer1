@@ -1,0 +1,81 @@
+---
+import type { Feature } from '@src/components/home/_helpers/receipts.consts';
+import LeakFigure from '@src/components/home/LeakFigure.astro';
+import SwapFigure from '@src/components/home/SwapFigure.astro';
+import ThroughputFigure from '@src/components/home/ThroughputFigure.astro';
+
+interface Props {
+  feature: Feature;
+}
+
+const { id, heading, account, figure, links } = Astro.props.feature;
+---
+
+<article class="feature" aria-labelledby={`feature-${id}`}>
+  <h3 id={`feature-${id}`}>{heading}</h3>
+  <div class="account">
+    {account.map(sentences => <p>{sentences}</p>)}
+  </div>
+  {figure?.kind === 'leak' && <LeakFigure n={figure.n} class="feature-figure" />}
+  {figure?.kind === 'throughput' && <ThroughputFigure n={figure.n} class="feature-figure" />}
+  {figure?.kind === 'swap' && <SwapFigure n={figure.n} class="feature-figure" />}
+  <ul class="links">
+    {links.map(link => <li>
+      {'href' in link ? (
+        <a class="link" href={link.href}>{link.label}</a>
+      ) : (
+        <code class="command">{link.code}</code>
+      )}
+    </li>)}
+  </ul>
+</article>
+
+<style>
+  /* The top level of work on the page: an h3 in the serif, the account in body ink at body size, a drawing, and the most air. */
+  .feature {
+    display: grid;
+    row-gap: var(--space-m);
+    max-inline-size: var(--layout-prose-max);
+  }
+  
+  .feature + .feature {
+    margin-block-start: var(--space-xl);
+    padding-block-start: var(--space-xl);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .account {
+    display: grid;
+    row-gap: var(--space-s);
+    color: var(--fg-body);
+    text-wrap: pretty;
+  }
+  
+  .feature > :global(.feature-figure) {
+    margin-block-start: var(--space-2xs);
+  }
+  
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-m);
+    margin: calc(-1 * var(--space-2xs)) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--size-small);
+  }
+  
+  .links .link,
+  .command {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+  }
+  
+  .command {
+    color: var(--fg-secondary);
+    font-size: var(--size-mono-small);
+    user-select: all;
+  }
+</style>

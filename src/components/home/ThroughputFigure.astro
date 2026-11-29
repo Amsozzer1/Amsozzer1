@@ -1,0 +1,147 @@
+---
+import FigLabel from '@src/components/projects/FigLabel.astro';
+import { facts } from '@src/data/facts';
+
+interface Props {
+  // Figures are numbered in the order a page reads.
+  n: number;
+  class?: string;
+}
+
+const { n, class: className } = Astro.props;
+const { throughput } = facts.plusweb;
+const count = (value: number) => value.toLocaleString('en-US');
+
+// Every bar is drawn to one scale, the fastest result across the full width, so Express at
+// 10,000 routes is the sliver it really is next to the rest.
+const scale = Math.max(...throughput.flatMap(row => [row.plusweb, row.express]));
+const across = (value: number) => `${((value / scale) * 100).toFixed(2)}%`;
+
+const rows = throughput.map(row => ({
+  routes: `${count(row.routes)} routes`,
+  servers: [
+    { name: 'PlusWeb', kind: 'plusweb', value: row.plusweb },
+    { name: 'Express', kind: 'express', value: row.express },
+  ],
+}));
+---
+
+<figure class:list={['throughput', className]}>
+  <figcaption class="fig-line">
+    <FigLabel n={n} />{' '}Requests a second on one core, as the route table grows
+  </figcaption>
+
+  <ul class="rows">
+    {rows.map(({ routes, servers }) => <li class="row">
+      <span class="when">{routes}<span class="vh">: </span></span>
+      {servers.map(({ name, kind, value }, index) => <span class="server">
+        <span class="name">{name}</span>
+        <svg class="bar" aria-hidden="true">
+          <rect class={kind} x="0" y="0" width={across(value)} height="100%"></rect>
+        </svg>
+        <span class="value"
+          >{count(value)}<span class="vh">{index === 0 ? ', ' : ' requests a second.'}</span></span
+        >
+      </span>)}
+    </li>)}
+  </ul>
+</figure>
+
+<style>
+  .throughput {
+    display: grid;
+    row-gap: var(--space-m);
+    max-inline-size: var(--layout-prose-max);
+    margin: 0;
+  }
+  
+  /* The line every figure on the site opens with: a hairline, the number in ink, the caption in grey. */
+  .fig-line {
+    margin-block-end: calc(-1 * var(--space-xs));
+    padding-block: var(--space-xs);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  /* Names, bars and values share three columns down the whole figure, so every bar starts at one edge and every value lines up on its last digit. */
+  .rows {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    gap: var(--space-2xs) var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  
+  .row,
+  .server {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+  
+  .row {
+    row-gap: var(--space-3xs);
+  }
+  
+  .row + .row {
+    margin-block-start: var(--space-xs);
+  }
+  
+  .when {
+    grid-column: 1 / -1;
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .name,
+  .value {
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  /* Lettered like every number in a drawing: sans, regular, tabular. */
+  .value {
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  
+  .bar {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--space-2xs);
+    overflow: visible;
+  }
+  
+  .plusweb {
+    fill: var(--fg);
+  }
+  
+  .express {
+    fill: none;
+    stroke: var(--fg-caption);
+    stroke-width: var(--rule-row);
+    shape-rendering: crispedges;
+  }
+  
+  @media (forced-colors: active) {
+    .plusweb {
+      fill: canvastext;
+    }
+  
+    .express {
+      stroke: canvastext;
+    }
+  }
+</style>
