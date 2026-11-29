@@ -56,6 +56,14 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
     </TableScroll>
   </ProjectHero>
 
+  <SheetSection wide id="problem-title" title="The problem">
+    <p class="section-lead">
+      A tracker&rsquo;s job is to keep the same ID on the same object from frame to frame. On a
+      moving drone camera with a broken feed, a tracker that trusts the picture hands out a new ID
+      every time a frame drops, freezes or loses its detections.
+    </p>
+  </SheetSection>
+
   <SheetSection wide id="results-title" title="Results on VisDrone">
     <p class="section-lead">
       VisDrone2019-MOT val, {count(dev + heldOut)} sequences from a moving drone camera, scored with
