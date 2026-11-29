@@ -4,17 +4,21 @@ import Band from '@src/components/Band.astro';
 interface Props {
   id: string;
   label: string;
+  // Prose sections hold to the reading measure; one that lays out its own columns takes the whole right side.
+  wide?: boolean;
+  // The band closes the hero, so the first rule under it needs room of its own.
+  first?: boolean;
   class?: string;
 }
 
-const { id, label, class: className } = Astro.props;
+const { id, label, wide = false, first = false, class: className } = Astro.props;
 ---
 
-<Band ground="paper" labelledby={id} class:list={['closing', className]}>
+<Band ground="paper" labelledby={id} class:list={['section', { first }, className]}>
   <div class="container">
     <div class="row">
       <h2 class="label" {id}>{label}</h2>
-      <div class="body">
+      <div class:list={['body', { wide }]}>
         <slot />
       </div>
     </div>
@@ -23,11 +27,15 @@ const { id, label, class: className } = Astro.props;
 
 <style>
   /* The rule on top of each row does the separating, so the band adds no space of its own. */
-  .closing {
+  .section {
     padding-block: 0;
   }
   
-  /* Opened the way a group in the work list is, a heavy ink rule and the label in ink, so every section under the band reads at one level. */
+  .first {
+    margin-block-start: var(--space-xl);
+  }
+  
+  /* Every section under the band opens the same way, a heavy ink rule and its label in ink, so the work inside sets the weight, not the frame. */
   .row {
     display: grid;
     row-gap: var(--space-m);
@@ -50,10 +58,19 @@ const { id, label, class: className } = Astro.props;
     max-inline-size: var(--layout-prose-max);
   }
   
+  .wide {
+    container: section / inline-size;
+    max-inline-size: none;
+  }
+  
   @media (width >= 64rem) {
     .row {
       grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
       column-gap: var(--space-2xl);
+    }
+  
+    .label {
+      padding-block-start: var(--space-3xs);
     }
   }
 </style>

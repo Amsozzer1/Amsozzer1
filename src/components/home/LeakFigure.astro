@@ -1,7 +1,6 @@
 ---
 import FigLabel from '@src/components/projects/FigLabel.astro';
 import { facts } from '@src/data/facts';
-import { postPath } from '@src/data/routes';
 
 interface Props {
   // Figures are numbered in the order a page reads.
@@ -94,16 +93,6 @@ const rows = [
       </svg>
     </li>)}
   </ul>
-
-  <p class="note">
-    <span class="note-label">Note<span class="vh">:</span></span>
-    I told {study.notified} owners privately before publishing.
-  </p>
-  <p class="links">
-    <a class="more" href={postPath('how-often-public-supabase-repos-leave-a-table-readable')}
-      >How I measured it</a
-    >
-  </p>
 </figure>
 
 <style>
@@ -223,34 +212,5 @@ const rows = [
     .drawing {
       grid-column: 1 / -1;
     }
-  }
-  
-  .note {
-    color: var(--fg-body);
-    font-size: var(--size-small);
-  }
-  
-  .note-label {
-    margin-inline-end: var(--space-2xs);
-    color: var(--fg-caption);
-  }
-  
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-m);
-    margin-block-start: calc(-1 * var(--space-s));
-    font-size: var(--size-small);
-  }
-  
-  .more {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--layout-target-min);
-    text-decoration-color: var(--rule-color);
-  }
-  
-  .more:hover {
-    text-decoration-color: var(--color-amber);
   }
 </style>
