@@ -64,6 +64,8 @@ export const facts = {
       ],
     },
     benchMotors: 4,
+    // What the ESP32 firmware is written for, not what runs: see benchMotors.
+    firmwareModules: 8,
     mqtt: { port: 8883, topic: 'device/+/report' },
     sampleReport: { gcodeState: 'PAUSE', layer: 48, sequenceId: '2041' },
     stepperDriver: 'TMC2209',

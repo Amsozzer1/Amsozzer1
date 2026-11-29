@@ -1,3 +1,4 @@
+import { projectBySlug } from '@src/components/projects/_helpers/projects.functions';
 import { facts } from '@src/data/facts';
 import { postPath } from '@src/data/routes';
 import { lowerFirst } from '@src/lib/text';
@@ -7,14 +8,19 @@ interface Link {
   href: string;
 }
 
+// A command to copy sits in the link row as code, not as a link.
+interface Command {
+  code: string;
+}
+
 // The work that carries the page: a heading that states the point, the account, and where to go.
-interface Feature {
+export interface Feature {
   id: string;
   heading: string;
   account: string[];
   // A drawing set under the account, numbered in the order the page reads.
-  figure?: { kind: 'leak'; n: number };
-  links: Link[];
+  figure?: { kind: 'leak' | 'throughput' | 'swap'; n: number };
+  links: (Link | Command)[];
 }
 
 // Shipped work other people depend on: a name and what it does, with the numbers.
@@ -36,7 +42,9 @@ const { pdfRedactor } = facts;
 const { services, layerWeeks, engineers, shipMonths } = facts.experience.deliveries;
 const { brokenPolicies, policiesChecked, newPortals, legacyPortals, dailyUsers } =
   facts.experience.fyclabs;
-const [fiveRoutes] = facts.plusweb.throughput;
+const [fewest, , most] = facts.plusweb.throughput;
+const { stockSpools, hubSlots, firmwareModules, stepperDriver } = facts.amsx;
+const plusweb = projectBySlug('plusweb');
 const count = (value: number) => value.toLocaleString('en-US');
 
 const runs = pdfRedactor.attempts.reduce((total, attempt) => total + attempt.runs, 0);
@@ -87,6 +95,42 @@ export const features: Feature[] = [
   },
 ];
 
+// Two things built from the bottom up, told the same way as the two above.
+export const scratch: Feature[] = [
+  {
+    id: 'plusweb',
+    heading: 'I couldn’t understand Express, so I wrote my own.',
+    account: [
+      'PlusWeb is an Express-style HTTP framework in C++17, published in Microsoft’s vcpkg. The event loop runs on libuv and the parsing on llhttp, the pieces Node itself runs on; the trie router, the middleware chain and the request and response layer are mine.',
+      `It’s ${fewest.ratio} Express at ${fewest.routes} routes, and at ${count(most.routes)} routes it still serves ${count(most.plusweb)} requests a second where Express falls to ${count(most.express)}.`,
+    ],
+    figure: { kind: 'throughput', n: 3 },
+    links: [
+      { label: 'The project', href: plusweb.path },
+      {
+        label: 'Read the write-up',
+        href: postPath('i-could-not-understand-express-so-i-wrote-my-own'),
+      },
+      ...(plusweb.registry ? [{ code: plusweb.registry.install }] : []),
+    ],
+  },
+  {
+    id: 'amsx',
+    heading: 'Any spool to any printer, over the printer’s own MQTT.',
+    account: [
+      `Bambu’s own AMS stops at ${stockSpools} spools, ${hubSlots} with its hub, so AMS-X swaps spools through the printer’s own material change instead of adding slots.`,
+      'Bambu doesn’t document the local protocol; community notes cover part of it, and I confirmed the rest on my own A1 mini and P1S.',
+      `The ESP32 firmware is written for ${firmwareModules} spool modules on a shared ${stepperDriver} step bus.`,
+    ],
+    figure: { kind: 'swap', n: 4 },
+    links: [
+      { label: 'The project', href: '/projects/ams-x' },
+      { label: 'Read the firmware write-up', href: postPath('a-filament-move-is-two-legs') },
+      { label: 'Read the MQTT write-up', href: postPath('driving-a-bambu-lab-printer-over-mqtt') },
+    ],
+  },
+];
+
 export const production: Entry[] = [
   {
     name: 'Education sign-on',
@@ -110,19 +154,9 @@ export const insurance = {
 
 export const builds: Build[] = [
   {
-    name: 'PlusWeb',
-    href: '/projects/plusweb',
-    what: `A C++17 HTTP framework in Microsoft’s vcpkg, with ${fiveRoutes.ratio} the throughput of Express at ${fiveRoutes.routes} routes.`,
-  },
-  {
     name: 'firediff',
     href: 'https://github.com/Amsozzer1/firediff',
     what: 'Lists who gained or lost access between 2 versions of Firestore rules. On npm, runs in CI.',
-  },
-  {
-    name: 'AMS-X',
-    href: '/projects/ams-x',
-    what: 'An open filament system, driven over the printer’s own local MQTT.',
   },
   {
     name: 'php2shell-repo-audit',
@@ -135,7 +169,13 @@ export const builds: Build[] = [
 export const groups = [
   {
     label: 'Home',
-    receipts: [...features.flatMap(feature => feature.links), ...production, insurance],
+    receipts: [
+      ...[...features, ...scratch].flatMap(feature =>
+        feature.links.filter((link): link is Link => 'href' in link),
+      ),
+      ...production,
+      insurance,
+    ],
     builds,
   },
 ];

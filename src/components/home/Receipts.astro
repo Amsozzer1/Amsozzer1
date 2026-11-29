@@ -4,25 +4,22 @@ import {
   features,
   insurance,
   production,
+  scratch,
 } from '@src/components/home/_helpers/receipts.consts';
-import LeakFigure from '@src/components/home/LeakFigure.astro';
+import Feature from '@src/components/home/Feature.astro';
 import SheetSection from '@src/components/SheetSection.astro';
 ---
 
 <SheetSection id="agents-title" title="Where it breaks" sectionId="projects" wide>
-  {features.map(({ id, heading, account, figure, links }) => <article
-    class="feature"
-    aria-labelledby={`feature-${id}`}
-  >
-    <h3 id={`feature-${id}`}>{heading}</h3>
-    <div class="account">
-      {account.map(sentences => <p>{sentences}</p>)}
-    </div>
-    {figure?.kind === 'leak' && <LeakFigure n={figure.n} class="feature-figure" />}
-    <ul class="links">
-      {links.map(({ label, href }) => <li><a class="link" {href}>{label}</a></li>)}
-    </ul>
-  </article>)}
+  {features.map(feature => (
+    <Feature {feature} />
+  ))}
+</SheetSection>
+
+<SheetSection id="scratch-title" title="Built from scratch" wide>
+  {scratch.map(feature => (
+    <Feature {feature} />
+  ))}
 </SheetSection>
 
 <SheetSection id="production-title" title="In production" wide>
@@ -49,46 +46,7 @@ import SheetSection from '@src/components/SheetSection.astro';
 </SheetSection>
 
 <style>
-  /* Three levels of work, told apart under a squint by several things at once. A feature: an h3 in the serif, the account in body ink at body size, a drawing, and the most air. An entry: an h4 name a step down, a short grey paragraph, less air. A line: a small sans name and grey words, packed tight. */
-  .feature {
-    display: grid;
-    row-gap: var(--space-m);
-    max-inline-size: var(--layout-prose-max);
-  }
-  
-  .feature + .feature {
-    margin-block-start: var(--space-xl);
-    padding-block-start: var(--space-xl);
-    border-block-start: var(--rule-row) solid var(--rule-color);
-  }
-  
-  .account {
-    display: grid;
-    row-gap: var(--space-s);
-    color: var(--fg-body);
-    text-wrap: pretty;
-  }
-  
-  .feature > :global(.feature-figure) {
-    margin-block-start: var(--space-2xs);
-  }
-  
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-m);
-    margin: calc(-1 * var(--space-2xs)) 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--size-small);
-  }
-  
-  .links .link {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--layout-target-min);
-  }
-  
+  /* Three levels of work, told apart under a squint by several things at once. A feature (Feature.astro): an h3 in the serif, the account in body ink at body size, a drawing, and the most air. An entry: an h4 name a step down, a short grey paragraph, less air. A line: a small sans name and grey words, packed tight. */
   .entries {
     display: grid;
     gap: var(--space-l) var(--space-xl);
