@@ -1,12 +1,14 @@
 import { facts } from '@src/data/facts';
 
+// The closing sentence of an entry, where it points next: words, links, and a command worth
+// copying, shown as code.
+type Part = string | { label: string; href: string } | { code: string };
+
 interface Receipt {
   name: string;
   href: string;
   line: string;
-  // An install line worth copying, shown as code.
-  code?: string;
-  links?: { label: string; href: string }[];
+  next?: Part[];
   // A drawing set under the line, numbered in the order the page reads.
   figure?: { kind: 'leak'; n: number };
   example?: Example;
@@ -71,11 +73,12 @@ export const groups: Group[] = [
         name: 'pdf-redactor',
         href: '/projects/pdf-redactor',
         line: `Submitted to Terminal-Bench 3, under review. The agent writes a redactor for court filings and is graded on ${pdfRedactor.documents} hidden documents, where one miss fails the run. All ${runs} runs scored 0, each with its own tests passing (fig.\u00a01).`,
-        links: [
+        next: [
           {
-            label: 'write-up',
+            label: 'Read the write-up',
             href: '/writing/writing-a-terminal-bench-task-frontier-agents-could-not-pass',
           },
+          '.',
         ],
       },
     ],
@@ -86,10 +89,12 @@ export const groups: Group[] = [
       {
         name: 'Lintel',
         href: '/lintel',
-        line: 'The check that came out of my study of public Supabase repos (fig.\u00a02). Replays a pull request’s migrations and fails when it adds a table the anon key can read.',
-        links: [
-          { label: 'try it in your browser', href: '/lintel' },
-          { label: 'github', href: 'https://github.com/Amsozzer1/lintel' },
+        line: 'The check that came out of my study of public Supabase repos (fig.\u00a02). Replays a pull request’s migrations and fails when it adds a table the anon key can read. Where Supabase’s own linter flags a setting, Lintel applies the migration and seed rows to Postgres, runs that linter too, then reads every table as the public anon key to prove what it can read.',
+        next: [
+          { label: 'Try it in your browser', href: '/lintel' },
+          ', or ',
+          { label: 'read the source on GitHub', href: 'https://github.com/Amsozzer1/lintel' },
+          '.',
         ],
         figure: { kind: 'leak', n: 2 },
       },
@@ -97,8 +102,13 @@ export const groups: Group[] = [
         name: 'firediff',
         href: 'https://github.com/Amsozzer1/firediff',
         line: 'Runs the old and new Firestore rules in the emulator and lists who gained or lost access (fig.\u00a03). Deterministic, no LLM.',
-        code: 'npx @amsozzer/firediff',
-        links: [{ label: 'playground', href: 'https://firediff.amsozzer.com' }],
+        next: [
+          'Run ',
+          { code: 'npx @amsozzer/firediff' },
+          ', or ',
+          { label: 'try the playground', href: 'https://firediff.amsozzer.com' },
+          '.',
+        ],
         // From running firediff on the users rules in its own test corpus (corpus/trap-01), with
         // only the read line changed. These are the three lines it reported as gained.
         example: {

@@ -44,7 +44,9 @@ const keep = (words: string) => words.replaceAll(' ', '\u00a0');
         </li>
       </ul>
 
-      <RedactionDetail slot="aside" kind="fig." n={1} />
+      <div slot="aside" class="graph-paper sheet">
+        <RedactionDetail kind="fig." n={1} />
+      </div>
     </AgentView>
   </div>
 </Band>
@@ -80,6 +82,15 @@ const keep = (words: string) => words.replaceAll(' ', '\u00a0');
   .lead {
     max-inline-size: var(--layout-prose-max);
     color: var(--fg-body);
+  }
+  
+  /* The same link as everywhere else on the page: ink, a light underline that turns amber under a pointer. */
+  .lead a {
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .lead a:hover {
+    text-decoration-color: var(--color-amber);
   }
   
   /* For the reader scanning for a stack and a degree: one quiet line, no labels. */
@@ -130,6 +141,27 @@ const keep = (words: string) => words.replaceAll(' ', '\u00a0');
   @media (width >= 48rem) {
     .hero {
       padding-block: var(--space-2xl);
+    }
+  }
+  
+  /* Stacked, the headline and lede run a screen or more before the drawing, so the grid leaves the band and sits behind the drawing alone, from just above it down to the amber band. */
+  @media (width < 60rem) {
+    .hero {
+      padding-block-end: 0;
+      background-image: none;
+    }
+  
+    .sheet {
+      margin-inline: calc(-1 * var(--layout-gutter));
+      padding: var(--space-l) var(--layout-gutter) var(--space-xl);
+      background-position: var(--layout-gutter) 0;
+    }
+  }
+  
+  /* Side by side, the whole band is the drawing sheet. */
+  @media (width >= 60rem) {
+    .sheet {
+      background-image: none;
     }
   }
 </style>

@@ -38,7 +38,7 @@ const post = (await getPosts()).find(({ id }) => id === lead);
   }
   
   .finding {
-    color: var(--fg-body);
+    color: var(--fg-secondary);
     font-size: var(--size-small);
   }
   
@@ -51,12 +51,10 @@ const post = (await getPosts()).find(({ id }) => id === lead);
     display: inline-flex;
     align-items: center;
     min-block-size: var(--layout-target-min);
-    color: var(--fg-secondary);
     text-decoration-color: var(--rule-color);
   }
   
   .more a:hover {
-    color: var(--fg);
     text-decoration-color: var(--color-amber);
   }
 </style>

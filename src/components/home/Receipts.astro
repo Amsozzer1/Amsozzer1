@@ -26,22 +26,20 @@ const sharedStart = (a: string, b: string) => {
       >
         <h3 class="label" id={`receipts-${slug(label)}`}>{label}</h3>
         {receipts.length > 0 && <ul class="items">
-          {receipts.map(({ name, href, line, code, links, figure, example }) => <li class="item">
+          {receipts.map(({ name, href, line, next, figure, example }) => <li class="item">
             <h4 class="head"><a class="name" href={href}>{name}</a></h4>
             <p class="line">
               {line}
-              {code && (
-                <>
-                  {' '}
-                  <code translate="no">{code}</code>
-                </>
+              {next && ' '}
+              {next?.map(part =>
+                typeof part === 'string' ? (
+                  part
+                ) : 'code' in part ? (
+                  <code translate="no">{part.code}</code>
+                ) : (
+                  <a class="more" href={part.href}>{part.label}</a>
+                ),
               )}
-              {links?.map(link => (
-                <>
-                  {' '}
-                  <a class="more" href={link.href}>{link.label}</a>
-                </>
-              ))}
             </p>
             {figure?.kind === 'leak' && <LeakFigure n={figure.n} class="receipt-figure" />}
             {example && <figure class="detail">
@@ -115,7 +113,7 @@ const sharedStart = (a: string, b: string) => {
     border-block-start: var(--rule-figure) solid var(--fg);
   }
   
-  /* Four levels under a squint, darkest first: the section title, the group label on its heavy rule, the entry names, then the text and captions. */
+  /* Four levels under a squint, darkest first: the section title, the group label on its heavy rule, the entry names in ink, then the text and captions in grey. */
   .label {
     color: var(--fg);
     font-family: var(--font-body);
@@ -193,7 +191,7 @@ const sharedStart = (a: string, b: string) => {
   
   .line {
     max-inline-size: var(--layout-prose-max);
-    color: var(--fg-body);
+    color: var(--fg-secondary);
     font-size: var(--size-small);
   }
   
@@ -201,13 +199,15 @@ const sharedStart = (a: string, b: string) => {
     color: var(--fg);
   }
   
-  .more {
-    color: var(--fg-secondary);
+  /* Every link on the page reads one way: ink, a light underline that turns amber under a pointer. */
+  .more,
+  .build-name {
+    color: var(--fg);
     text-decoration-color: var(--rule-color);
   }
   
-  .more:hover {
-    color: var(--fg);
+  .more:hover,
+  .build-name:hover {
     text-decoration-color: var(--color-amber);
   }
   
@@ -301,15 +301,6 @@ const sharedStart = (a: string, b: string) => {
       grid-template-columns: subgrid;
       align-items: baseline;
     }
-  }
-  
-  .build-name {
-    color: var(--fg);
-    text-decoration-color: var(--rule-color);
-  }
-  
-  .build-name:hover {
-    text-decoration-color: var(--color-amber);
   }
   
   @media (width >= 64rem) {
