@@ -1,0 +1,216 @@
+---
+import FigLabel from '@src/components/projects/FigLabel.astro';
+import { facts } from '@src/data/facts';
+
+interface Props {
+  // Figures are numbered in the order a page reads.
+  n: number;
+  class?: string;
+}
+
+const { n, class: className } = Astro.props;
+const study = facts.supabaseStudy;
+
+// Both bars are drawn to one scale, the larger count across the full width, so the two views
+// compare by length. The outline is every repo that replayed, the fill the exposed part, and a
+// dimension line measures each.
+const scale = Math.max(study.replayed, study.latestReplayed);
+const across = (value: number) => `${((value / scale) * 100).toFixed(2)}%`;
+const half = (value: number) => `${((value / scale) * 50).toFixed(2)}%`;
+
+const rows = [
+  {
+    when: 'In at least one commit',
+    share: study.everReadable,
+    part: study.everExposed,
+    whole: study.replayed,
+    count: `${study.everExposed} of ${study.replayed} repos that replayed`,
+  },
+  {
+    when: 'At their latest commit',
+    share: study.stillReadable,
+    part: study.stillExposed,
+    whole: study.latestReplayed,
+    count: `${study.stillExposed} of ${study.latestReplayed} latest commits that replayed`,
+  },
+].map(row => ({
+  ...row,
+  // Too short to hold its count between the ticks, so the count steps outside at every width.
+  tight: row.part / scale < 0.1,
+  end: across(row.part),
+  endMid: half(row.part),
+  span: across(row.whole),
+  spanMid: half(row.whole),
+}));
+---
+
+<figure class:list={['leak', className]}>
+  <figcaption class="fig-line">
+    <FigLabel n={n} />{' '}Public Supabase repos with a table the public key can read
+  </figcaption>
+
+  <ul class="rows">
+    {rows.map(({ when, share, part, whole, count, tight, end, endMid, span, spanMid }, index) => <li
+      class="row"
+    >
+      <span class="when">{when}<span class="vh">: </span></span>
+      <span class="share">{share}<span class="vh">, {count}.</span></span>
+      {/* Drawn in CSS pixels down and percent across, so lines stay hairline at every width. Each
+      extension line starts just off a bar end and runs 2px past its dimension line, and each count
+      sits centred over the dimension line that measures it. */}
+      <svg class="drawing" aria-hidden="true">
+        <g class="dims">
+          <line x1="0" y1="36" x2="0" y2="16"></line>
+          <line x1={end} y1="36" x2={end} y2="16"></line>
+          <line x1="0" y1="18" x2={end} y2="18"></line>
+          <line x1="0" y1="48" x2="0" y2="80"></line>
+          <line x1={span} y1="48" x2={span} y2="80"></line>
+          <line x1="0" y1="78" x2={span} y2="78"></line>
+        </g>
+        <defs>
+          <path id={`leak-tick-${n}-${index}`} d="M -3 3 L 3 -3"></path>
+        </defs>
+        <g class="ticks">
+          {[
+            ['0', '18'],
+            [end, '18'],
+            ['0', '78'],
+            [span, '78'],
+          ].map(([x, y]) => (
+            <use href={`#leak-tick-${n}-${index}`} x={x} y={y}></use>
+          ))}
+        </g>
+        <rect class="track" x="0" y="38" width={span} height="8"></rect>
+        <rect class="fill" x="0" y="38" width={end} height="8"></rect>
+        {/* The usual drafting move when a dimension is too short for its figure: the figure steps
+        outside the far extension line, level with the dimension line. */}
+        {tight ? (
+          <text class="figure" x={end} dx="9" y="18">{part}</text>
+        ) : (
+          <text class="figure" x={endMid} y="8" text-anchor="middle">{part}</text>
+        )}
+        <text class="figure" x={spanMid} y="68" text-anchor="middle">{whole} replayed</text>
+      </svg>
+    </li>)}
+  </ul>
+</figure>
+
+<style>
+  .leak {
+    container: leak / inline-size;
+    display: grid;
+    row-gap: var(--space-m);
+    max-inline-size: var(--layout-prose-max);
+    margin: 0;
+  }
+  
+  /* The line every figure on the site opens with: a hairline, the number in ink, the caption in grey. */
+  .fig-line {
+    margin-block-end: calc(-1 * var(--space-xs));
+    padding-block: var(--space-xs);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .rows {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--space-s) var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  
+  /* Both rows share the figure's columns, so the bars start at one edge and compare at a glance. */
+  .row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    row-gap: var(--space-3xs);
+    align-items: center;
+  }
+  
+  .when {
+    grid-column: 1 / -1;
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  /* Lettered like every number in a drawing: sans, regular, tabular. Its middle sits on the bar's middle, 42px down the drawing, at every size. */
+  .share {
+    align-self: start;
+    margin-block-start: calc(var(--space-l) + var(--space-2xs) + var(--rule-figure) - 0.5lh);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: var(--size-lead);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-h4);
+  }
+  
+  .drawing {
+    display: block;
+    inline-size: 100%;
+    block-size: calc(var(--space-2xl) + var(--space-m));
+    overflow: visible;
+  }
+  
+  .dims line {
+    stroke: var(--fg-caption);
+    stroke-width: var(--rule-row);
+    shape-rendering: crispedges;
+  }
+  
+  .ticks use {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: var(--rule-figure);
+    stroke-linecap: square;
+  }
+  
+  .track {
+    fill: none;
+    stroke: var(--fg-caption);
+    stroke-width: var(--rule-row);
+    shape-rendering: crispedges;
+  }
+  
+  .fill {
+    fill: var(--fg);
+  }
+  
+  .figure {
+    fill: var(--fg-caption);
+    font-family: var(--font-body);
+    font-size: var(--size-label);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-label);
+    dominant-baseline: central;
+  }
+  
+  /* On a narrow figure the share leads its line and the bar takes the full width, so the counts keep room between their ticks. */
+  @container leak (width < 30rem) {
+    .row {
+      align-items: baseline;
+    }
+  
+    .share {
+      grid-area: 1 / 1;
+      margin-block-start: 0;
+    }
+  
+    .when {
+      grid-area: 1 / 2;
+    }
+  
+    .drawing {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

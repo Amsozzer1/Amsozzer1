@@ -1,0 +1,164 @@
+---
+import { execFileSync } from 'node:child_process';
+import type { Sheet } from '@src/data/sheets';
+import { site } from '@src/data/site';
+
+interface Props {
+  sheet: Sheet;
+}
+
+const { number, title } = Astro.props.sheet;
+
+// The commit the site was built from and that commit's date: one revision for the whole set. A
+// build outside a git checkout still renders; it just cannot say which commit it came from.
+const git = (...args: string[]) => {
+  try {
+    return execFileSync('git', args, { encoding: 'utf8' }).trim();
+  } catch {
+    return '';
+  }
+};
+const revision = git('rev-parse', '--short', 'HEAD');
+const revisedAt = git('log', '-1', '--format=%cI', 'HEAD') || new Date().toISOString();
+const day = (iso: string) => iso.slice(0, 10);
+---
+
+<section class="title-block" aria-labelledby="title-block-label">
+  <h2 id="title-block-label" class="vh">About this page</h2>
+  <dl class="cells">
+    <div class="cell title">
+      <dt>Title</dt>
+      <dd>{title}</dd>
+    </div>
+    <div class="cell rev">
+      <dt><abbr title="Revision">Rev</abbr></dt>
+      <dd>{revision ? <code>{revision}</code> : 'local'}</dd>
+    </div>
+    <div class="cell rev-date">
+      <dt><abbr title="Revision">Rev</abbr> date</dt>
+      <dd class="tabular"><time datetime={revisedAt}>{day(revisedAt)}</time></dd>
+    </div>
+    <div class="cell drawn">
+      <dt>Drawn</dt>
+      <dd>Claude Code</dd>
+    </div>
+    <div class="cell checked">
+      <dt>Checked</dt>
+      <dd>{site.name}</dd>
+    </div>
+    <div class="cell sheet">
+      <dt>Sheet</dt>
+      <dd class="tabular">{number ?? 'none'}</dd>
+    </div>
+  </dl>
+</section>
+
+<style>
+  /* The corner block of a drawing, set as rules on the content grid: a heavy line on top, light ones between cells, no outer frame. The title reads first and the sheet number closes the block, bottom right, as on a drawing. Below the widest layout the cells wrap, and the grid is pulled left by one cell's padding and divider so the first column's divider falls outside the clip. */
+  .title-block {
+    --cell-pad: var(--space-s);
+  
+    overflow: clip;
+    border-block-start: var(--rule-figure) solid var(--fg);
+    border-block-end: var(--rule-row) solid var(--rule-color);
+    container-type: inline-size;
+  }
+  
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: calc(var(--rule-row) * -1) 0;
+    margin-inline: calc((var(--cell-pad) + var(--rule-row)) * -1) 0;
+  }
+  
+  .cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+    padding-block: var(--space-xs);
+    padding-inline: var(--cell-pad) 0;
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    border-inline-start: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .title {
+    grid-column: 1 / -1;
+  }
+  
+  /* Phone: a page has five short cells, so the sheet number takes the last row on its own. */
+  .sheet {
+    grid-column: 1 / -1;
+  }
+  
+  /* Uppercase only here: it is how a title block labels its cells. */
+  dt {
+    color: var(--fg-caption);
+    font-size: var(--size-block-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+  
+  abbr {
+    text-decoration: none;
+  }
+  
+  dd {
+    margin: 0;
+    color: var(--fg);
+    font-size: var(--size-small);
+    line-height: var(--leading-tight);
+  }
+  
+  .title dd {
+    text-wrap: pretty;
+  }
+  
+  /* The hash keeps the text face's line, so it sits on the same baseline as the cells beside it. */
+  code {
+    line-height: inherit;
+  }
+  
+  /* Tablet and small desktop: the title keeps its row, the short cells share one. */
+  @container (inline-size >= 40rem) {
+    .cells {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  
+    .sheet {
+      grid-column: auto;
+    }
+  }
+  
+  /* Wide: one row. The title takes the room and each short cell is as wide as its text. Every cell's text sits half a gap from the line on either side of it, the block's two ends included, so the sheet number never runs into the edge. */
+  @container (inline-size >= 75rem) {
+    .cells {
+      --gap: var(--space-l);
+  
+      grid-template-columns: minmax(0, 1fr) repeat(5, max-content);
+      column-gap: var(--gap);
+      margin: 0;
+      padding-inline: calc(var(--gap) / 2);
+    }
+  
+    .cell {
+      padding-inline: 0;
+      border-block-start: 0;
+      border-inline-start: 0;
+    }
+  
+    .title {
+      grid-column: auto;
+    }
+  
+    .cell:not(.title)::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--gap) / -2);
+      border-inline-start: var(--rule-row) solid var(--rule-color);
+    }
+  }
+</style>

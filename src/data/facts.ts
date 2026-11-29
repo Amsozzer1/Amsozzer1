@@ -64,11 +64,15 @@ export const facts = {
       ],
     },
     benchMotors: 4,
+    // What the ESP32 firmware is written for, not what runs: see benchMotors.
+    firmwareModules: 8,
     mqtt: { port: 8883, topic: 'device/+/report' },
     sampleReport: { gcodeState: 'PAUSE', layer: 48, sequenceId: '2041' },
     stepperDriver: 'TMC2209',
   },
   pdfRedactor: {
+    // Where the task stands. Every page that mentions the review reads this one line.
+    status: 'Submitted to Terminal-Bench\u00a03, under review',
     documents: 22,
     samples: 3,
     // Every run in results/evidence/ in the task repo. A run scores 1 only if all 22 pass.
@@ -77,7 +81,12 @@ export const facts = {
       { agent: 'Codex, GPT-6 Sol, xhigh effort', runs: 3, passed: [11, 14, 14], score: 0 },
     ],
     cheatRunsEach: 1,
+    // "around 4,000 lines", from the write-up: each agent's tool, so say "about".
+    toolLines: 4_000,
     reference: { runs: 1, passed: 22, score: 1 },
+    // Building the task: the first version went to 2 agents, the frozen one to 2 fresh ones.
+    firstVersionAgents: 2,
+    freshAgents: 2,
   },
   mnist: {
     dataset: { train: 60_000, test: 10_000 },
@@ -117,6 +126,7 @@ export const facts = {
     // baselines, in two network namespaces on one Linux host so both ends read the same
     // clock, with netem shaping both directions.
     scene: { width: 80, height: 60, hz: 9 },
+    namespaces: 2,
     strip: { perFrame: 4, bytes: 1_200 },
     ladder: [36, 24, 16, 8, 4],
     kbps: { min: 40, max: 363 },
@@ -137,7 +147,7 @@ export const facts = {
       },
       {
         name: 'blackout',
-        detail: 'deep, plus two 3 s outages',
+        detail: 'deep, plus 2 outages of 3 s',
         rows: [
           { sender: 'Emberlink', age: '0.75 s / 2.6 s', alert: '159 ms / 1.9 s' },
           { sender: 'TCP', age: '5.0 s / 10.2 s', alert: '5.6 s / 8.9 s' },
@@ -181,14 +191,14 @@ export const facts = {
       { input: 'clean', detail: 'no degradation', baseline: 62.5, ocsort: 52.3, holdfast: 69.0 },
       {
         input: 'blackout',
-        detail: '15-30 frames lost every ~4 s',
+        detail: '15 to 30 frames lost about every 4 s',
         baseline: 42.9,
         ocsort: 37.2,
         holdfast: 50.5,
       },
       {
         input: 'freeze',
-        detail: 'a frame repeats for 10-20',
+        detail: 'a frame repeats for 10 to 20',
         baseline: 49.4,
         ocsort: 41.2,
         holdfast: 59.5,
@@ -232,11 +242,46 @@ export const facts = {
     wasmTargets: ['browser', 'node'],
     // Drawing the parts out caught this before the tests did.
     jointWeldsPerCrossing: { firstDraft: 2, correct: 4 },
+    // A seam with nothing farther out on either side of the center is welded in halves.
+    halves: 2,
+  },
+
+  // From the post on public Supabase repos. The share is of the repos whose migrations replayed,
+  // not of all 1,000 sampled: 777 had a commit that replays, 393 a latest commit that does.
+  supabaseStudy: {
+    repos: 1_000,
+    replayed: 777,
+    everExposed: 146,
+    everReadable: '18.8%',
+    latestReplayed: 393,
+    stillExposed: 43,
+    stillReadable: '10.9%',
+    // The 43rd has no private contact channel and doesn't look deployed.
+    notified: 42,
+    fixesConfirmed: 1,
+    fixesAsOf: 'October 15',
+  },
+
+  // From the php2shell post: declarations labeled by hand across the corpus before the tool ran.
+  php2shell: { repos: 10, declarations: 112, unproven: 111 },
+
+  // The year the UIUC degree finished, as resume.json's education has it (2025-05).
+  graduated: 2025,
+
+  // The about page's own numbers: back in the US at 18, 2.5 years at Wright, 2 semesters of C
+  // tutored there, the first job 3 days after finishing, and the printers that came in one lot.
+  background: {
+    ageBack: 18,
+    wrightYears: 2.5,
+    cSemesters: 2,
+    daysToStart: 3,
+    printers: 4,
+    printersTested: 2,
   },
 
   experience: {
     since: 2024,
-    roles: 3,
+    roles: 4,
     deliveries: { services: 5, layerWeeks: 2, shipMonths: '<2', engineers: 2 },
     fyclabs: {
       brokenPolicies: 10,

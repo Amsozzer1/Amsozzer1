@@ -1,0 +1,45 @@
+---
+interface Props {
+  page: string;
+  twin: string;
+  class?: string;
+}
+
+const { page, twin, class: className } = Astro.props;
+---
+
+{/* Wraps the page's hero: the heading stays outside both panels, so the page keeps its one h1 whichever reader is showing. The switch and the agent's panel come in through the hero's after slot (AgentSwitch). */}
+<agent-view class:list={['agent-view', className]} data-page={page} data-twin={twin}>
+  <slot />
+</agent-view>
+
+<script>
+  import '@src/components/demos/AgentView/AgentView';
+</script>
+
+<style>
+  .agent-view {
+    display: block;
+  }
+  
+  /* The agent's Markdown opens with the same heading, so the designed one steps out of sight. */
+  .agent-view[data-reader='agent'] :global(.headline) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  
+  /* The Markdown carries the drawing's words, so the drawing steps aside with the person's text. */
+  .agent-view[data-reader='agent'] :global(.sheet-figure) {
+    display: none;
+  }
+  
+  /* The Markdown reads from the top, so the switch moves up to meet it instead of waiting at the fold. */
+  .agent-view[data-reader='agent'] :global(.sheet) {
+    justify-content: flex-start;
+  }
+</style>

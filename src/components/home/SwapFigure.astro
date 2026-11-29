@@ -1,0 +1,89 @@
+---
+import Callout from '@src/components/projects/Callout.astro';
+import FigLabel from '@src/components/projects/FigLabel.astro';
+import { facts } from '@src/data/facts';
+
+interface Props {
+  // Figures are numbered in the order a page reads.
+  n: number;
+  class?: string;
+}
+
+const { n, class: className } = Astro.props;
+const { states } = facts.amsx;
+---
+
+<figure class:list={['swap', className]}>
+  <figcaption class="fig-line"><FigLabel n={n} />{' '}One spool swap, in order</figcaption>
+
+  <ol class="stations">
+    {states.map((state, position) => <li class="station">
+      <Callout n={position + 1} />
+      <span class="state">{state}</span>
+    </li>)}
+  </ol>
+</figure>
+
+<style>
+  .swap {
+    container: swap / inline-size;
+    display: grid;
+    row-gap: var(--space-m);
+    max-inline-size: var(--layout-prose-max);
+    margin: 0;
+  }
+  
+  /* The line every figure on the site opens with: a hairline, the number in ink, the caption in grey. */
+  .fig-line {
+    margin-block-end: calc(-1 * var(--space-xs));
+    padding-block: var(--space-xs);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  /* Five stations in equal columns. One thin line threads the balloons in order, the way a drawing shows a sequence: it runs from the middle of the first column to the middle of the last, so it starts at the first balloon and stops at the last. */
+  .stations {
+    position: relative;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  
+  .stations::before {
+    position: absolute;
+    inset-block-start: calc(var(--space-m) / 2);
+    inset-inline: calc(100% / 10);
+    border-block-start: var(--rule-row) solid var(--color-text);
+    content: '';
+  }
+  
+  .station {
+    display: grid;
+    justify-items: center;
+    row-gap: var(--space-2xs);
+  }
+  
+  .station :global(.callout) {
+    position: relative;
+    background-color: var(--color-ground-paper);
+  }
+  
+  .state {
+    color: var(--fg);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  @media (forced-colors: active) {
+    .stations::before {
+      border-color: canvastext;
+    }
+  }
+</style>

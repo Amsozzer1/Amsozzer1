@@ -4,55 +4,39 @@ import type { HTMLAttributes } from 'astro/types';
 interface Props extends HTMLAttributes<'a'> {
   href: string;
   label: string;
-  direction?: 'right' | 'up-right' | 'down' | 'left';
+  direction?: 'up-right' | 'down';
   download?: string;
 }
 
-const arrows = { right: '→', 'up-right': '↗', down: '↓', left: '←' } as const;
+const { href, label, direction, download, class: className, ...rest } = Astro.props;
 
-const { href, label, direction = 'right', download, class: className, ...rest } = Astro.props;
+// Only leaving the site and downloading a file get a glyph; an internal link needs no arrow to say it's a link.
+const external = /^https?:\/\//.test(href);
+const glyph =
+  direction === 'down' || download !== undefined ? '↓' : external || direction ? '↗' : '';
 ---
 
-<a
-  href={href}
-  download={download}
-  class:list={['arrow-link', { 'arrow-link-left': direction === 'left' }, className]}
-  {...rest}
->
-  <span>{label}</span>
-  <span aria-hidden="true">{arrows[direction]}</span>
+<a href={href} download={download} class:list={['arrow-link', className]} {...rest}>
+  <span class="arrow-link-label">{label}</span>
+  {glyph && <span aria-hidden="true">{glyph}</span>}
 </a>
 
 <style>
   .arrow-link {
-    position: relative;
     display: inline-flex;
-    gap: 1ch;
-    align-items: baseline;
-    padding-block-end: var(--space-3xs);
-    border-block-end: var(--rule-figure) solid var(--color-amber);
+    gap: 0.5ch;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
     color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: var(--size-link);
-    line-height: var(--leading-mono);
-    text-decoration: none;
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+    text-decoration-line: none;
   }
   
-  .arrow-link-left {
-    flex-direction: row-reverse;
-  }
-  
-  .arrow-link:hover {
-    border-block-end-color: currentcolor;
-  }
-  
-  /* Grows the hit area to the 44px touch target without changing the layout. */
-  .arrow-link::before {
-    content: '';
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline: 0;
-    block-size: max(100%, var(--layout-target-min));
-    translate: 0 -50%;
+  /* The site's link underline, carried by the words alone so the glyph after them stays bare. */
+  .arrow-link-label {
+    text-decoration: inherit;
+    text-decoration-line: underline;
   }
 </style>

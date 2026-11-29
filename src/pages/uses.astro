@@ -1,10 +1,9 @@
 ---
+import SheetHero from '@src/components/SheetHero.astro';
 import FactList from '@src/components/pages/FactList.astro';
-import PageHero from '@src/components/pages/PageHero.astro';
-import PageSection from '@src/components/pages/PageSection.astro';
-import { routes } from '@src/data/routes';
+import SheetSection from '@src/components/SheetSection.astro';
+import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
-import { lastModified } from '@src/lib/dates';
 import { routeSeo } from '@src/lib/seo/meta';
 
 interface Tool {
@@ -18,12 +17,19 @@ interface Group {
   tools: Tool[];
 }
 
+const { box } = facts.plusweb;
+const { printers, printersTested } = facts.background;
+
 const groups: Group[] = [
   {
     id: 'hardware',
     title: 'Hardware',
     tools: [
-      { name: 'MacBook, M4, 16 GB', note: 'Everything is built and profiled on it.' },
+      { name: 'MacBook, M4, 16 GB', note: 'Where I write and run everything except benchmarks.' },
+      {
+        name: `${box.cpu}, ${box.cores} cores, ${box.os}`,
+        note: 'The benchmark box. PlusWeb\u2019s numbers against Express come from here, one process pinned to one core, not from the laptop.',
+      },
       {
         name: 'Samsung 34-inch ultrawide',
         note: 'One screen. Editor on the left, whatever it is talking to on the right.',
@@ -32,10 +38,14 @@ const groups: Group[] = [
   },
   {
     id: 'editor',
-    title: 'Editor and terminal',
+    title: 'Editor, agent and terminal',
     tools: [
-      { name: 'VS Code', note: 'No strong opinions about it, which is the point.' },
-      { name: 'kitty', note: 'Fast, and it gets out of the way.' },
+      { name: 'VS Code', note: 'The editor.' },
+      {
+        name: 'Claude Code',
+        note: 'Every day. My main coding agent.',
+      },
+      { name: 'kitty', note: 'The terminal. zsh runs in it.' },
       { name: 'zsh', note: 'The default, largely unmodified.' },
     ],
   },
@@ -55,9 +65,9 @@ const groups: Group[] = [
     tools: [
       {
         name: 'Bambu Lab P1S ×2',
-        note: 'The two that do most of the work, and the pair AMS-X is developed against.',
+        note: 'The two that did most of the print shop’s work. I confirmed the MQTT protocol for AMS-X on one of these and on the A1 Mini.',
       },
-      { name: 'Bambu Lab A1', note: 'Bed slinger, better with larger single-colour parts.' },
+      { name: 'Bambu Lab A1', note: 'Bed slinger, better with larger single-color parts.' },
       { name: 'Bambu Lab A1 Mini', note: 'Small prototypes and test prints.' },
       {
         name: 'PLA and PETG',
@@ -66,28 +76,22 @@ const groups: Group[] = [
     ],
   },
 ];
-
-const updated = lastModified(...routes['/uses'].sources);
 ---
 
 <Base seo={routeSeo('/uses')}>
-  <PageHero kicker="uses" title="The hardware and software I work with." updated={updated}>
-    <p>
-      One machine, one screen, and four printers acquired by accident. The printing section is the
-      one worth reading, because it is what <a href="/projects/ams-x">AMS-X</a> is built against.
+  <SheetHero quiet="Uses." ink="The hardware and software I work with.">
+    <p slot="lede">
+      One laptop, one screen, a Linux box for benchmarks, and {printers} printers that came in a lot
+      I bought. <a href="/projects/ams-x">AMS-X</a> was tested on {printersTested} of them.
     </p>
-  </PageHero>
+  </SheetHero>
 
-  {groups.map(({ id, title, tools }, index) => <PageSection
-    id={id}
-    title={title}
-    ground={index % 2 === 0 ? 'body' : 'paper'}
-  >
+  {groups.map(({ id, title, tools }) => <SheetSection prose id={id} title={title}>
     <FactList>
       {tools.map(({ name, note }) => <div>
         <dt>{name}</dt>
         <dd>{note}</dd>
       </div>)}
     </FactList>
-  </PageSection>)}
+  </SheetSection>)}
 </Base>

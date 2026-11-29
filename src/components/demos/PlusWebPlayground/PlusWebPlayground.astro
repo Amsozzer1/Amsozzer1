@@ -6,16 +6,19 @@ import {
   sampleRequest,
   source,
 } from '@src/components/demos/PlusWebPlayground/_helpers/plusWebPlayground.consts';
-import { routesFrom } from '@src/components/demos/PlusWebPlayground/_helpers/plusWebPlayground.functions';
+import {
+  routeCount,
+  routesFrom,
+} from '@src/components/demos/PlusWebPlayground/_helpers/plusWebPlayground.functions';
 import plusweb from '@src/data/plusweb.json';
 
 const routes = routesFrom(source);
 ---
 
 <plusweb-playground class="playground" data-module={plusweb.base}>
-  <form class="request" data-pw="form">
+  <form class="request" action="#playground" data-pw="form">
     <label class="vh" for="playground-method">Method</label>
-    <select id="playground-method" class="method" data-pw="method">
+    <select id="playground-method" class="method" name="method" data-pw="method">
       {methods.map(method => <option value={method} selected={method === sampleRequest.method}>
         {method}
       </option>)}
@@ -25,43 +28,51 @@ const routes = routesFrom(source);
       id="playground-path"
       class="path"
       type="text"
+      name="path"
+      autocomplete="off"
+      spellcheck="false"
+      autocapitalize="off"
       value={sampleRequest.path}
       data-pw="path"
     />
     <button type="submit" class="send">Match</button>
   </form>
 
-  <p class="result" data-pw="result" role="status">
-    <span class="match" data-pw="match">send a path</span>
+  <p class="result" data-pw="result">
+    <span class="match" data-pw="match">the router needs JavaScript</span>
     <span class="ns" data-pw="ns"></span>
   </p>
+  <p class="vh" role="status" data-pw="status"></p>
 
   <p class="examples">
-    try
-    {examples.map(({ method, path }, index) => (
-      <>
-        {index > 0 && ', '}
-        <button type="button" class="example" data-method={method} data-path={path}>{path}</button>
-      </>
-    ))}
+    Try
+    {examples.map(({ method, path }, index) => [
+      index > 0 && ', ',
+      <button type="button" class="example" data-method={method} data-path={path}>{path}</button>,
+    ])}
   </p>
 
   <div class="routes">
     <label class="bar" for="playground-source">
       <span>routes</span>
-      <span class="count" data-pw="count">{routes.length} routes</span>
+      <span class="count" data-pw="count">{routeCount(routes.length)}</span>
     </label>
     <textarea
       id="playground-source"
-      class="source on-ink"
+      class="source"
+      name="routes"
       rows="6"
+      autocomplete="off"
       spellcheck="false"
+      autocapitalize="off"
+      aria-describedby="playground-draft"
       data-pw="source"
     >{source}</textarea>
+    <p id="playground-draft" class="draft" data-pw="draft"></p>
   </div>
 
   <details class="folded">
-    <summary>the trie these build</summary>
+    <summary>The trie these build</summary>
     <div class="trie" data-pw="trie">
       <ul>
         {routes.map(route => <li>
@@ -85,17 +96,11 @@ const routes = routesFrom(source);
   .playground {
     display: grid;
     gap: var(--space-m);
+    margin-block-start: var(--space-l);
   }
   
-  .panes {
-    display: grid;
-    gap: var(--space-m);
-    align-items: start;
-  }
-  
-  .pane {
+  .routes {
     min-inline-size: 0;
-    margin: 0;
   }
   
   .bar {
@@ -104,36 +109,65 @@ const routes = routesFrom(source);
     align-items: baseline;
     justify-content: space-between;
     padding-block-end: var(--space-2xs);
-    color: var(--color-text-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono-small);
-    line-height: var(--leading-mono);
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+    line-height: var(--leading-tight);
   }
   
   .count[data-problem='true'] {
-    color: var(--color-error);
+    color: var(--color-method-delete);
   }
   
+  /* A half-typed route gets a quiet line under the box, not an alert: it is usually still being written. */
+  .draft {
+    padding-block-start: var(--space-2xs);
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+    line-height: var(--leading-tight);
+  }
+  
+  .draft:empty {
+    display: none;
+  }
+  
+  /* A field on paper, edged like the path input above it, not a black slab. */
   .source {
     display: block;
     inline-size: 100%;
-    padding: var(--space-m);
-    border: 0;
-    background-color: var(--color-ground-ink);
+    padding: var(--space-s);
+    border: var(--rule-row) solid var(--color-text);
+    background-color: var(--color-ground-paper);
     color: var(--fg);
     font-family: var(--font-mono);
   
-    /* 16px minimum, so iOS does not zoom when the field takes focus. */
+    /* 16px on touch screens, so iOS does not zoom on focus. A route is wider than a phone at that size; the lines are aligned in columns, so they scroll sideways and never wrap. */
     font-size: var(--size-body);
     line-height: var(--leading-code);
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: auto;
+    field-sizing: content;
     resize: vertical;
   }
   
+  /* With a mouse there is no focus zoom, so the routes take the same size as the code in the hero. */
+  @media (pointer: fine) {
+    .source {
+      padding: var(--space-xs) var(--space-s);
+      font-size: var(--size-code);
+    }
+  }
+  
+  /* Machine text is never tracked, even inside a tracked label. */
   .trie {
     padding-block-start: var(--space-s);
+    color: var(--fg-caption);
     font-family: var(--font-mono);
     font-size: var(--size-mono);
     line-height: var(--leading-mono);
+    letter-spacing: 0;
   }
   
   .trie :global(ul) {
@@ -194,6 +228,7 @@ const routes = routesFrom(source);
     border: var(--rule-row) solid var(--color-rule-light);
     background: none;
     color: var(--color-text);
+    cursor: pointer;
   }
   
   .path {
@@ -205,14 +240,24 @@ const routes = routesFrom(source);
     color: var(--color-text);
   }
   
+  /* Outlined: the amber fill belongs to the page's one primary button, up in the hero. */
   .send {
     padding-inline: var(--space-l);
-    border: var(--rule-row) solid var(--color-amber);
-    background-color: var(--color-amber);
+    border: var(--rule-row) solid var(--color-text);
+    background-color: var(--color-ground-paper);
     color: var(--color-text);
     font-family: var(--font-body);
     font-size: var(--size-small);
     font-weight: 600;
+    cursor: pointer;
+  }
+  
+  .send:hover {
+    text-decoration-line: underline;
+  }
+  
+  .send:active {
+    background-color: var(--color-ground-body);
   }
   
   .result {
@@ -222,49 +267,64 @@ const routes = routesFrom(source);
     align-items: baseline;
     justify-content: space-between;
     padding-block: var(--space-s);
-    border-block-start: var(--rule-figure) solid var(--color-amber);
+    border-block-start: var(--rule-figure) solid var(--color-text);
+    color: var(--fg);
+    font-size: var(--size-lead);
+    line-height: var(--leading-tight);
+    font-variant-numeric: tabular-nums;
+  }
+  
+  /* Only the matched pattern and its parameters are machine text; the status lines around it are words. */
+  .result[data-matched='true'] .match {
     font-family: var(--font-mono);
-    font-size: var(--size-h3);
-    line-height: var(--leading-mono);
-  }
-  
-  .ns {
-    color: var(--color-text-caption);
-    font-size: var(--size-mono);
-  }
-  
-  .folded {
-    color: var(--color-text-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono-small);
-    line-height: var(--leading-mono);
-  }
-  
-  .folded summary {
-    min-block-size: var(--layout-target-min);
-    padding-block: var(--space-2xs);
-    cursor: pointer;
   }
   
   .result[data-matched='false'] {
     border-block-start-color: var(--color-rule-light);
-    color: var(--color-text-caption);
+    color: var(--fg-caption);
+  }
+  
+  .ns {
+    color: var(--fg-caption);
+    font-size: var(--size-mono);
+  }
+  
+  .folded {
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+    line-height: var(--leading-tight);
+  }
+  
+  .folded summary {
+    min-block-size: var(--layout-target-min);
+    padding-block: var(--space-xs);
+    cursor: pointer;
   }
   
   .examples,
   .note {
-    color: var(--color-text-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono-small);
-    line-height: var(--leading-mono);
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+    line-height: var(--leading-body);
   }
   
   .example {
+    min-block-size: var(--layout-target-min);
     padding: 0;
     border: 0;
     background: none;
     color: var(--color-text);
-    font: inherit;
+    font-family: var(--font-mono);
+    font-size: var(--size-mono);
     text-decoration: underline;
+    text-decoration-color: var(--rule-color);
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+  
+  .example:hover {
+    text-decoration-color: var(--color-amber);
   }
 </style>

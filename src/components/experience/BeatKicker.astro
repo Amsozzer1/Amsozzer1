@@ -3,20 +3,21 @@ import Kicker from '@src/components/Kicker.astro';
 import { periodLabels } from '@src/lib/dates';
 
 interface Props {
-  number: string;
   place: string;
   start: string;
   end?: string;
 }
 
-const { number, place, start, end } = Astro.props;
+const { place, start, end } = Astro.props;
+// periodLabels sets months in lowercase; a month is a proper noun, so each label gets its capital back.
+const capitalize = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 const period = periodLabels(start, end);
 ---
 
 <Kicker>
-  {number} <span aria-hidden="true">·</span> {end ? '' : 'current, '}{place.toLowerCase()}{' '}
+  {end ? '' : 'Current, '}{place}{' '}
   <span aria-hidden="true">·</span>
-  <time datetime={start}>{period.start}</time>
-  <span aria-hidden="true">→</span><span class="vh">to</span>
-  {end ? <time datetime={end}>{period.end}</time> : period.end}
+  <time datetime={start}>{capitalize(period.start)}</time>
+  to
+  {end ? <time datetime={end}>{capitalize(period.end)}</time> : period.end}
 </Kicker>

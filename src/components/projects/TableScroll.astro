@@ -1,0 +1,52 @@
+---
+import FigLabel from '@src/components/projects/FigLabel.astro';
+
+interface Props {
+  label: string;
+  caption?: string;
+  fig?: number;
+  class?: string;
+}
+
+const { label, caption, fig, class: className } = Astro.props;
+// A region that scrolls has to take focus, or a keyboard can never scroll it to the cut-off columns.
+const scrollFocus = 0;
+---
+
+{caption ? (
+  <figure class:list={['table-figure', className]}>
+    <figcaption class="table-caption">
+      {fig === undefined ? caption : <FigLabel n={fig}>{caption}</FigLabel>}
+    </figcaption>
+    <section class="table-scroll" aria-label={label} tabindex={scrollFocus}>
+      <slot />
+    </section>
+    <slot name="notes" />
+  </figure>
+) : (
+  <section class="table-scroll" aria-label={label} tabindex={scrollFocus}>
+    <slot />
+  </section>
+)}
+
+<style>
+  /* The caption sits outside the scroller so a narrow screen never cuts it mid-word. Pages query this container to stack their rows when it is too narrow for the columns. */
+  .table-figure {
+    container: table / inline-size;
+    margin: var(--space-l) 0 0;
+  }
+  
+  .table-caption {
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  /* Bands clip sideways overflow, so a table wider than a 320px screen scrolls in here instead of losing columns. */
+  .table-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+</style>

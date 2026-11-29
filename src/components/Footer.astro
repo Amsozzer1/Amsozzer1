@@ -1,170 +1,170 @@
 ---
-import AmberRule from '@src/components/AmberRule.astro';
+import TitleBlock from '@src/components/TitleBlock.astro';
+import CropMarks from '@src/components/marks/CropMarks.astro';
+import type { Sheet } from '@src/data/sheets';
 import { site } from '@src/data/site';
+
+interface Props {
+  sheet: Sheet;
+}
+
+const { sheet } = Astro.props;
 
 const { open } = site.availability;
 
-const profiles = [site.links.github, site.links.linkedin, site.links.orcid].map(href => ({
-  href,
-  label: href.replace(/^https:\/\/(www\.)?/, ''),
-}));
+const profiles = [
+  { href: site.links.github, label: 'GitHub' },
+  { href: site.links.linkedin, label: 'LinkedIn' },
+  { href: site.links.orcid, label: 'ORCID' },
+];
 ---
 
-<footer class="site-footer on-ink">
+<footer id="contact" class="site-footer" aria-labelledby="contact-label">
   <div class="container inner">
-    <div>
-      <h2 class="title">
+    <h2 id="contact-label" class="kicker">Contact</h2>
+    <div class="body">
+      <p class="line">
         {open ? (
-          <>Open to <span class="line">full-time roles.</span></>
+          <>Open to full-time roles. {site.availability.label}, {site.availability.relocation}.</>
         ) : (
-          <>Get in <span class="line">touch.</span></>
+          <>Email me about a production problem, or about anything on this site.</>
         )}
-      </h2>
-      <p class="note">
-        {site.availability.label}
-        <span aria-hidden="true">·</span> {site.location.city}, {site.location.region}
-        <span aria-hidden="true">·</span> {site.availability.relocation}
       </p>
-      <a class="email" href={`mailto:${site.email}`}>{site.email}</a>
+      <p class="reach">
+        <a class="email" href={`mailto:${site.email}`}>{site.email}</a>
+        <span class="place">{site.location.city}, {site.location.region}</span>
+      </p>
+      <div class="links">
+        <ul class="list" aria-label="Profiles">
+          {profiles.map(({ href, label }) => <li>
+            <a href={href} rel="me">
+              {label}
+            </a>
+          </li>)}
+        </ul>
+        <ul class="list" aria-label="This site">
+          <li>
+            <a href={site.resumePdf} download="ahmed-sozzer-resume.pdf" aria-label="Résumé (PDF)">
+              Résumé (PDF) <span aria-hidden="true">↓</span>
+            </a>
+          </li>
+          <li>
+            <a href="/about">About</a>
+          </li>
+          <li>
+            <a href="/how-i-work">How I work</a>
+          </li>
+          <li>
+            <a href="/uses">Uses</a>
+          </li>
+          <li>
+            <a href="/accessibility">Accessibility</a>
+          </li>
+          <li>
+            <a href="/colophon">How this site is built</a>
+          </li>
+        </ul>
+      </div>
     </div>
-    <div class="links">
-      <ul class="list">
-        {profiles.map(({ href, label }) => <li>
-          <a href={href} rel="me">
-            {label}
-          </a>
-        </li>)}
-      </ul>
-      <ul class="list">
-        <li>
-          <a href={site.resumePdf} download="ahmed-sozzer-resume.pdf" aria-label="Résumé (PDF)">
-            resume (pdf) <span aria-hidden="true">↓</span>
-          </a>
-        </li>
-        <li>
-          <a href="/about">about</a>
-        </li>
-        <li>
-          <a href="/uses">uses</a>
-        </li>
-        <li>
-          <a href="/accessibility">accessibility</a>
-        </li>
-        <li>
-          <a href="/colophon">How this site is built <span aria-hidden="true">→</span></a>
-        </li>
-      </ul>
-    </div>
+    <TitleBlock sheet={sheet} />
   </div>
-  <AmberRule />
+  <CropMarks edge="bottom" />
 </footer>
 
 <style>
   .site-footer {
-    background: var(--color-ground-ink);
-    color: var(--color-text-on-ink-muted);
+    position: relative;
   }
   
+  /* Quiet on purpose: the home page already has the one filled email button. The space under the title block is the bottom crop marks' height, so their arms land on its lower rule. */
   .inner {
-    display: flex;
-    flex-direction: column;
-    padding-block: var(--space-xl);
+    display: grid;
+    gap: var(--space-s);
+    padding-block: var(--space-l) var(--layout-mark-crop-inset);
   }
   
-  .title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--size-h2);
-    font-weight: 700;
-    line-height: var(--leading-heading);
-    letter-spacing: var(--tracking-h2);
-    color: var(--color-text-on-ink);
-    text-wrap: balance;
+  /* The sheet's title block closes the page, under the contact lines rather than in a box of its own. */
+  .inner > :global(.title-block) {
+    grid-column: 1 / -1;
+    margin-block-start: var(--space-xl);
+  }
+  
+  .inner::before {
+    content: '';
+    grid-column: 1 / -1;
+    margin-block-end: var(--space-s);
+    border-block-start: var(--rule-row) solid var(--color-rule-light);
   }
   
   .line {
-    display: block;
-  }
-  
-  .note {
     max-inline-size: var(--layout-prose-max);
-    margin-block: var(--space-s) 0;
-    font-size: var(--size-small);
-    line-height: var(--leading-body);
-    text-wrap: pretty;
+    color: var(--fg-body);
   }
   
-  /* The transparent border turns into a visible edge in forced-colors mode. */
+  .reach {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-m);
+    align-items: baseline;
+    margin-block-start: var(--space-2xs);
+  }
+  
   .email {
-    display: block;
-    margin-block-start: var(--space-m);
-    padding: var(--space-m) var(--space-l);
-    border: var(--rule-figure) solid transparent;
-    background: var(--color-amber);
-    font-family: var(--font-body);
-    font-size: var(--size-small);
-    font-weight: 600;
-    line-height: var(--leading-tight);
-    color: var(--color-text);
-    text-align: center;
-    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+    overflow-wrap: anywhere;
   }
   
-  .email:hover {
-    text-decoration-line: underline;
+  .place {
+    color: var(--fg-caption);
+    font-size: var(--size-small);
   }
   
   .links {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-s);
-    margin-block-start: var(--space-l);
-    padding-block-start: var(--space-xs);
-    border-block-start: var(--rule-row) solid var(--color-rule-ink);
+    display: grid;
+    gap: 0;
+    margin-block-start: var(--space-m);
   }
   
   .list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-m);
     margin: 0;
     padding: 0;
     list-style: none;
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
   }
   
   .list a {
-    display: inline-block;
-    padding-block: var(--space-xs);
-    color: var(--color-text-on-ink);
+    display: inline-flex;
+    gap: 0.5ch;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+    color: var(--fg-caption);
     text-decoration: none;
   }
   
   .list a:hover {
+    color: var(--fg);
     text-decoration-line: underline;
   }
   
-  @media (width >= 48rem) {
+  @media (width >= 64rem) {
     .inner {
-      flex-direction: row;
-      gap: var(--space-xl);
-      align-items: flex-end;
-      justify-content: space-between;
-      padding-block: var(--space-3xl) var(--space-2xl);
+      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
+      column-gap: var(--space-2xl);
     }
   
-    .email {
-      display: inline-block;
-    }
-  
-    .links {
-      align-items: flex-end;
-      margin-block-start: 0;
-      padding-block-start: 0;
-      border-block-start: 0;
-      text-align: end;
+    .kicker {
+      padding-block-start: var(--space-3xs);
     }
   
     .list a {
+      min-block-size: 0;
       padding-block: var(--space-3xs);
     }
   }

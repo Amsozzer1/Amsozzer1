@@ -1,0 +1,147 @@
+---
+import {
+  builds,
+  features,
+  insurance,
+  production,
+  productionId,
+  scratch,
+} from '@src/components/home/_helpers/receipts.consts';
+import Beats from '@src/components/home/Beats.astro';
+import Feature from '@src/components/home/Feature.astro';
+import SheetSection from '@src/components/SheetSection.astro';
+---
+
+<SheetSection id="agents-title" title="Where it breaks" sectionId="projects" wide>
+  {features.map(feature => (
+    <Feature {feature} />
+  ))}
+</SheetSection>
+
+<SheetSection id="scratch-title" title="Built from scratch" wide>
+  {scratch.map(feature => (
+    <Feature {feature} />
+  ))}
+</SheetSection>
+
+<SheetSection id="production-title" title="In production" sectionId={productionId} wide>
+  <ul class="entries">
+    {production.map(({ name, href, beats }) => <li class="entry">
+      <h3 class="h4"><a class="entry-link" {href}>{name}</a></h3>
+      <Beats {beats} size="entry" />
+    </li>)}
+  </ul>
+  <p class="coda"><a class="link" href={insurance.href}>{insurance.label}</a>{insurance.after}</p>
+</SheetSection>
+
+<SheetSection id="built-title" title="Also built" wide>
+  <ul class="builds">
+    {builds.map(({ name, href, what }) => <li class="build">
+      <a class="link build-name" {href}>{name}</a><span class="vh">: </span>
+      <span class="build-what">{what}</span>
+    </li>)}
+  </ul>
+</SheetSection>
+
+<style>
+  /* Three levels of work, told apart under a squint by several things at once. A feature (Feature.astro): an h3 in the serif, three beats in body ink at body size, a drawing, and the most air. An entry: an h4 name a step down, the same three beats a sentence each in small grey, less air, no drawing. A line: a small sans name and grey words, packed tight. */
+  .entries,
+  .coda {
+    --beat-label: var(--space-4xl);
+    --beat-gap: var(--space-m);
+  }
+  
+  .entries {
+    display: grid;
+    row-gap: var(--space-l);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  
+  .entry {
+    display: grid;
+    align-content: start;
+    row-gap: var(--space-xs);
+    max-inline-size: var(--layout-prose-max);
+  }
+  
+  .entry + .entry {
+    padding-block-start: var(--space-l);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+  }
+  
+  /* The hit area reaches a full touch target without pushing the rows apart. */
+  .entry-link,
+  .build-name {
+    position: relative;
+    display: inline-block;
+  }
+  
+  .entry-link::after,
+  .build-name::after {
+    position: absolute;
+    inset: calc((100% - var(--layout-target-min)) / 2) 0;
+    content: '';
+  }
+  
+  .coda {
+    max-inline-size: var(--layout-prose-max);
+    margin-block-start: var(--space-l);
+    padding-block-start: var(--space-s);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
+    text-wrap: pretty;
+  }
+  
+  .builds {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--size-small);
+    line-height: var(--leading-tight);
+  }
+  
+  .build {
+    display: grid;
+    row-gap: var(--space-3xs);
+    padding-block: var(--space-xs);
+  }
+  
+  .build:first-child {
+    padding-block-start: 0;
+  }
+  
+  .build + .build {
+    border-block-start: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .build-name {
+    justify-self: start;
+    font-weight: 600;
+  }
+  
+  .build-what {
+    color: var(--fg-caption);
+    text-wrap: pretty;
+  }
+  
+  /* Once the page has two columns the beats' labels hang in their own, so the entries and the line under them widen by that much and keep the words on the features' measure. */
+  @media (width >= 64rem) {
+    .entry,
+    .coda {
+      max-inline-size: calc(var(--beat-label) + var(--beat-gap) + var(--layout-prose-max));
+    }
+  }
+  
+  /* Wide enough, each line splits into two columns, the names in one and what each is in the other. */
+  @container section (width >= 44rem) {
+    .build {
+      grid-template-columns: 12rem minmax(0, 1fr);
+      column-gap: var(--space-m);
+      align-items: baseline;
+    }
+  }
+</style>

@@ -1,7 +1,9 @@
 ---
-import Band from '@src/components/Band.astro';
 import BeatKicker from '@src/components/experience/BeatKicker.astro';
 import RoleLine from '@src/components/experience/RoleLine.astro';
+import Callout from '@src/components/projects/Callout.astro';
+import SheetSection from '@src/components/SheetSection.astro';
+import { facts } from '@src/data/facts';
 import type resume from '@src/data/resume.json';
 
 interface Props {
@@ -11,101 +13,34 @@ interface Props {
 
 const { job, number } = Astro.props;
 const id = `job-${number}`;
+const { months } = facts.experience.holidayChannel;
 ---
 
-<Band ground="ink" labelledby={id} class="beat">
-  <div class="container">
-    <hgroup class="heading">
-      <BeatKicker number={number} place={job.location} start={job.startDate} end={job.endDate} />
-      <h2 id={id} class="headline">
-        <span class="vh">{`${job.name}: `}</span>the whole store, built solo.
-      </h2>
-    </hgroup>
+<SheetSection {id} title={job.name} sectionId="holiday-channel">
+  <BeatKicker slot="kicker" place={job.location} start={job.startDate} end={job.endDate} />
+  <Fragment slot="title">{job.name}<Callout n={3} class="headline-callout" /></Fragment>
+  <RoleLine slot="head" position={job.position} stack={['React Native', 'iOS', 'Figma']} />
 
-    <div class="columns">
-      <p class="lede">
-        The store at Holiday Channel, built solo in React Native during my last semester at
-        Illinois, from checkout through order fulfillment, and the iOS app taken from the Figma
-        designs to an App Store release.
-      </p>
-      <div class="more">
-        <p>
-          Those five months were also my last five months of coursework at Illinois. The degree
-          finished in May; so did the platform.
-        </p>
-      </div>
-    </div>
-
-    <RoleLine
-      class="role"
-      position={job.position}
-      company={job.name}
-      stack={['React Native', 'iOS', 'Figma']}
-    />
-  </div>
-</Band>
+  <p class="story">
+    I built Holiday Channel’s store on my own in React Native, from checkout through order
+    fulfillment, and took the iOS app from the Figma designs to an App Store release.
+  </p>
+  <p class="story">
+    It took {months} months, the same {months} as my last semester at Illinois, and I shipped it the
+    month I graduated.
+  </p>
+</SheetSection>
 
 <style>
-  .heading {
-    display: grid;
-    gap: var(--space-m);
+  :global(.headline-callout) {
+    margin-inline-start: var(--space-xs);
   }
   
-  .headline {
-    max-inline-size: calc(var(--layout-prose-max) * 1.5);
-  }
-  
-  .columns {
-    display: grid;
-    gap: var(--space-s);
-    margin-block-start: var(--space-l);
+  .story {
     color: var(--fg-body);
   }
   
-  .more {
-    font-size: var(--size-small);
-  }
-  
-  .more p + p {
+  .story + .story {
     margin-block-start: var(--space-s);
-  }
-  
-  .role {
-    margin-block-start: var(--space-xl);
-    padding-block-start: var(--space-m);
-    border-block-start: var(--rule-row) solid var(--rule-color);
-  }
-  
-  @media (width >= 64rem) {
-    .columns {
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-      column-gap: var(--space-2xl);
-    }
-  }
-  
-  @media print {
-    .beat {
-      padding-block: var(--space-s);
-    }
-  
-    .headline {
-      font-size: var(--size-h4);
-    }
-  
-    .columns {
-      display: block;
-      margin-block-start: var(--space-s);
-      font-size: var(--size-small);
-    }
-  
-    .more {
-      margin-block-start: var(--space-s);
-      font-size: inherit;
-    }
-  
-    .role {
-      margin-block-start: var(--space-s);
-      padding-block-start: var(--space-2xs);
-    }
   }
 </style>

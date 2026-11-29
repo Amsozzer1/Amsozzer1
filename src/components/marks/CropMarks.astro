@@ -1,40 +1,97 @@
 ---
 interface Props {
+  // Top marks hang from the header; bottom marks sit on the title block's lower rule.
+  edge?: 'top' | 'bottom';
   class?: string;
 }
 
-const { class: className, ...rest } = Astro.props;
+const { edge = 'top', class: className, ...rest } = Astro.props;
 ---
 
-<span class:list={['mark-overlay', 'crop-marks', className]} aria-hidden="true" {...rest}></span>
+<span class:list={['mark-overlay', 'crop-marks', edge, className]} aria-hidden="true" {...rest}>
+  <span class="corner start"></span>
+  <span class="corner end"></span>
+</span>
 
 <style>
+  /* Print-sheet crop marks on the content column's corners: each pair stops short of the corner it points at, so the marks show where the type aligns without drawing a frame. The top pair and the bottom pair together frame the sheet. */
   .crop-marks {
-    inset-block-start: var(--layout-mark-crop-inset);
-    inset-inline: var(--layout-mark-crop-inset);
-    block-size: var(--layout-mark-crop);
+    inset-inline: max(var(--layout-gutter), (100% - var(--layout-content-max)) / 2);
+    block-size: var(--layout-mark-crop-inset);
   }
   
-  .crop-marks::before,
-  .crop-marks::after {
+  .top {
+    inset-block-start: 0;
+  }
+  
+  /* The bottom pair's corner is the overlay's top edge. The footer leaves exactly the overlay's height under the title block, so the horizontal arms continue its lower rule. */
+  .bottom {
+    inset-block-end: var(--rule-row);
+  }
+  
+  .corner {
+    position: absolute;
+  }
+  
+  .top .corner {
+    inset-block-end: 0;
+  }
+  
+  .bottom .corner {
+    inset-block-start: 0;
+  }
+  
+  .start {
+    inset-inline-start: 0;
+  }
+  
+  .end {
+    inset-inline-end: 0;
+  }
+  
+  .corner::before,
+  .corner::after {
     content: '';
     position: absolute;
+  }
+  
+  .corner::before {
     inset-block-start: 0;
     inline-size: var(--layout-mark-crop);
-    block-size: var(--layout-mark-crop);
     border-block-start: var(--rule-row) solid var(--color-crop);
   }
   
-  .crop-marks::before {
+  .corner::after {
+    block-size: var(--layout-mark-crop);
+  }
+  
+  .top .corner::after {
+    inset-block-end: var(--layout-mark-crop-gap);
+  }
+  
+  .bottom .corner::after {
+    inset-block-start: var(--layout-mark-crop-gap);
+  }
+  
+  .start::before {
+    inset-inline-end: var(--layout-mark-crop-gap);
+  }
+  
+  .start::after {
     inset-inline-start: 0;
     border-inline-start: var(--rule-row) solid var(--color-crop);
   }
   
-  .crop-marks::after {
+  .end::before {
+    inset-inline-start: var(--layout-mark-crop-gap);
+  }
+  
+  .end::after {
     inset-inline-end: 0;
     border-inline-end: var(--rule-row) solid var(--color-crop);
   }
   
+  /* A phone gutter has no room outside the column for them. */
   @media (width < 48rem) {
     .crop-marks {
       display: none;

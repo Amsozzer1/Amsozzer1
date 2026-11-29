@@ -4,7 +4,7 @@ interface Props {
 }
 
 const date = new Date(Astro.props.date);
-const month = date.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toLowerCase();
+const month = date.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
 ---
 
 <time datetime={date.toISOString()}>{date.getUTCDate()} {month} {date.getUTCFullYear()}</time>

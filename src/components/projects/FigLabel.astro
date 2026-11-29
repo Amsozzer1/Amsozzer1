@@ -1,0 +1,46 @@
+---
+interface Props {
+  n: number | string;
+  // Drawings number their views "fig. 1"; a blown-up part of one is lettered "detail A".
+  kind?: 'fig.' | 'detail';
+}
+
+const { n, kind = 'fig.' } = Astro.props;
+// Handed the caption, it draws the whole line every figure opens with, so no page can drift from it.
+const hasCaption = Astro.slots.has('default');
+---
+
+{hasCaption ? (
+  <span class="fig-line">
+    <span class="fig-label">{kind}&nbsp;{n}</span>{' '}
+    <span class="fig-caption"><slot /></span>
+  </span>
+) : (
+  <span class="fig-label">{kind}&nbsp;{n}</span>
+)}
+
+<style>
+  .fig-line {
+    display: block;
+    padding-block: var(--space-xs);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-secondary);
+    font-family: var(--font-body);
+    font-size: var(--size-label);
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+    text-align: start;
+  }
+  
+  .fig-label {
+    margin-inline-end: var(--space-2xs);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: var(--size-label);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-label);
+    white-space: nowrap;
+  }
+</style>

@@ -1,142 +1,241 @@
 ---
-import Band from '@src/components/Band.astro';
-import Tape from '@src/components/marks/Tape.astro';
-import { projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
+import { count, projectBySlug } from '@src/components/projects/_helpers/projects.functions';
+import FigLabel from '@src/components/projects/FigLabel.astro';
+import LinkTable from '@src/components/projects/LinkTable.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
-import SectionHeading from '@src/components/SectionHeading.astro';
-import Terminal from '@src/components/Terminal.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
 
 const project = projectBySlug('emberlink');
-const { scene, strip, ladder, kbps, alert, stallMs, links, recovery, rampSeconds } =
+const { scene, namespaces, strip, ladder, kbps, alert, stallMs, links, recovery, rampSeconds } =
   facts.emberlink;
 
 const [top] = ladder;
 const bottom = ladder[ladder.length - 1];
 const deep = links[0];
+// The worst link and the one it is not built for stay open; the two in between fold away.
+const shownNames = ['deep', 'good'];
+const shown = links.filter(({ name }) => shownNames.includes(name));
+const others = links.filter(({ name }) => !shownNames.includes(name));
+const ageOf = (sender: string) =>
+  deep.rows.find(row => row.sender === sender)?.age.split(' / ')[0] ?? '';
+
+// Both bars are drawn to one scale off the same 0 s line, TCP's p50 nearly the full width; the
+// rest is left so its end tick stays on the paper. Ages are stored as "5.0 s" or "206 ms".
+const seconds = (age: string) => {
+  const [value = '0', unit] = age.split(' ');
+  return Number.parseFloat(value) / (unit === 'ms' ? 1_000 : 1);
+};
+const longest = seconds(ageOf('TCP'));
+const bars = ['TCP', 'Emberlink'].map((sender, index) => {
+  const age = ageOf(sender);
+  const share = seconds(age) / longest;
+  return { sender, age, end: `${(share * 96).toFixed(2)}%`, top: index * 80, short: share < 0.25 };
+});
 ---
 
 <Base page="project" seo={routeSeo('/projects/emberlink')}>
+  {/* @TODO: say what I checked myself beyond the agent's own tests, if anything (the repo's design notes say the operator-restart fix was checked live; confirm that was me) */}
   <ProjectHero
     project={project}
-    kicker="A one-day prototype, built with Claude Code from my spec. The numbers below come from its own test runs."
-    lead="A robot-to-operator link that keeps the useful picture alive when the radio gets bad."
-    highlight="useful picture"
-    intro={`A frozen frame that looks live is the worst thing you can put in front of an operator. So as the link degrades this one sends less rather than falling behind: on a ${deep.detail} link the oldest thing on screen is ${deep.rows[0].age.split(' / ')[0]} old, where TCP is ${deep.rows[1].age.split(' / ')[0]} behind and still climbing.`}
+    ink="Keeps the useful picture alive when the radio gets bad."
+    intro="A robot-to-operator link that sends less as the radio degrades instead of falling behind, so the operator never gets a frozen frame that looks live. Claude Code built it from my spec in a day and wrote its tests. Every number on this page comes from those test runs."
+    status="One-day prototype"
   >
-    <div slot="figure" class="artifact">
-      <Terminal class="code-panel" title="operator — udp/47001" meta="C++20">
-        <pre><code>$ scripts/link.sh deep      <span class="muted"># {deep.detail}</span>
-
-stepping down on queueing delay, never on loss
-  {ladder.join(' → ')} strips/s
-
-picture age   {deep.rows[0].age}   <span class="muted">p50 / p95</span>
-alert         {deep.rows[0].alert}</code></pre>
-      </Terminal>
-      <Tape class="tape-corner" />
-      <Tape class="tape-edge" />
-    </div>
+    <figure slot="figure" class="age">
+      <figcaption class="age-caption">
+        <FigLabel n={1}
+          >How old the oldest part of the operator&rsquo;s screen is, p50, on the{' '}
+          <code>{deep.name}</code> preset: {deep.detail}.</FigLabel
+        >
+      </figcaption>
+      <p class="vh">{bars.map(bar => `${bar.sender}: ${bar.age}.`).join(' ')}</p>
+      <svg class="bars" aria-hidden="true" focusable="false">
+        {bars.map(bar => <g transform={`translate(0 ${bar.top})`} class:list={{ short: bar.short }}>
+          <text class="bar-name" x="0" dx="8" y="14">{bar.sender}</text>
+          <text class="bar-value centred" x={`${Number.parseFloat(bar.end) / 2}%`} y="34"
+            >{bar.age}</text
+          >
+          <text class="bar-value outside" x={bar.end} dx="8" y="46">{bar.age}</text>
+          <line class="dim" x1="0" x2={bar.end} y1="42" y2="42"></line>
+          <line class="tick" x1="0" x2="0" y1="38" y2="46"></line>
+          <line class="tick" x1={bar.end} x2={bar.end} y1="38" y2="46"></line>
+          <line class="extension" x1={bar.end} x2={bar.end} y1="38" y2="52"></line>
+          <rect class="bar" x="0" y="52" width={bar.end} height="6"></rect>
+        </g>)}
+        <line class="zero" x1="0" x2="0" y1="36" y2="146"></line>
+        <text class="bar-value centred" x="0" y="164">0 s</text>
+      </svg>
+    </figure>
   </ProjectHero>
 
-  <Band ground="body" labelledby="design-title">
-    <div class="container">
-      <SectionHeading id="design-title" class="h3" title="Freshness beats completeness" />
-      <p class="section-lead">
-        The sender never queues. A frame is {spell(strip.perFrame)} independently decodable
-        {strip.bytes.toLocaleString('en-US')}-byte strips, and the pacer sends one strip per token,
-        always from the newest frame. A lost packet costs exactly its own strip — the old pixels
-        stay on screen, visibly ageing, instead of the whole picture stalling.
-      </p>
-      <ul class="points">
-        <li>
-          <strong>Alerts and telemetry go before pixels.</strong> They come off the robot's
-          full-precision frame, before any quantization, and are sent {spell(alert.repeats)} times
-          {alert.spacingMs} ms apart, then retried until the operator acks. An empty send queue is
-          what makes that ordering mean anything.
-        </li>
-        <li>
-          <strong>The ladder steps down on queueing delay, never on random loss.</strong> {top} down
-          to {bottom} strips a second, about {kbps.max} to {kbps.min} kbps. Loss on a radio is
-          noise; a growing queue is the signal that you are sending faster than the link can carry.
-        </li>
-        <li>
-          <strong>Silence is treated as failure.</strong> If the operator's reports stop for
-          {stallMs} ms the sender drops to the lowest rung rather than keep spending a link that may
-          not be there.
-        </li>
-        <li>
-          <strong>Every part of the picture carries its own age.</strong> The operator sees which
-          strips are stale rather than a uniform image that might be seconds old.
-        </li>
-      </ul>
+  <SheetSection wide id="problem-title" title="The problem">
+    <p class="section-lead">
+      When the radio between a robot and its operator gets bad, a link that keeps sending everything
+      falls behind, and the operator can end up looking at a frozen frame that looks live.
+    </p>
+  </SheetSection>
+
+  <SheetSection wide id="design-title" title="What it sends, and in what order">
+    <p class="section-lead">
+      The sender never queues. A frame is {count(strip.perFrame)} independently decodable
+      {strip.bytes.toLocaleString('en-US')}-byte strips, and the pacer sends one strip per token,
+      always from the newest frame. A lost packet costs only its own strip. The old pixels stay on
+      screen and show their age, and the rest of the picture keeps updating.
+    </p>
+    <ul class="points">
+      <li>
+        Alerts and telemetry go before pixels. They come off the robot’s full-precision frame,
+        before any quantization, and are sent {count(alert.repeats)} times {alert.spacingMs} ms
+        apart, then retried until the operator acks.
+      </li>
+      <li>
+        The ladder steps down on queueing delay, never on random loss: {top} down to {bottom} strips
+        a second, about {kbps.max} to {kbps.min} kbps. Random loss on a radio says little about
+        capacity. A growing queue means the sender is going faster than the link can carry.
+      </li>
+      <li>
+        If the operator’s reports stop for {stallMs} ms, the sender drops to the lowest rung and
+        stops spending a link that may be gone.
+      </li>
+    </ul>
+  </SheetSection>
+
+  <SheetSection wide id="results-title" title="What it costs when the link is bad">
+    <p class="section-lead">
+      One seeded {scene.width}×{scene.height} walkthrough at {scene.hz} Hz, replayed on all{' '}
+      {links.length} link presets for Emberlink and {deep.rows.length - 1} baselines, in
+      {namespaces} network namespaces on one Linux host so both ends read the same clock.
+    </p>
+
+    <div class="tables">
+      {shown.map((link, index) => (
+        <LinkTable link={link} n={index + 2} />
+      ))}
     </div>
-  </Band>
+    <p class="table-note">Both columns are p50 / p95.</p>
+    <details class="more">
+      <summary>
+        The other {others.length} presets, {others.map(({ name }) => name).join(' and ')}
+      </summary>
+      <div class="tables">
+        {others.map((link, index) => (
+          <LinkTable link={link} n={index + 2 + shown.length} />
+        ))}
+      </div>
+    </details>
 
-  <Band ground="paper" graph labelledby="results-title">
-    <div class="container">
-      <SectionHeading id="results-title" class="h3" title="What it costs when the link is bad" />
-      <p class="section-lead">
-        One seeded {scene.width}×{scene.height} walkthrough at {scene.hz} Hz, replayed on all{' '}
-        {links.length} link presets for Emberlink and two baselines, in two network namespaces on
-        one Linux host so both ends read the same clock. <strong>Picture age</strong> is the age of
-        the oldest part of what the operator is looking at — the number that says how stale the
-        worst of it is.
-      </p>
-
-      {links.map(link => <table class="table">
-        <caption class="caption">
-          <span class="caption-title">{link.name}</span>
-          <span class="caption-detail">{link.detail}</span>
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">sender</th>
-            <th scope="col" class="num">picture age</th>
-            <th scope="col" class="num">alert latency</th>
-          </tr>
-        </thead>
-        <tbody>
-          {link.rows.map(row => <tr class={row.sender === 'Emberlink' ? 'mine' : undefined}>
-            <th scope="row">{row.sender}</th>
-            <td class="num">{row.age}</td>
-            <td class="num">{row.alert}</td>
-          </tr>)}
-        </tbody>
-      </table>)}
-
-      <p class="section-lead">
-        After each of the two three-second outages, Emberlink is showing a current picture again in
-        {' '}{recovery.emberlink}. TCP {recovery.tcp} recovers inside the run.
-      </p>
-      <p class="section-lead">
-        On the good link it loses, and the last table says so. With 10 Mbps of headroom the right
-        answer is to send everything the moment it is captured, which is what naive UDP does.
-        Emberlink opens at the second-lowest rung and takes about {spell(rampSeconds)} seconds to
-        climb, and that climb is the whole of its p95. Starting cautiously is what stops it drowning
-        a bad link, and a good link is not the one it is for.
-      </p>
-      <p class="section-lead">
-        CI reruns the deep and blackout presets on every push and fails the build if Emberlink
-        misses its bounds — which it did on the first real run, because the controller had only ever
-        been tested against a simulator.
-      </p>
-    </div>
-  </Band>
+    <p class="section-lead">
+      After the first and the second outage, Emberlink is showing a current picture again in
+      {' '}{recovery.emberlink}. TCP {recovery.tcp} recovers inside the run.
+    </p>
+    <p class="section-lead">
+      It loses on the good link, in fig.&nbsp;3. With 10 Mbps of headroom the right answer is to
+      send everything the moment it’s captured, which is what naive UDP does. Emberlink opens at the
+      second-lowest rung and takes about {count(rampSeconds)} seconds to climb, and that climb is
+      all of its p95. It starts low so it doesn’t flood a bad link.
+    </p>
+    <p class="section-lead">
+      CI reruns the deep and blackout presets on every push and fails the build if Emberlink misses
+      its bounds. It did on the first real run, because the controller had only been tested against
+      a simulator.
+    </p>
+  </SheetSection>
 
   <NextProject current="emberlink" />
 </Base>
 
 <style>
-  .artifact {
-    position: relative;
+  .age {
+    display: grid;
+    margin: 0;
+    container-type: inline-size;
   }
   
-  .muted {
-    color: var(--fg-secondary);
+  /* fig. 1: a dimension line over each bar, the value centred above it as on an ISO drawing. Numbers are lettered as in every figure: text face, regular, tabular. */
+  .bars {
+    display: block;
+    inline-size: 100%;
+    block-size: calc(var(--space-l) * 5.5);
+    overflow: visible;
+  }
+  
+  .bar {
+    fill: var(--color-text-caption);
+  }
+  
+  .dim,
+  .zero,
+  .extension,
+  .tick {
+    stroke: var(--color-text);
+    stroke-width: var(--rule-row);
+  }
+  
+  .zero,
+  .extension {
+    stroke: var(--color-text-caption);
+  }
+  
+  /* An architect's tick: a short upright stroke turned on its own centre. */
+  .tick {
+    transform: rotate(45deg);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  
+  .bar-name,
+  .bar-value {
+    fill: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  
+  .centred {
+    text-anchor: middle;
+  }
+  
+  /* Each value sits centred over its own line. On a phone the short line is narrower than its value, so, as drawings do for a short dimension, the value moves outside, past its end. */
+  .outside {
+    display: none;
+  }
+  
+  @container (width < 22rem) {
+    .short .centred {
+      display: none;
+    }
+  
+    .short .outside {
+      display: inline;
+    }
+  }
+  
+  @media (forced-colors: active) {
+    .bar {
+      fill: canvastext;
+    }
+  
+    .dim,
+    .zero,
+    .extension,
+    .tick {
+      stroke: canvastext;
+    }
+  
+    .bar-name,
+    .bar-value {
+      fill: canvastext;
+    }
+  }
+  
+  .age-caption {
+    margin-block-end: var(--space-xs);
   }
   
   .section-lead {
@@ -147,67 +246,47 @@ alert         {deep.rows[0].alert}</code></pre>
   
   .points {
     display: grid;
-    gap: var(--space-m);
+    gap: var(--space-s);
     max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-l);
-    padding-inline-start: 0;
+    margin-block: var(--space-l) 0;
+    padding: 0;
     list-style: none;
     color: var(--fg-body);
   }
   
-  .points strong {
-    color: var(--fg);
+  .points li {
+    padding-block-start: var(--space-s);
+    border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
-  .table {
-    inline-size: 100%;
+  .tables {
+    display: grid;
+    gap: var(--space-l);
     margin-block-start: var(--space-l);
-    border-collapse: collapse;
-    font-size: var(--size-small);
   }
   
-  .caption {
-    padding-block-end: var(--space-2xs);
-    text-align: start;
+  .table-note {
+    margin-block-start: var(--space-xs);
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
   }
   
-  .caption-title {
-    color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
+  @media (width >= 80rem) {
+    .tables {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-l) var(--space-2xl);
+    }
   }
   
-  .caption-detail {
-    margin-inline-start: var(--space-2xs);
-    color: var(--fg-secondary);
+  .more {
+    margin-block-start: var(--space-m);
   }
   
-  .table th,
-  .table td {
-    padding-block: var(--space-2xs);
-    border-block-end: var(--rule-row) solid var(--rule-color);
-    text-align: start;
-    font-weight: 400;
-  }
-  
-  .table thead th {
-    color: var(--fg-secondary);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-  }
-  
-  .table .num {
-    font-family: var(--font-mono);
-    text-align: end;
-  }
-  
-  .table tbody th {
+  .more summary {
+    padding-block: var(--space-xs);
     color: var(--fg-body);
-  }
-  
-  .table .mine th,
-  .table .mine td {
-    color: var(--fg);
-    font-weight: 700;
+    font-size: var(--size-small);
+    cursor: pointer;
   }
 </style>

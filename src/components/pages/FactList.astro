@@ -11,10 +11,10 @@ const { class: className, ...rest } = Astro.props;
 </dl>
 
 <style is:global>
-  /* Global so the rows a page passes into the slot pick these up. Each row is a <div> holding one dt and its dd. */
+  /* Global so the rows a page passes into the slot pick these up. Each row is a <div> holding one dt and its dd: the term as the site's small label, the text under it on the body column's one edge. */
   .fact-list > div {
     display: grid;
-    gap: var(--space-3xs);
+    gap: var(--space-2xs);
     padding-block: var(--space-s);
     border-block-end: var(--rule-row) solid var(--rule-color);
   }
@@ -24,21 +24,13 @@ const { class: className, ...rest } = Astro.props;
   }
   
   .fact-list dt {
-    color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    color: var(--fg-label);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
   }
   
   .fact-list dd {
     color: var(--fg-body);
-  }
-  
-  @media (width >= 48rem) {
-    .fact-list > div {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-      gap: var(--space-m);
-      align-items: baseline;
-    }
   }
 </style>

@@ -12,7 +12,7 @@ const { id, label, class: className, ...rest } = Astro.props;
   <button type="button" class="footnote-ref" popovertarget={id}>
     <span class="vh">Note: </span>{label}
   </button>
-  <span id={id} class="footnote-note on-ink" popover>
+  <span id={id} class="footnote-note" popover>
     <slot />
   </span>
 </span>
@@ -23,9 +23,9 @@ const { id, label, class: className, ...rest } = Astro.props;
     border: 0;
     background: none;
     color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono-small);
+    font-size: var(--size-label);
     line-height: inherit;
+    letter-spacing: var(--tracking-label);
     text-decoration: underline dotted;
     text-underline-offset: 0.25em;
   }
@@ -33,13 +33,13 @@ const { id, label, class: className, ...rest } = Astro.props;
   .footnote-note {
     max-inline-size: min(var(--layout-footnote-max), calc(100vw - 2 * var(--layout-gutter)));
     padding: var(--space-s) var(--space-m);
-    border: 0;
-    border-block-start: var(--rule-figure) solid var(--color-amber);
-    background-color: var(--color-ground-ink);
-    color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    border: var(--rule-row) solid var(--color-rule-light);
+    border-block-start: var(--rule-figure) solid var(--color-text);
+    background-color: var(--color-ground-paper);
+    color: var(--fg-body);
+    font-size: var(--size-label);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-label);
   }
   
   /* anchor-scope keeps each footnote's anchor name to itself; without it the note stays centred. */

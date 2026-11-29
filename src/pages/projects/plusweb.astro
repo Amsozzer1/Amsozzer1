@@ -1,56 +1,39 @@
 ---
-import Band from '@src/components/Band.astro';
 import PlusWebPlayground from '@src/components/demos/PlusWebPlayground/PlusWebPlayground.astro';
-import Tape from '@src/components/marks/Tape.astro';
-import { count, projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
+import { count, projectBySlug } from '@src/components/projects/_helpers/projects.functions';
+import CodeFigure from '@src/components/projects/CodeFigure.astro';
 import ExpressComparison from '@src/components/projects/ExpressComparison.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import ProjectWriting from '@src/components/projects/ProjectWriting.astro';
-import SectionHeading from '@src/components/SectionHeading.astro';
-import Terminal from '@src/components/Terminal.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
 
 const project = projectBySlug('plusweb');
-const { stats, throughput, memoryMb, starved, ceiling, port } = facts.plusweb;
+const { throughput, port } = facts.plusweb;
 const [smallest] = throughput;
 const largest = throughput[throughput.length - 1];
 const expressStart = Math.round(smallest.express / 1_000) * 1_000;
-
-const stat = [
-  {
-    figure: stats.speedup,
-    caption: `Express on a ${smallest.routes}-route app, the case where Express looks best and the number worth quoting`,
-  },
-  {
-    figure: stats.requestsPerSecond,
-    caption: `requests a second, flat from ${smallest.routes} routes to ${count(largest.routes)} — its router scans the table, mine walks a trie`,
-  },
-  {
-    figure: `${memoryMb.plusweb} MB`,
-    caption: `resident with ${count(memoryMb.routes)} routes loaded, against ${memoryMb.express} MB for Express on the same box`,
-  },
-  {
-    figure: ceiling.plusweb,
-    caption: `of what a bare epoll server reaches here, while doing full parsing, a ${count(memoryMb.routes)}-route lookup and serialization — Express manages ${ceiling.express}`,
-  },
-];
-
-// The curve, then the arrowhead: it lands on the source button below it.
 ---
 
 <Base page="project" seo={routeSeo('/projects/plusweb')}>
   <ProjectHero
     project={project}
-    lead="An Express-style HTTP framework in C++17, on a libuv event loop and the llhttp parser."
-    highlight="C++17"
-    intro={`${project.registry ? `Published in Microsoft\u2019s ${project.registry.name} registry. ` : ''}One event loop handles every connection, requests resolve through a segment trie keyed on method and path, and no connection went unanswered at any concurrency tested, including the ${starved.connections} where Express left ${starved.express} waiting.`}
+    ink="An Express-style HTTP framework in C++17, in Microsoft’s vcpkg."
+    intro="I wrote it to learn what sits between app.get() and a socket. One event loop handles every connection, and each request finds its handler in a trie: a tree with one branch per piece of the path, keyed on method and path."
+    secondary={{ href: '#playground', label: 'Try the router' }}
+    graph={false}
   >
-    <div slot="figure" class="artifact">
-      <Terminal class="code-panel" title="examples/users.cpp" meta="C++17">
-        <pre><code>HttpServer app({port});
+    <CodeFigure
+      slot="figure"
+      title="examples/users.cpp"
+      code
+      meta="C++17"
+      note="Mounting rewrites the path, so the sub-router never knows where it was attached."
+    >
+      <pre><code>HttpServer app({port});
 Router     users;
 
 users.GET(<span class="string">"/new"</span>,       newUserForm);
@@ -59,290 +42,59 @@ users.GET(<span class="string">"/:id/posts"</span>, listPosts);
 
 app.use(<span class="string">"/users"</span>, users);
 app.serve();</code></pre>
-      </Terminal>
-      <Tape class="tape-corner" />
-      <p class="hand-note">
-        mounting rewrites the path, so the sub-router never knows where it was attached.
-      </p>
-    </div>
-    <Fragment slot="annotation">
-      <p class="mit-note">MIT — take it</p>
-    </Fragment>
-    <a slot="foot" class="playground-hint" href="#playground">the playground is below</a>
+    </CodeFigure>
   </ProjectHero>
 
-  <Band ground="body" labelledby="parts-title">
-    <div class="container">
-      <SectionHeading
-        id="parts-title"
-        kicker="01 · what I wrote, and what I swapped out"
-        title="An HTTP framework, from the router up."
-      />
-      <p class="section-lead">
-        Express hands you <code>app.get(path, handler)</code> and hides everything under it. I
-        wanted to know what stands between that call and a file descriptor, so the first version did
-        all of it: a blocking accept loop on POSIX sockets, a thread pool, and a parser that split
-        the request on line breaks. A year later I moved the loop onto libuv and the parsing onto
-        llhttp, the same two pieces Node is built on, because the point was understanding Express,
-        not owning a parser. What&rsquo;s mine is where the design choices live: the segment trie
-        that routes, the middleware chain with <code>next()</code>, and the request and response
-        API.
-      </p>
-      <ul class="stats">
-        {stat.map(item => <li class="stat">
-          <span class="stat-figure">{item.figure}</span>
-          <span class="stat-caption">{item.caption}</span>
-        </li>)}
-      </ul>
-    </div>
-  </Band>
+  <SheetSection wide id="problem-title" title="The problem">
+    <p class="section-lead">
+      Everything at my last job ran on Express, the standard Node web framework, and I could use it
+      without being able to say what it did underneath.
+    </p>
+  </SheetSection>
 
-  <Band ground="ink" labelledby="express-title">
-    <div class="container">
-      <SectionHeading
-        id="express-title"
-        kicker="02 — against Express, on one box"
-        title="Add routes to Express and it slows down. This one doesn’t."
-      />
-      <p class="section-lead">
-        Same machine, same handlers, the same load pointed at both. Go from {spell(smallest.routes)}
-        routes to {spell(largest.routes)} and Express falls from {count(expressStart)} requests a
-        second to {count(largest.express)}. This one barely moves — and it holds those routes in
-        {memoryMb.plusweb} MB of memory where the Express cluster needs {memoryMb.express} MB.
-      </p>
-      <ExpressComparison />
-    </div>
-  </Band>
+  <SheetSection wide id="built-title" title="What I built">
+    <p class="section-lead">
+      The first version did all of it: a blocking accept loop on POSIX sockets, a thread pool, and a
+      parser that split the request on line breaks. A year later I moved the loop onto libuv and the
+      parsing onto llhttp, the same pieces Node is built on, because writing my own parser
+      didn&rsquo;t help me understand Express. What&rsquo;s still mine: the segment trie that
+      routes, the middleware chain with <code>next()</code>, and the request and response API.
+    </p>
+  </SheetSection>
 
-  <Band id="playground" ground="paper" graph labelledby="playground-title">
-    <div class="container">
-      <SectionHeading
-        id="playground-title"
-        class="playground-head"
-        kicker="03 — run it"
-        title="Write the routes. Send a request."
-      />
-      <p class="section-lead">
-        Write the handlers and the router rebuilds as you type. Underneath it is
-        <code class="file">src/trie.cpp</code> itself, compiled for the browser — the method is the
-        first segment of the key, a literal child always beats a parameter, and nothing backtracks.
-      </p>
-      <PlusWebPlayground />
-    </div>
-  </Band>
+  <SheetSection wide id="how-title" sectionId="playground" title="How it works">
+    <p class="section-lead">
+      Express scans its route table on every request. PlusWeb walks the trie instead: the method is
+      the first segment of the key, a literal child always beats a parameter, and nothing
+      backtracks.
+    </p>
+    <p class="section-lead">
+      Edit the routes and the router rebuilds as you type. It&rsquo;s <code>src/trie.cpp</code>
+      compiled to WebAssembly.
+    </p>
+    <PlusWebPlayground />
+  </SheetSection>
 
-  {/* @TODO: point this at the post, with its date, once "The bottleneck was not the router" is published */}
-  <div class="band band-paper">
-    <div class="container">
-      <a class="related" href="/writing">
-        <span class="related-text">
-          <span class="related-kicker">related writing — a post about this project</span>
-          <span class="related-title">The bottleneck was not the router</span>
-        </span>
-        <span class="related-arrow" aria-hidden="true">→</span>
-      </a>
-    </div>
-  </div>
+  <SheetSection wide id="result-title" title="The result">
+    <p class="section-lead">
+      Go from {count(smallest.routes)} routes to {count(largest.routes)} and Express falls from
+      {count(expressStart)} requests a second to {count(largest.express)}. PlusWeb barely moves.
+    </p>
+    <ExpressComparison />
+  </SheetSection>
 
   <ProjectWriting current="plusweb" />
   <NextProject current="plusweb" />
 </Base>
 
 <style>
-  .artifact {
-    position: relative;
-  }
-  
   .string {
-    color: var(--color-amber);
-  }
-  
-  .tape-corner {
-    inset-block-start: var(--space-xs);
-    inset-inline-start: calc(var(--space-xl) * -1);
-  }
-  
-  .hand-note {
-    max-inline-size: calc(var(--layout-footnote-max) + var(--space-3xl));
-    margin-block-start: var(--space-m);
-    color: var(--color-text-secondary);
-    font-family: var(--font-mono);
-    font-size: var(--size-note);
-    font-style: italic;
-  }
-  
-  .cta-scribble,
-  .mit-note,
-  .playground-hint {
-    display: none;
+    color: var(--fg-secondary);
   }
   
   .section-lead {
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-m);
     color: var(--fg-body);
-  }
-  
-  .file {
-    padding-inline: var(--space-2xs);
-    background-color: var(--color-amber);
-    color: var(--color-text);
-    box-decoration-break: clone;
-  }
-  
-  .stats {
-    display: grid;
-    margin-block-start: var(--space-xl);
-    padding: 0;
-    border-block-start: var(--rule-major) solid var(--color-text);
-    list-style: none;
-  }
-  
-  .stat {
-    display: grid;
-    gap: var(--space-xs);
-    padding-block: var(--space-m);
-    border-block-end: var(--rule-row) solid var(--color-rule-light);
-  }
-  
-  .stat-figure {
-    color: var(--color-text);
-    font-family: var(--font-display);
-    font-size: var(--size-h2);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: var(--tracking-display);
-  }
-  
-  .stat-caption {
-    color: var(--color-text-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
-  }
-  
-  .playground-head {
-    padding-block-end: var(--space-m);
-    border-block-end: var(--rule-major) solid var(--color-text);
-  }
-  
-  .related {
-    display: flex;
-    gap: var(--space-m);
-    align-items: center;
-    justify-content: space-between;
-    padding-block: var(--space-l);
-    border-block: var(--rule-major) solid var(--color-text);
-    color: var(--color-text);
-    text-decoration: none;
-  }
-  
-  .related-text {
-    display: grid;
-    gap: var(--space-xs);
-  }
-  
-  .related-kicker {
-    color: var(--color-text-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
-  }
-  
-  .related-title {
-    font-family: var(--font-display);
-    font-size: var(--size-h3);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-h3);
-  }
-  
-  .related:hover .related-title {
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-amber);
-    text-decoration-thickness: var(--rule-figure);
-  }
-  
-  .related-arrow {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    inline-size: var(--space-2xl);
-    block-size: var(--space-2xl);
-    background-color: var(--color-ground-ink);
-    color: var(--color-text-on-ink);
-    font-family: var(--font-mono);
-    font-size: var(--size-lead);
-  }
-  
-  @media (width >= 48rem) {
-    .stats {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--space-l);
-    }
-  }
-  
-  @media (width >= 64rem) {
-    .hand-note {
-      margin-inline-start: var(--space-2xl);
-    }
-  
-    /* The curve starts beside the note and lands just above the source button. */
-  
-    .mit-note {
-      position: absolute;
-      z-index: 1;
-      display: block;
-      inset-block-end: calc(100% + var(--space-3xl) + var(--space-2xs));
-      inset-inline-start: calc(100% + var(--space-4xl) + var(--space-2xl) + var(--space-xs));
-      color: var(--color-text);
-      font-family: var(--font-mono);
-      font-size: var(--size-note);
-      font-style: italic;
-      white-space: nowrap;
-      pointer-events: none;
-    }
-  
-    .playground-hint {
-      display: flex;
-      gap: var(--space-s);
-      align-items: center;
-      color: var(--color-text-caption);
-      font-family: var(--font-mono);
-      font-size: var(--size-mono);
-      text-decoration: none;
-      white-space: nowrap;
-    }
-  
-    .playground-hint::after {
-      content: '';
-      inline-size: var(--space-l);
-      block-size: var(--rule-row);
-      background-color: currentcolor;
-    }
-  
-    .playground-hint:hover {
-      color: var(--color-text);
-    }
-  
-    .stats {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      column-gap: 0;
-    }
-  
-    .stat {
-      padding: var(--space-m) var(--space-m) 0;
-      border-block-end: 0;
-      border-inline-start: var(--rule-row) solid var(--color-rule-light);
-    }
-  
-    .stat:first-child {
-      padding-inline-start: 0;
-      border-inline-start: 0;
-    }
-  
-    .stat:last-child {
-      padding-inline-end: 0;
-    }
   }
 </style>

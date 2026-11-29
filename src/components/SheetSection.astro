@@ -1,0 +1,32 @@
+---
+import Kicker from '@src/components/Kicker.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  kicker?: string;
+  // Prose holds to the reading measure; a body that lays out its own columns or tables takes the whole column.
+  wide?: boolean;
+  // Running text: the paragraphs space themselves the way a post does.
+  prose?: boolean;
+  sectionId?: string;
+  class?: string;
+}
+
+const { id, title, kicker, wide = false, prose = false, sectionId, class: className } = Astro.props;
+---
+
+<section id={sectionId} aria-labelledby={id} class:list={['sheet-section', className]}>
+  <div class="container">
+    <div class="section-row">
+      <div class="section-head">
+        <slot name="kicker">{kicker && <Kicker>{kicker}</Kicker>}</slot>
+        <h2 {id}><slot name="title">{title}</slot></h2>
+        <slot name="head" />
+      </div>
+      <div class:list={['section-body', { wide, prose }]}>
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>

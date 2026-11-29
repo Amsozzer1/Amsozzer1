@@ -9,8 +9,15 @@ const { class: className, ...rest } = Astro.props;
 <div class:list={['amber-rule', className]} aria-hidden="true" {...rest}></div>
 
 <style>
+  /* The one big amber on a page: it closes the drawing area and opens the body, on every page type. */
   .amber-rule {
     block-size: var(--layout-amber-band);
     background-color: var(--color-amber);
+  }
+  
+  @media (forced-colors: active) {
+    .amber-rule {
+      border-block-start: var(--layout-amber-band) solid canvastext;
+    }
   }
 </style>

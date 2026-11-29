@@ -1,0 +1,230 @@
+---
+import FigLabel from '@src/components/projects/FigLabel.astro';
+import { facts } from '@src/data/facts';
+
+interface Props {
+  // Its label wherever it is drawn: a figure in a page's own order, or a lettered detail.
+  kind?: 'fig.' | 'detail';
+  n?: number | string;
+  // A page that tells the story around it can say it in its own words.
+  caption?: string;
+  // The line under the drawing that says the name is a stand-in and what the shapes get past. Home's feature has already said it.
+  note?: boolean;
+  class?: string;
+}
+
+const { documents } = facts.pdfRedactor;
+const {
+  kind = 'detail',
+  n = 'A',
+  caption = `One of the ${documents} hidden documents. The name was drawn as shapes, not text, so every agent’s text search said it was gone.`,
+  note = true,
+  class: className,
+} = Astro.props;
+---
+
+<figure class:list={['redaction', className]}>
+  <figcaption class="fig-line"><FigLabel kind={kind} n={n} />{' '}{caption}</figcaption>
+  <dl class="states">
+    <div class="state">
+      <dt class="state-label">what you see</dt>
+      <dd class="specimen">
+        <span class="box"
+          ><span aria-hidden="true">Jane Roe</span
+          ><span class="vh">A black box over the name</span></span
+        >
+      </dd>
+    </div>
+    <div class="state">
+      <dt class="state-label">box removed</dt>
+      <dd class="specimen exposed">
+        <span class="revealed"><span class="vh">The name is still there: </span>Jane Roe</span>
+        <span class="pointer"><span class="vh">, </span>still in the file, as shapes</span>
+      </dd>
+    </div>
+  </dl>
+  {note && <p class="note">
+    The name here is a stand-in. Drawn as shapes, it gets past text extraction, string search and
+    render comparison, and it is still in the file.
+  </p>}
+</figure>
+
+<style>
+  /* Every leader length below is measured in the name's own size, from Redaction Bold's outlines: 1000 units to the em, a 0.84 em baseline in a 1.08 line. */
+  .redaction {
+    --name: var(--size-h2);
+    --dot: calc(var(--space-3xs) + var(--rule-row));
+    --tracking-name: var(--tracking-h2);
+  
+    container: redaction / inline-size;
+    max-inline-size: var(--layout-prose-max);
+  }
+  
+  /* In a hero it is a view on a drawing sheet, so it sits on clear paper and the grid never runs through its marks. The padding hangs outside the column, so the text still lines up with the page. */
+  :global(.sheet-figure) .redaction {
+    max-inline-size: calc(var(--layout-prose-max) + 2 * var(--space-s));
+    margin: 0 calc(-1 * var(--space-s));
+    padding: var(--space-s);
+    background-color: var(--color-ground-paper);
+  }
+  
+  /* The line every figure on the site opens with: a hairline, the number in ink, the caption in grey. */
+  .fig-line {
+    padding-block: var(--space-xs);
+    border-block: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+    text-wrap: balance;
+  }
+  
+  /* Both states share the figure's columns, so the two names line up one over the other. */
+  .states {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: var(--space-l);
+    margin: 0;
+  }
+  
+  .state {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding-block: var(--space-m);
+    border-block-end: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .state-label {
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  .specimen {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--name);
+    font-weight: 700;
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-name);
+  }
+  
+  /* The box holds the same name in the same ink, so it covers exactly the footprint the name turns up in once the box is gone. */
+  .box,
+  .revealed {
+    display: inline-block;
+    padding-inline: 0.2em;
+    white-space: nowrap;
+    border: var(--rule-row) solid transparent;
+  }
+  
+  .box {
+    background-color: var(--color-text);
+    color: var(--color-text);
+  }
+  
+  /* Outlines, not text: the name is drawn the way the print driver left it. */
+  .revealed {
+    position: relative;
+    border-style: dashed;
+    border-color: var(--fg-caption);
+    color: transparent;
+    -webkit-text-stroke: var(--rule-row) var(--color-text);
+  }
+  
+  /* A leader from the name to what it is: a dot on a letter's outline, a line out through the dashed edge, a gap, the words. */
+  .exposed {
+    display: flex;
+    align-items: flex-start;
+  }
+  
+  .revealed::before,
+  .revealed::after {
+    position: absolute;
+    content: '';
+  }
+  
+  /* Across on a wide figure: the dot sits where the last e's crossbar meets its bowl, 0.27 em up from the baseline and 0.012 em in from where the name ends. */
+  .revealed::after {
+    inset-block-start: calc(0.57em - var(--dot) / 2);
+    inset-inline-end: calc(0.212em - var(--dot) / 2);
+    inline-size: var(--dot);
+    block-size: var(--dot);
+    border-radius: 50%;
+    background-color: var(--fg);
+  }
+  
+  .revealed::before {
+    inset-block-start: calc(0.57em - var(--rule-row) / 2);
+    inset-inline-end: calc(-1 * var(--space-l) - var(--rule-row));
+    inline-size: calc(var(--space-l) + 0.212em + var(--rule-row));
+    border-block-start: var(--rule-row) solid var(--fg);
+  }
+  
+  .pointer {
+    flex: none;
+    margin-block-start: calc(var(--rule-row) + 0.57 * var(--name) - 0.5lh - 0.12em);
+    margin-inline-start: calc(var(--space-l) + var(--space-2xs));
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: var(--size-label);
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+    white-space: nowrap;
+  }
+  
+  /* The words beside the name need about this much room to sit on its line; any narrower, they drop below it. */
+  @container redaction (width < 34rem) {
+    /* The name and the leader under it are taller than the label, so the label holds the name's line. */
+    .state {
+      align-items: baseline;
+    }
+  
+    .exposed {
+      flex-direction: column;
+    }
+  
+    /* Down on a narrow one: the dot sits on the bottom of the J, 0.265 em into the letter, and the words start where the line stops. */
+    .revealed::after {
+      inset-block-start: calc(0.851em - var(--dot) / 2);
+      inset-inline: calc(0.465em - var(--dot) / 2) auto;
+    }
+  
+    .revealed::before {
+      inset-block-start: 0.851em;
+      inset-inline: calc(0.465em - var(--rule-row) / 2) auto;
+      inline-size: 0;
+      block-size: calc(1.08em - 0.851em + var(--rule-row) + var(--space-m));
+      border-block-start: 0;
+      border-inline-start: var(--rule-row) solid var(--fg);
+    }
+  
+    /* On the narrowest screens the words may take a second line rather than run past the page's edge. */
+    .pointer {
+      margin-block-start: var(--space-m);
+      margin-inline-start: calc(var(--rule-row) / 2 + 0.465 * var(--name));
+      white-space: normal;
+      text-wrap: balance;
+    }
+  }
+  
+  .note {
+    max-inline-size: var(--layout-prose-max);
+    margin-block-start: var(--space-s);
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
+  }
+  
+  @media (forced-colors: active) {
+    .revealed::before {
+      border-color: canvastext;
+    }
+  
+    .revealed::after {
+      background-color: canvastext;
+    }
+  }
+</style>

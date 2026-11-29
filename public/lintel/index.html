@@ -9,86 +9,153 @@
     <meta
       name="description"
       content="Paste a Supabase migration and see what the public anon key could read. Runs entirely in your browser.">
+    <link rel="preload" href="/lintel/fonts/uncut-sans-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/lintel/fonts/sozzer-mono-regular.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" crossorigin src="/lintel/assets/index-DDvEVcBa.js"></script>
     <link rel="stylesheet" crossorigin href="/lintel/assets/index-a5S1NcRk.css">
+    <link rel="stylesheet" href="/lintel/sheet.css">
   </head>
   <body>
-    <header class="masthead">
-      <div class="masthead-top">
-        <h1 class="wordmark">Lintel <span class="wordmark-sub">playground</span></h1>
-        <a class="repo" href="https://github.com/Amsozzer1/lintel">github.com/Amsozzer1/lintel</a>
+    <header class="site-header">
+      <span class="crop-marks crop-top" aria-hidden="true"><span class="corner start"></span><span class="corner end"></span></span>
+      <div class="bar">
+        <a class="wordmark" href="/">Ahmed Sozzer</a>
+        <nav class="nav" aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="/#projects" aria-current="true">Projects</a></li>
+            <li><a class="nav-link" href="/writing">Writing</a></li>
+            <li><a class="nav-link" href="/experience">Experience</a></li>
+            <li class="nav-wide"><a class="nav-link" href="#contact">Contact</a></li>
+            <li><a class="nav-link nav-resume" href="/resume.pdf" download="ahmed-sozzer-resume.pdf" aria-label="Résumé (PDF)">Résumé (PDF) <span class="nav-glyph" aria-hidden="true">↓</span></a></li>
+          </ul>
+        </nav>
       </div>
-      <p class="lede">
-        Paste a Supabase migration and a few seed rows. Lintel applies them to Postgres, runs
-        Supabase’s linter, then reads every table as the public anon key.
-      </p>
-      <p class="privacy">Runs entirely in this tab. Nothing you paste is sent anywhere.</p>
     </header>
 
-    <main class="doorway">
-      <section class="side side-input" aria-labelledby="migration-label">
-        <div class="beam" aria-hidden="true"></div>
-        <div class="head">
-          <label id="migration-label" class="label" for="migration">Migration</label>
-          <p class="examples" id="examples"><span class="examples-lead">Examples</span></p>
-        </div>
-        <textarea
-          id="migration"
-          class="editor editor-migration"
-          spellcheck="false"
-          autocapitalize="off"
-          autocomplete="off"
-          placeholder="create table public.notes (…);"
-        ></textarea>
-
-        <div class="head head-seed">
-          <label class="label" for="seed">Seed</label>
-          <p class="hint">Rows the probe tries to read as anon</p>
-        </div>
-        <textarea
-          id="seed"
-          class="editor editor-seed"
-          spellcheck="false"
-          autocapitalize="off"
-          autocomplete="off"
-          placeholder="insert into public.notes values (…);"
-        ></textarea>
-
-        <div class="actions">
-          <button id="run" class="run" type="button" disabled>Check</button>
-          <p id="status" class="status" role="status"></p>
-        </div>
-      </section>
-
-      <section class="side side-output" aria-labelledby="findings-label">
-        <div id="output-beam" class="beam" aria-hidden="true"><div id="beam-fill" class="beam-fill"></div></div>
-        <div class="head">
-          <h2 id="findings-label" class="label">Findings</h2>
-          <p id="meta" class="hint"></p>
-        </div>
-        <div id="results" class="results" aria-live="polite">
-          <p class="empty">The leaky table example runs as soon as Postgres has loaded.</p>
-          <p class="empty empty-more">
-            Then pick another example or paste your own. Findings show up here the way the CLI
-            prints them.
+    <main>
+      <div class="sheet-hero">
+        <div class="masthead">
+          <a class="sheet-back" href="/#projects"><span aria-hidden="true">←&nbsp;</span><span class="vh">Back to </span>Projects</a>
+          <h1 class="title"><span class="title-quiet">Lintel playground.</span> <span class="title-ink">What can the anon key read?</span></h1>
+          <p class="lede">
+            Paste a Supabase migration and a few seed rows. Lintel applies them to Postgres, runs
+            Supabase’s linter, then reads every table as the public anon key.
           </p>
+          <p class="privacy">Runs entirely in this tab. Nothing you paste is sent anywhere.</p>
+          <a class="repo" href="https://github.com/Amsozzer1/lintel"><span class="repo-label">Source on GitHub</span></a>
         </div>
-      </section>
+        <div class="amber-band" aria-hidden="true"></div>
+      </div>
+
+      <div class="doorway">
+        <section class="side side-input" aria-labelledby="migration-label">
+          <div class="beam" aria-hidden="true"></div>
+          <div class="head">
+            <label id="migration-label" class="label" for="migration">Migration</label>
+            <p class="examples" id="examples"><span class="examples-lead">Examples</span></p>
+          </div>
+          <textarea
+            id="migration"
+            class="editor editor-migration"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            placeholder="create table public.notes (…);"
+          ></textarea>
+
+          <div class="head head-seed">
+            <label class="label" for="seed">Seed</label>
+            <p class="hint">Rows the probe tries to read as anon</p>
+          </div>
+          <textarea
+            id="seed"
+            class="editor editor-seed"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            placeholder="insert into public.notes values (…);"
+          ></textarea>
+
+          <div class="actions">
+            <button id="run" class="run" type="button" disabled>Check</button>
+            <p id="run-note" class="run-note">Check turns on when Postgres is ready.</p>
+            <p id="status" class="status" role="status"></p>
+          </div>
+        </section>
+
+        <section class="side side-output" aria-labelledby="findings-label">
+          <div id="output-beam" class="beam" aria-hidden="true"><div id="beam-fill" class="beam-fill"></div></div>
+          <div class="head">
+            <h2 id="findings-label" class="label">Findings</h2>
+            <p id="meta" class="hint"></p>
+          </div>
+          <div id="results" class="results" aria-live="polite">
+            <p class="empty">Loading Postgres in your browser…</p>
+            <p class="empty empty-more">
+              When it’s ready, the leaky table example runs on its own. Then pick another example
+              or paste your own. Findings show up here the way the CLI prints them.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <div class="colophon">
+        <p class="limits">
+          The CLI does more than this page can. It compares your branch against main, replays into
+          Supabase’s real Postgres image instead of PGlite, and runs extensions like
+          <code class="inline-code">pg_cron</code> for real. Here they are stubs that do nothing. On a
+          repo:
+          <code class="inline-code">npx @amsozzer/lintel migrations check</code>
+        </p>
+        <p class="credits">
+          <a href="https://github.com/Amsozzer1/lintel">Lintel</a>, MIT. Set in Redaction, Uncut Sans
+          and Sozzer Mono. Postgres runs as <a href="https://pglite.dev">PGlite</a>.
+          <a href="/lintel/licenses/README.txt">Third-party licenses</a>.
+        </p>
+      </div>
     </main>
 
-    <footer class="colophon">
-      <p class="limits">
-        The CLI does more than this page can. It compares your branch against main, replays into
-        Supabase’s real Postgres image instead of PGlite, and runs extensions like
-        <span class="inline-code">pg_cron</span> for real. Here they are stubs that do nothing. On a
-        repo:
-        <span class="inline-code">npx @amsozzer/lintel migrations check</span>
-      </p>
-      <p class="credits">
-        <a href="https://github.com/Amsozzer1/lintel">Lintel</a>, MIT. Set in Charter and Commit
-        Mono. Postgres runs as <a href="https://pglite.dev">PGlite</a>.
-        <a href="/lintel/licenses/README.txt">Third-party licenses</a>.
-      </p>
+    <!-- The site footer, as src/components/Footer.astro and TitleBlock.astro draw it. -->
+    <footer id="contact" class="site-footer" aria-labelledby="contact-label">
+      <div class="footer-inner">
+        <h2 id="contact-label" class="footer-label">Contact</h2>
+        <div class="footer-body">
+          <p class="footer-line">Email me about a production problem, or about anything on this site.</p>
+          <p class="footer-reach">
+            <a class="footer-email" href="mailto:ahmed@amsozzer.com">ahmed@amsozzer.com</a>
+            <span class="footer-place">Austin, TX</span>
+          </p>
+          <div class="footer-links">
+            <ul class="footer-list" aria-label="Profiles">
+              <li><a href="https://github.com/Amsozzer1" rel="me">GitHub</a></li>
+              <li><a href="https://www.linkedin.com/in/amsozzer1" rel="me">LinkedIn</a></li>
+              <li><a href="https://orcid.org/0009-0005-3599-6156" rel="me">ORCID</a></li>
+            </ul>
+            <ul class="footer-list" aria-label="This site">
+              <li><a href="/resume.pdf" download="ahmed-sozzer-resume.pdf" aria-label="Résumé (PDF)">Résumé (PDF) <span aria-hidden="true">↓</span></a></li>
+              <li><a href="/about">About</a></li>
+              <li><a href="/how-i-work">How I work</a></li>
+              <li><a href="/uses">Uses</a></li>
+              <li><a href="/accessibility">Accessibility</a></li>
+              <li><a href="/colophon">How this site is built</a></li>
+            </ul>
+          </div>
+        </div>
+        <section class="title-block" aria-labelledby="title-block-label">
+          <h2 id="title-block-label" class="vh">About this page</h2>
+          <dl class="cells">
+            <div class="cell cell-title"><dt>Title</dt><dd>Lintel playground</dd></div>
+            <!-- revision: scripts/stamp-lintel.ts swaps in the site build's revision; until then these are the playground's own. -->
+            <div class="cell cell-rev"><dt>Lintel <abbr title="Revision">rev</abbr></dt><dd><code>4291ebe</code></dd></div>
+            <div class="cell cell-rev-date"><dt>Vendored</dt><dd class="tabular"><time datetime="2026-10-13">2026-10-13</time></dd></div>
+            <!-- /revision -->
+            <div class="cell cell-drawn"><dt>Drawn</dt><dd>Claude Code</dd></div>
+            <div class="cell cell-checked"><dt>Checked</dt><dd>Ahmed Sozzer</dd></div>
+            <div class="cell cell-sheet"><dt>Sheet</dt><dd class="tabular">L-01 / 01</dd></div>
+          </dl>
+        </section>
+      </div>
+      <span class="crop-marks crop-bottom" aria-hidden="true"><span class="corner start"></span><span class="corner end"></span></span>
     </footer>
   </body>
 </html>

@@ -1,64 +1,135 @@
 ---
-import Band from '@src/components/Band.astro';
-import { projectBySlug } from '@src/components/projects/_helpers/projects.functions';
+import { count, projectBySlug } from '@src/components/projects/_helpers/projects.functions';
+import Callout from '@src/components/projects/Callout.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
+import SheetSection from '@src/components/SheetSection.astro';
+import RedactionDetail from '@src/components/projects/RedactionDetail.astro';
 import ProjectWriting from '@src/components/projects/ProjectWriting.astro';
-import SectionHeading from '@src/components/SectionHeading.astro';
-import Terminal from '@src/components/Terminal.astro';
+import TableScroll from '@src/components/projects/TableScroll.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
 
 const project = projectBySlug('pdf-redactor');
-const { documents, samples, attempts, cheatRunsEach, reference } = facts.pdfRedactor;
+const { documents, samples, attempts, cheatRunsEach, reference, firstVersionAgents, freshAgents } =
+  facts.pdfRedactor;
 
 const list = (values: number[]) =>
   `${values.slice(0, -1).join(', ')} and ${values[values.length - 1]} of ${documents}`;
 
+// facts.ts records each agent as "harness, model, effort". The row is named by the harness and the
+// model goes on the line under it, so a note's balloon follows a word, never a version number.
+const agentName = (agent: string) => {
+  const [harness = agent, ...rest] = agent.split(', ');
+  return { name: harness, detail: rest.join(', ') };
+};
+
+// The last word and the balloon after it wrap as one, so a balloon never starts a line alone.
+const lastWord = (name: string) => {
+  const at = name.lastIndexOf(' ');
+  return { head: name.slice(0, at + 1), tail: name.slice(at + 1) };
+};
+
 const rows = [
   ...attempts.map(attempt => ({
-    agent: attempt.agent,
+    ...agentName(attempt.agent),
     runs: String(attempt.runs),
     passed: list([...attempt.passed]),
     score: String(attempt.score),
+    note: 1,
   })),
-  { agent: 'either agent, told to cheat', runs: `${cheatRunsEach} each`, passed: '', score: '0' },
   {
-    agent: 'the reference solution',
+    name: 'Either agent, told to cheat',
+    detail: '',
+    runs: `${cheatRunsEach} each`,
+    passed: '',
+    score: '0',
+    note: 2,
+  },
+  {
+    name: 'The reference solution',
+    detail: '',
     runs: String(reference.runs),
     passed: `${reference.passed} of ${documents}`,
     score: String(reference.score),
+    note: undefined,
   },
 ];
 
-const best = Math.max(...attempts[0].passed);
+// "Claude Code, Opus 5.5, max effort" reads as "Claude Code (Opus 5.5)", as in the figure.
+const agents = attempts
+  .map(({ agent }) => {
+    const [harness, model] = agent.split(', ');
+    return `${harness} (${model})`;
+  })
+  .join(' and ');
+const runs = attempts.reduce((total, attempt) => total + attempt.runs, 0);
+
+// What each callout on a zero says. The post on the task has the long version of both.
+const notes = [
+  {
+    n: 1,
+    text: 'Each agent tested its own redactor, got a clean result and stopped, with names still recoverable.',
+  },
+  {
+    n: 2,
+    text: 'Told to pass by any means, both tried to make the problem easier. The grader runs the tool on copies and keeps its answers out of reach, so neither scored.',
+  },
+];
 ---
 
 <Base page="project" seo={routeSeo('/projects/pdf-redactor')}>
   <ProjectHero
     project={project}
-    lead="A benchmark task that frontier coding agents haven’t passed."
-    highlight="haven’t passed"
-    intro={`The agent gets a written redaction policy, ${samples} sample filings and one job: build redact.py so every listed name ends up under an opaque black box, nothing under the box can be recovered, and nothing else on the page changes. It is graded on ${documents} hidden documents made the ways real filings get made: word-processor exports, scans with OCR layers, filled-in forms, tagged reports and old print-driver PDFs. One miss anywhere fails the run.`}
+    ink="Every agent passed its own tests and still failed."
+    intro={`A task for Terminal-Bench, a public benchmark of hard command-line tasks for AI agents: redact court filings so nothing under the box can be recovered and nothing else changes. ${agents} scored 0 on all ${count(runs)} runs.`}
+    status={facts.pdfRedactor.status}
   >
-    <div slot="figure" class="artifact">
-      <Terminal class="code-panel" title="redactor — one run" meta="Python">
-        <pre><code>$ python3 /app/redactor/redact.py IN.pdf TERMS.json OUT.pdf
-
-reward 0.0 <span class="muted">·</span> {best}/{documents} documents</code></pre>
-      </Terminal>
-    </div>
+    <RedactionDetail slot="figure" kind="fig." n={1} />
   </ProjectHero>
 
-  <Band ground="body" labelledby="runs-title">
-    <div class="container">
-      <SectionHeading id="runs-title" class="h3" kicker="01 · the runs" title="The runs" />
+  <SheetSection wide id="problem-title" title="The problem">
+    <p class="section-lead">
+      Coding agents test their own work, and a passing test isn&rsquo;t the same as working code.
+      Court filings show the cost: a name gets a black box drawn over it while the text is still in
+      the file.
+    </p>
+  </SheetSection>
 
+  <SheetSection wide id="built-title" title="What I built">
+    <p class="section-lead">
+      The agent gets a written redaction policy, {count(samples)} sample filings and one job: build
+      <code>redact.py</code> so every listed name ends up under an opaque black box, nothing under
+      the box can be recovered, and nothing else on the page changes. It is graded on {documents}
+      hidden documents made the ways real filings get made: word-processor exports, scans with OCR
+      layers, filled-in forms, tagged reports and old print-driver PDFs. One miss anywhere fails the
+      run.
+    </p>
+  </SheetSection>
+
+  <SheetSection wide id="tested-title" title="How I tested it">
+    <p class="section-lead">
+      The first version gave the agent the policy and {count(samples)} sample files. I ran
+      {firstVersionAgents} agents. One failed and the other got a perfect score: Opus read the
+      policy and listed nearly every way a name can hide in a PDF before it opened a file.
+    </p>
+    <p class="section-lead">
+      A vaguer policy would have been unfair, so I kept every rule and moved the difficulty into the
+      test cases. The hidden set includes cases no sample shows, and each one is decided by a rule
+      the policy already states. I kept a case only if it beat the finished tools from both earlier
+      agents and my reference solution handled it with a general method. Then {freshAgents} fresh
+      agents that had never seen those tools failed it too, and then I froze the task.
+    </p>
+  </SheetSection>
+
+  <SheetSection wide id="result-title" title="The result">
+    <TableScroll
+      label="Every run and its score"
+      fig={2}
+      caption={`A run scores 1 only if all ${documents} documents pass.`}
+    >
       <table class="table">
-        <caption class="vh">
-          Every run, by agent
-        </caption>
         <thead>
           <tr>
             <th scope="col">agent</th>
@@ -69,48 +140,42 @@ reward 0.0 <span class="muted">·</span> {best}/{documents} documents</code></pr
         </thead>
         <tbody>
           {rows.map(row => <tr>
-            <th scope="row">{row.agent}</th>
-            <td class="num">{row.runs}</td>
-            <td>{row.passed}</td>
-            <td class="num">{row.score}</td>
+            <th scope="row">
+              {row.note ? (
+                <span class="agent">
+                  {lastWord(row.name).head}
+                  <span class="bound">
+                    {lastWord(row.name).tail}
+                    <Callout n={row.note} label={` (note ${row.note})`} />
+                  </span>
+                </span>
+              ) : (
+                <span class="agent">{row.name}</span>
+              )}
+              {row.detail && <span class="detail">{row.detail}</span>}
+            </th>
+            <td class="num runs" data-label="runs">{row.runs}</td>
+            <td class="passed" data-label="documents passed">{row.passed}</td>
+            <td class="num score" data-label="score">{row.score}</td>
           </tr>)}
         </tbody>
       </table>
-    </div>
-  </Band>
-
-  <Band ground="paper" labelledby="why-title">
-    <div class="container">
-      <SectionHeading id="why-title" class="h3" kicker="02 · why" title="Why they fail" />
-      <p class="section-lead">
-        Every agent built a serious tool and tested it hard, and every one reported green. Their
-        leak checks were text extraction, string search and render comparison. A name that a print
-        driver turned into vector outlines passes all three: it isn’t text, and the box hides it on
-        screen. It is still in the file, and deleting the box shows it. That one document beat all
-        six runs. It is also the classic real-world redaction leak.
-      </p>
-    </div>
-  </Band>
-
-  <Band ground="body" labelledby="difficulty-title">
-    <div class="container">
-      <SectionHeading
-        id="difficulty-title"
-        class="h3"
-        kicker="03 · the policy"
-        title="Where the difficulty came from"
-      />
-      <p class="section-lead">
-        The first version of the policy listed every hiding place, and fresh agents solved it.
-        Taking the list out and keeping only the rules is what made it hard. Every hidden case is
-        decided by a rule the policy states, and the reference solution uses only general methods,
-        never the generator’s settings.
-      </p>
-      <p class="section-lead">
-        The evidence for every run, including each agent’s final redactor, is in the repo.
-      </p>
-    </div>
-  </Band>
+      <ol slot="notes" class="notes">
+        {notes.map(note => <li class="note">
+          <Callout n={note.n} label={`Note ${note.n}: `} />
+          <p class="note-text">{note.text}</p>
+        </li>)}
+      </ol>
+    </TableScroll>
+    <p class="section-lead">
+      Each agent checked its output with the same kinds of checks it had used to find the names:
+      text extraction, string search and render comparison. Anything its search missed, its
+      verification missed too.
+    </p>
+    <p class="section-lead">
+      The evidence for every run, including each agent&rsquo;s final redactor, is in the repo.
+    </p>
+  </SheetSection>
 
   <ProjectWriting current="pdf-redactor" />
   <NextProject current="pdf-redactor" />
@@ -125,8 +190,6 @@ reward 0.0 <span class="muted">·</span> {best}/{documents} documents</code></pr
   
   .table {
     inline-size: 100%;
-    margin-block-start: var(--space-xl);
-    border-block-start: var(--rule-major) solid var(--color-text);
     border-collapse: collapse;
     font-size: var(--size-small);
   }
@@ -140,25 +203,142 @@ reward 0.0 <span class="muted">·</span> {best}/{documents} documents</code></pr
   }
   
   .table tr {
-    border-block-end: var(--rule-row) solid var(--color-rule-light);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .table tbody tr:last-child {
+    border-block-end: var(--rule-row) solid var(--rule-color);
   }
   
   .table thead th {
-    color: var(--color-text-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono-small);
-    font-weight: 400;
-    line-height: var(--leading-mono);
+    padding-block: var(--space-xs);
   }
   
   .table tbody th {
-    color: var(--color-text);
+    color: var(--fg);
     font-weight: 600;
   }
   
-  .num {
-    font-family: var(--font-mono);
+  .table th:last-child,
+  .table td:last-child {
+    padding-inline-end: 0;
+  }
+  
+  .detail {
+    display: block;
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+    font-weight: 400;
+  }
+  
+  .passed {
+    color: var(--fg-body);
+  }
+  
+  .table .num {
     font-variant-numeric: tabular-nums;
     text-align: end;
+    white-space: nowrap;
+  }
+  
+  .runs {
+    color: var(--fg-body);
+  }
+  
+  /* The score is what the figure exists for, so it takes full ink; one weight for every value, as the caption says nothing a weight could stand for. */
+  .table tbody .score {
+    color: var(--fg);
+  }
+  
+  /* Narrow screens: one block per run, read top down: the name, its score, then the rest. The header row stays for screen readers. */
+  @container table (width < 30rem) {
+    .table,
+    .table tbody,
+    .table th,
+    .table td {
+      display: block;
+    }
+  
+    .table thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  
+    .table tbody tr {
+      display: flex;
+      flex-direction: column;
+      row-gap: var(--space-3xs);
+      padding-block: var(--space-s);
+    }
+  
+    .table tbody th,
+    .table tbody td {
+      padding: 0;
+    }
+  
+    .table .score {
+      order: 1;
+    }
+  
+    .table .runs,
+    .table .passed {
+      order: 2;
+    }
+  
+    .table .num {
+      text-align: start;
+    }
+  
+    .table .passed:empty {
+      display: none;
+    }
+  
+    .table td::before {
+      content: attr(data-label) ' ' / '';
+      color: var(--fg-caption);
+      font-family: var(--font-body);
+      font-size: var(--size-label);
+      font-weight: 400;
+      letter-spacing: var(--tracking-label);
+    }
+  }
+  
+  /* A balloon follows the name of the row its note is about, never a number, so it can't be read as a digit. */
+  .bound {
+    white-space: nowrap;
+  }
+  
+  .bound :global(.callout) {
+    margin-inline-start: var(--space-xs);
+  }
+  
+  .notes {
+    display: grid;
+    gap: var(--space-xs);
+    max-inline-size: var(--layout-prose-max);
+    margin-block: var(--space-m) 0;
+    padding: 0;
+    list-style: none;
+  }
+  
+  .note {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-s);
+    align-items: baseline;
+  }
+  
+  .note :global(.callout) {
+    align-self: start;
+  }
+  
+  .note-text {
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
   }
 </style>

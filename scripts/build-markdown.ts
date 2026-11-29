@@ -15,8 +15,25 @@ const turndown = new TurndownService({
 // Decoration carries nothing an agent can read.
 turndown.remove(['script', 'style', 'noscript', 'canvas']);
 
-// A vendored app is not a page of the site: no prose for agents, so no markdown twin and no
-// place in llms-full.txt.
+// A visual shorthand ("→", "·", "~5 min") marked aria-hidden and followed by its words in a .vh
+// span: an agent should read the words once, not the symbol and the words run together. Hidden
+// marks with no words beside them (separators, arrows on links) stay.
+const nextElement = (node: Node): Element | null => {
+  let next = node.nextSibling;
+  while (next && next.nodeType === 3 && !next.textContent?.trim()) next = next.nextSibling;
+  return next && next.nodeType === 1 ? (next as Element) : null;
+};
+
+turndown.addRule('spokenShorthand', {
+  filter: node =>
+    node.getAttribute('aria-hidden') === 'true' &&
+    (nextElement(node)?.classList.contains('vh') ?? false),
+  replacement: () => '',
+});
+
+// A vendored app is not a page of the site: converting its markup would give an agent form
+// controls, not prose. Its twin is written by hand (public/lintel.md) and stays out of
+// llms-full.txt.
 const VENDORED = new Set([join(DIST, 'lintel')]);
 
 const htmlFiles = (dir: string): string[] =>
@@ -61,7 +78,22 @@ const markdown = (html: string) => {
     canonical && `url: ${yaml(canonical)}`,
   ].filter(line => line !== undefined && line !== '');
 
-  return `---\n${frontMatter.join('\n')}\n---\n\n${turndown.turndown(main).trim()}\n`;
+  // Dropping the hidden symbols leaves their spacing behind; tidy it outside code fences only.
+  const body = turndown
+    .turndown(main)
+    .split(/(```[\s\S]*?```)/)
+    .map((part, index) =>
+      index % 2
+        ? part
+        : part
+            .replace(/(\S) {2,}(?=\S)/g, '$1 ')
+            .replace(/ +(?:\/ *)?,/g, ',')
+            .replace(/[ \t]+$/gm, ''),
+    )
+    .join('')
+    .trim();
+
+  return `---\n${frontMatter.join('\n')}\n---\n\n${body}\n`;
 };
 
 // Two reasons a page stays out of llms-full.txt: it is noindexed, or it is a prototype that is

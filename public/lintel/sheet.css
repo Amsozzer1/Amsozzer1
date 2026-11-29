@@ -1,0 +1,126 @@
+/* The site's drawing sheet around the vendored playground: the site header with its crop marks, the amber band under the masthead, and the site footer with its title block and bottom crop marks to close the page. Kept apart from the vendored stylesheet so a re-vendor of the playground leaves it alone. Values mirror src/design/tokens.ts. No graph paper: nothing is drawn in the masthead. */
+/* The vendored stylesheet gives Redaction's arrow patch a 400 to 700 range, and Chrome matches regular text to that face, whose glyphs are arrows only, so the wordmark and the quiet half of the headline fell back to a system serif. The regular face under its own name sidesteps the match. */
+@font-face{font-family:"Redaction Regular";src:url(/lintel/fonts/redaction-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Redaction Regular";src:url(/lintel/fonts/redaction-arrows.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+2190-2199}
+
+:root{--display-regular:"Redaction Regular",var(--display);--band:.875rem;--crop:#a3a099;--crop-arm:.9375rem;--crop-inset:1.625rem;--crop-gap:.375rem;--header-height:5.25rem;--header-height-phone:6.5rem;--header-block:var(--header-height-phone);--size-h1:clamp(2.125rem,1.4286rem + 2.8571vw,4rem)}
+@media (min-width:64rem){:root{--header-block:var(--header-height)}}
+
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* The site header, as src/components/Header.astro draws it: a fixed height at each layout, so the masthead fills exactly the rest of the first screen. Phone: the wordmark gets its own row and the nav runs full width under a rule. */
+.site-header{position:relative;height:var(--header-block);background:var(--paper)}
+.bar{display:grid;grid-template-areas:'mark' 'nav';grid-template-rows:minmax(0,1fr) auto;column-gap:1rem;align-items:center;height:100%;max-width:calc(var(--measure) + 2 * var(--gutter));margin:0 auto;padding:0 var(--gutter)}
+.wordmark{grid-area:mark;justify-self:start;display:block;padding-block:.75rem;color:var(--ink);font-family:var(--display-regular);font-size:var(--size-lead);font-weight:400;line-height:1.3;letter-spacing:-.005em;text-decoration:none}
+.wordmark:hover{text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:.25rem}
+.nav{grid-area:nav;border-top:1px solid var(--rule)}
+.nav-list{display:flex;justify-content:space-between;column-gap:.75rem;margin:0;padding:0;list-style:none;font-size:var(--size-label);line-height:1.3;letter-spacing:.012em}
+.nav-wide{display:none}.nav-glyph{display:none}@media (max-width:23.99rem){.nav-list{column-gap:.5rem}}
+.nav-link{display:flex;gap:.5ch;align-items:center;min-height:var(--target);color:var(--secondary);text-decoration:none;white-space:nowrap}
+.nav-link:hover{color:var(--ink);text-decoration-line:underline;text-decoration-color:currentColor;text-underline-offset:.35em}
+/* Weight and a heavier underline mark where you are; neither depends on color. */
+.nav-link[aria-current]{color:var(--ink);font-weight:600;text-decoration-line:underline;text-decoration-color:currentColor;text-decoration-thickness:2px;text-underline-offset:.35em}
+.nav-resume{color:var(--ink)}
+@media (min-width:24rem){.nav-glyph{display:inline}}@media (min-width:26rem){.nav-wide{display:list-item}}
+@media (min-width:64rem){
+  .bar{grid-template-areas:'mark nav';grid-template-rows:none;grid-template-columns:auto 1fr;align-content:end;align-items:baseline;padding-block:0 .25rem}
+  .nav{justify-self:end;border-top:0}
+  .nav-list{column-gap:2rem}
+}
+
+/* Print-sheet crop marks on the content column's corners, as src/components/marks/CropMarks.astro draws them: the top pair hangs from the header, the bottom pair sits on the title block's lower rule, and each arm stops short of its corner. */
+.crop-marks{position:absolute;z-index:1;height:var(--crop-inset);pointer-events:none}
+.crop-top{top:0;inset-inline:max(var(--gutter),(100% - var(--measure)) / 2)}
+.crop-bottom{bottom:1px;inset-inline:max(var(--gutter),(100% - var(--measure)) / 2)}
+.corner{position:absolute}
+.crop-top .corner{bottom:0}
+.crop-bottom .corner{top:0}
+.corner.start{left:0}
+.corner.end{right:0}
+.corner::before,.corner::after{content:'';position:absolute}
+.corner::before{top:0;width:var(--crop-arm);border-top:1px solid var(--crop)}
+.corner::after{height:var(--crop-arm)}
+.crop-top .corner::after{bottom:var(--crop-gap)}
+.crop-bottom .corner::after{top:var(--crop-gap)}
+.start::before{right:var(--crop-gap)}
+.start::after{left:0;border-left:1px solid var(--crop)}
+.end::before{left:var(--crop-gap)}
+.end::after{right:0;border-right:1px solid var(--crop)}
+/* A phone gutter has no room outside the column for them. */
+@media (max-width:47.99rem){.crop-marks{display:none}}
+
+/* The site's hero, as src/components/SheetHero.astro draws it: header plus masthead fill the first screen, the content anchored to the bottom a fixed 3rem above the amber band, free space above it. Taller content grows past the fold. */
+.sheet-hero{display:flex;flex-direction:column;min-height:calc(100svh - var(--header-block))}
+.sheet-hero .masthead{display:flex;flex-direction:column;flex-grow:1;align-items:flex-start;justify-content:flex-end;width:100%;padding-block:2rem 3rem}
+.sheet-back{display:inline-flex;align-items:center;min-height:var(--target);margin-bottom:1rem;color:var(--secondary);font-size:var(--size-label);line-height:1.3;letter-spacing:.012em;text-decoration:none}
+.sheet-back:hover,.sheet-back:focus-visible{color:var(--ink);text-decoration-line:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:.2em}
+.sheet-hero .title{font-size:var(--size-h1)}
+.sheet-hero .lede{margin-top:2rem;line-height:1.58}
+.sheet-hero .privacy{margin-top:1rem;color:var(--secondary);font-size:var(--size-small);line-height:1.58;letter-spacing:normal}
+.sheet-hero .repo{margin-top:2rem;color:var(--ink);font-size:var(--size-small);letter-spacing:normal}
+.sheet-hero .repo-label{text-decoration-thickness:1px;text-decoration-color:var(--rule);text-underline-offset:.2em}
+.sheet-hero .repo:hover .repo-label,.sheet-hero .repo:focus-visible .repo-label{text-decoration-color:var(--amber);text-decoration-thickness:2px}
+
+/* The site's two-tone headline: the quiet part first in grey and regular weight, the answer in ink. */
+.title-quiet,.title-ink{display:block}
+.title-quiet{color:var(--secondary);font-family:var(--display-regular);font-weight:400}
+
+/* The site's content column: the measure is the text width, the gutters sit outside it. */
+.masthead,.doorway,.colophon{max-width:calc(var(--measure) + 2 * var(--gutter))}
+.amber-band{height:var(--band);background:var(--amber)}
+.doorway{padding-top:clamp(2rem,1.5rem + 2vw,3.5rem)}
+
+/* The site footer, as src/components/Footer.astro draws it: a hairline, the Contact label in the label column, then the title block closing the page with the bottom crop marks on its lower rule. */
+.colophon{padding-bottom:0}
+.site-footer{position:relative}
+.footer-inner{display:grid;gap:1rem;max-width:calc(var(--measure) + 2 * var(--gutter));margin:0 auto;padding:2rem var(--gutter) var(--crop-inset)}
+.footer-inner::before{content:'';grid-column:1 / -1;margin-bottom:1rem;border-top:1px solid var(--rule)}
+.footer-label{margin:0;color:var(--caption);font-family:var(--text);font-size:var(--size-label);font-weight:400;line-height:1.3;letter-spacing:.012em}
+.footer-body p{margin:0}
+.footer-line{max-width:40rem;color:var(--body)}
+.footer-body .footer-reach{display:flex;flex-wrap:wrap;gap:0 1.5rem;align-items:baseline;margin-top:.5rem}
+.footer-email{display:inline-flex;align-items:center;min-height:var(--target);color:var(--ink);overflow-wrap:anywhere}
+
+.footer-place{color:var(--caption);font-size:var(--size-small)}
+.footer-links{display:grid;gap:0;margin-top:1.5rem}
+.footer-list{display:flex;flex-wrap:wrap;gap:0 1.5rem;margin:0;padding:0;list-style:none;font-size:var(--size-label);line-height:1.3;letter-spacing:.012em}
+.footer-list a{display:inline-flex;gap:.5ch;align-items:center;min-height:var(--target);color:var(--caption);text-decoration:none}
+.footer-list a:hover{color:var(--ink);text-decoration-line:underline}
+@media (min-width:64rem){
+  .footer-inner{grid-template-columns:minmax(0,3fr) minmax(0,10fr);column-gap:4rem}
+  .footer-label{padding-top:.25rem}
+  .footer-list a{min-height:0;padding-block:.25rem}
+}
+
+/* The title block, as src/components/TitleBlock.astro draws it: a heavy rule on top, light ones between cells, no outer frame. The title reads first and the sheet number closes the block, bottom right. Below the widest layout the cells wrap, and the grid is pulled left by one cell's padding and divider so the first column's divider falls outside the clip. */
+.tabular{font-variant-numeric:tabular-nums}
+.title-block{--cell-pad:1rem;grid-column:1 / -1;margin-top:3rem;overflow:clip;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);container-type:inline-size}
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:-1px 0 0 calc((var(--cell-pad) + 1px) * -1)}
+.cell{position:relative;display:flex;flex-direction:column;gap:.25rem;min-width:0;padding-block:.75rem;padding-left:var(--cell-pad);border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.cell-title,.cell-sheet{grid-column:1 / -1}
+/* Uppercase only here: it is how a title block labels its cells. */
+.cells dt{color:var(--caption);font-size:clamp(.7188rem,.7071rem + .0476vw,.75rem);line-height:1.3;letter-spacing:.06em;text-transform:uppercase}
+.cells abbr{text-decoration:none}
+.cells dd{margin:0;color:var(--ink);font-size:var(--size-small);line-height:1.3}
+.cell-title dd{text-wrap:pretty}
+.cells code{font-family:var(--mono);font-size:.9em;line-height:inherit}
+@container (min-width:40rem){
+  .cells{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .cell-sheet{grid-column:auto}
+}
+/* Wide: one row. Each short cell is as wide as its text, and every cell's text sits half a gap from the line on either side of it, the block's two ends included. */
+@container (min-width:75rem){
+  .cells{--gap:2rem;grid-template-columns:minmax(0,1fr) repeat(5,max-content);column-gap:var(--gap);margin:0;padding-inline:calc(var(--gap) / 2)}
+  .cell{padding-left:0;border-top:0;border-left:0}
+  .cell-title{grid-column:auto}
+  .cell:not(.cell-title)::before{content:'';position:absolute;inset-block:0;left:calc(var(--gap) / -2);border-left:1px solid var(--rule)}
+}
+
+@media (forced-colors:active){
+  .amber-band{border-top:var(--band) solid canvastext}
+  .crop-marks{display:none}
+}
+/* The site's one link style, as src/styles/base.css sets it: ink, a light hairline 0.2em under the text that turns amber and 2px under a pointer or focus. It overrides the playground's own link rules, which draw a heavier underline further down. */
+a{text-decoration-color:var(--rule);text-decoration-thickness:1px;text-underline-offset:.2em}
+a:hover,a:focus-visible{text-decoration-color:var(--amber);text-decoration-thickness:2px}
+.example{text-underline-offset:.2em}

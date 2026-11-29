@@ -2,15 +2,25 @@
 import Footer from '@src/components/Footer.astro';
 import Header from '@src/components/Header.astro';
 import Head from '@src/components/seo/Head.astro';
+import { findRoute } from '@src/data/routes';
+import { pageSheet, type Sheet } from '@src/data/sheets';
 import type { PageSeo } from '@src/lib/seo/types';
 import '@src/styles/index.css';
 
 interface Props {
   seo: PageSeo;
   page?: 'index' | 'project' | 'page' | 'post';
+  // Pages outside src/data/routes.ts (posts) say which sheet they are; the rest are looked up.
+  sheet?: Sheet;
 }
 
 const { seo, page = 'page' } = Astro.props;
+const route = findRoute(seo.path);
+const [shortTitle = seo.title] = seo.title.split(' · ');
+const sheet = Astro.props.sheet ?? {
+  number: pageSheet(seo.path),
+  title: route?.name ?? shortTitle,
+};
 ---
 
 <html lang="en" data-page={page}>
@@ -23,7 +33,7 @@ const { seo, page = 'page' } = Astro.props;
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    <Footer sheet={sheet} />
   </body>
 </html>
 
@@ -34,8 +44,10 @@ const { seo, page = 'page' } = Astro.props;
     min-block-size: 100svh;
   }
   
+  /* The same space closes every page before the footer's rule. */
   main {
     flex-grow: 1;
+    padding-block-end: var(--space-2xl);
   }
   
   /* main only takes focus as the skip link's target; it is not a control, so it needs no ring. */

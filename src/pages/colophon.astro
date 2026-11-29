@@ -1,17 +1,15 @@
 ---
+import SheetHero from '@src/components/SheetHero.astro';
 import { execFileSync } from 'node:child_process';
 import FactList from '@src/components/pages/FactList.astro';
-import PageHero from '@src/components/pages/PageHero.astro';
-import PageSection from '@src/components/pages/PageSection.astro';
+import FormattedDate from '@src/components/pages/FormattedDate.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import Pending from '@src/components/pages/Pending.astro';
 import lighthouse from '@src/data/lighthouse.json';
-import { routes } from '@src/data/routes';
 import { site } from '@src/data/site';
 import Base from '@src/layouts/Base.astro';
-import { lastModified } from '@src/lib/dates';
 import { routeSeo } from '@src/lib/seo/meta';
 
-const updated = lastModified(...routes['/colophon'].sources);
 const labels: Record<string, string> = {
   performance: 'Performance',
   accessibility: 'Accessibility',
@@ -44,9 +42,9 @@ const faces = [
   },
   {
     name: 'Monaspace Xenon',
-    role: 'labels, data and code',
+    role: 'code, commands and data',
     credit:
-      'GitHub Next with Lettermatic. Its licence reserves the Monaspace name, so the subset served here is renamed Sozzer Mono.',
+      'GitHub Next with Lettermatic. Its license reserves the Monaspace name, so the subset served here is renamed Sozzer Mono.',
     licence: 'SIL Open Font License 1.1',
     href: '/fonts/OFL-Monaspace.txt',
   },
@@ -54,81 +52,99 @@ const faces = [
 ---
 
 <Base seo={routeSeo('/colophon')}>
-  <PageHero kicker="colophon" title="How this site is built." updated={updated}>
-    <p>
-      Static HTML and CSS, typeset in three libre faces, deployed from a public repository. Pages
-      ship no JavaScript unless they carry a demo.
+  <SheetHero quiet="Colophon." ink="How this site is built.">
+    <p slot="lede">
+      Static HTML and CSS, typeset in Redaction, Uncut Sans and Sozzer Mono, deployed from a public
+      repository. Pages ship no JavaScript of their own unless they carry a demo, and the only
+      script everywhere is a deferred analytics beacon. Every page has a Markdown twin for agents.
     </p>
-  </PageHero>
+  </SheetHero>
 
-  <PageSection id="stack" title="Stack">
+  <SheetSection prose id="stack" title="Stack">
     <FactList>
       <div>
-        <dt>generator</dt>
+        <dt>Generator</dt>
         <dd>{Astro.generator}, static output with no adapter.</dd>
       </div>
       <div>
-        <dt>hosting</dt>
+        <dt>Hosting</dt>
         <dd>Cloudflare Workers, serving the built files as static assets.</dd>
       </div>
       <div>
-        <dt>deploys</dt>
+        <dt>Deploys</dt>
         <dd>
           GitHub Actions. Every push runs the checks below; main deploys only once they pass, and
           pull requests get their own preview.
         </dd>
       </div>
       <div>
-        <dt>styles</dt>
+        <dt>Styles</dt>
         <dd>
-          Plain CSS. Colours, type sizes and spacing live in one TypeScript file that generates the
+          Plain CSS. Colors, type sizes and spacing live in one TypeScript file that generates the
           custom properties every component reads.
         </dd>
       </div>
       <div>
-        <dt>code</dt>
+        <dt>Code</dt>
         <dd>TypeScript, strict, with no UI framework.</dd>
       </div>
       <div>
-        <dt>content</dt>
+        <dt>Content</dt>
         <dd>
           Markdown for posts, and <a href="/resume.json">resume.json</a> (JSON Resume 1.3.1) for the
           experience page, the structured data and the PDF.
         </dd>
       </div>
       <div>
-        <dt>feeds</dt>
+        <dt>Feeds</dt>
         <dd><a href="/feed.xml">RSS</a> and <a href="/feed.json">JSON Feed</a>.</dd>
       </div>
+      <div>
+        <dt>For agents</dt>
+        <dd>
+          Ask any page for <code>text/markdown</code> and the Worker answers at the same address
+          with its Markdown twin, or add <code>.md</code> to the path. HTML pages point to the twin
+          in a <code>Link</code> header. <a href="/llms.txt">llms.txt</a> is the index, and
+          <a href="/llms-full.txt">llms-full.txt</a> is every page in one file.
+        </dd>
+      </div>
+      <div>
+        <dt>Written with</dt>
+        <dd>
+          Coding agents write a lot of this site’s code.
+          <a href={`${repo}/blob/main/AGENTS.md`}>AGENTS.md</a> is the rulebook they work to, and
+          the checks below run on every change, whoever wrote it.
+        </dd>
+      </div>
     </FactList>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="type" title="Type" ground="paper">
+  <SheetSection prose id="type" title="Type">
     <FactList>
       {faces.map(({ name, role, credit, licence, href }) => <div>
         <dt>{name}</dt>
-        <dd>{role} — {credit} <a href={href}>{licence}</a>.</dd>
+        <dd>{role}: {credit} <a href={href}>{licence}</a>.</dd>
       </div>)}
     </FactList>
     <p>
-      Every face is subset to the characters this site actually sets, self-hosted, and paired with a
+      Every face is subset to the characters this site sets, self-hosted, and paired with a
       metric-matched fallback so nothing shifts when the real font arrives.
     </p>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="checks" title="Checks">
+  <SheetSection prose id="checks" title="Checks">
     <p>
       There is no test suite. Every push runs Prettier, ESLint, Stylelint and the TypeScript check,
       builds the site, then validates the HTML and every internal link. Lighthouse CI fails the
-      build if the accessibility score drops below 100, best practices below 95, or SEO below 92.
+      build unless accessibility and SEO score 100 and best practices at least 95.
     </p>
     <p>
-      <a href="/accessibility">The accessibility statement</a> covers what those checks cannot: the
-      manual keyboard, screen reader and zoom passes.
+      <a href="/accessibility">The accessibility statement</a> lists what those checks cannot cover,
+      and the keyboard, screen reader and zoom testing I haven’t done yet.
     </p>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="lighthouse" title="Lighthouse" ground="paper">
+  <SheetSection prose id="lighthouse" title="Lighthouse">
     {scores.length ? (
       <>
         <dl class="scores">
@@ -138,34 +154,33 @@ const faces = [
           </div>)}
         </dl>
         <p class="measured">
-          Measured on the home page by the CI run for commit{' '}
-          <a href={`${repo}/commit/${lighthouse.commit}`}><code>{lighthouse.commit}</code></a>,
-          {' '}
-          <time datetime={lighthouse.measuredAt}>{lighthouse.measuredAt}</time>. Desktop preset,
-          written in by the build rather than by hand.
+          Measured on the home page with the desktop preset, in the last CI run that changed a
+          score: commit
+          <a href={`${repo}/commit/${lighthouse.commit}`}><code>{lighthouse.commit}</code></a> on
+          <FormattedDate date={lighthouse.measuredAt} />.
         </p>
-        <p class="measured">
-          SEO is not 100 because <code>robots.txt</code> carries a{' '}
+        {lighthouse.scores.seo < 100 && <p class="measured">
+          SEO is under 100 because <code>robots.txt</code> carries a{' '}
           <a href="https://contentsignals.org">Content Signal</a>, and the Lighthouse bundled with
-          the CI runner predates the release that recognises the directive. The signal permits
-          everything, training and search and AI input alike, so nothing is being held back. The
-          file is valid: RFC 9309 requires crawlers to ignore directives they do not know.
-        </p>
+          the CI runner predates the release that recognizes the directive. The signal permits
+          everything, training and search and AI input alike. The file is valid: RFC 9309 requires
+          crawlers to ignore directives they do not know.
+        </p>}
       </>
     ) : (
       <Pending />
     )}
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="source" title="Source">
+  <SheetSection prose id="source" title="Source">
     <p>
-      The whole site is in a public repository, beside the profile README it shares with:
-      <a href={repo}>github.com/Amsozzer1/Amsozzer1</a>.
+      The whole site is in one public repository with the GitHub profile README.
+      <a href={repo}>Source on GitHub</a>.
     </p>
     <p class="build">
       Built from commit <a href={`${repo}/commit/${commit}`}><code>{commit.slice(0, 7)}</code></a>.
     </p>
-  </PageSection>
+  </SheetSection>
 </Base>
 
 <style>
@@ -179,15 +194,16 @@ const faces = [
   }
   
   .score dt {
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
     color: var(--fg-caption);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
   }
   
   .score dd {
     margin: var(--space-3xs) 0 0;
     font-family: var(--font-display);
-    font-size: var(--size-h3);
+    font-size: var(--size-h2);
     line-height: var(--leading-heading);
   }
   

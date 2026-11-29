@@ -23,7 +23,8 @@ const resumeSequence = String(Number(sampleReport.sequenceId) + 1);
 export const swapSteps: SwapStep[] = [
   {
     key: 'retract',
-    title: 'The plan says this layer changes material — so pause, and wait to be told it happened.',
+    title:
+      'The plan says this layer changes material, so pause and wait for the printer to confirm it.',
     note: 'The server never assumes a command landed. It asks the printer to pause, then watches the report stream until the machine itself says it is paused.',
     actor: 'server → printer',
     topic: printerTopic,
@@ -34,7 +35,7 @@ export const swapSteps: SwapStep[] = [
   {
     key: 'select',
     title: 'Ask the spool module for the material the next layers need.',
-    note: `The spool module is an interface, not a device. Today a human implements it; next it is a stepper driven by a ${stepperDriver} on an ESP32, and nothing above this line changes.`,
+    note: `The spool module is an interface. Today a human implements it. Once the motors are mounted it’s a stepper driven by a ${stepperDriver} on an ESP32, and nothing above this line changes.`,
     actor: 'server → spool module',
     topic: moduleTopic,
     request: 'POST /spool/select\n{ "slot": 3, "material": "PETG-clear" }',
@@ -44,7 +45,7 @@ export const swapSteps: SwapStep[] = [
   {
     key: 'feed',
     title: 'Drive the new filament up to the extruder.',
-    note: 'Feed length and rate come from the module profile, not from the printer. The server is coordinating here — it is not authoring motion for the hotend.',
+    note: 'Feed length and rate come from the module profile, not from the printer. The server only coordinates here. It doesn’t write motion for the hotend.',
     actor: 'spool module',
     topic: moduleTopic,
     request: 'POST /spool/feed\n{ "mm": 620, "rate_mm_s": 12 }',
@@ -54,7 +55,7 @@ export const swapSteps: SwapStep[] = [
   {
     key: 'sense',
     title: 'Confirm the filament is actually there before anything resumes.',
-    note: 'Nothing here runs on a timer. The runout sensor has to report present and settled, or the cycle stops and the print stays paused.',
+    note: 'The server does not resume because time has passed. The runout sensor has to report present and settled, or the cycle stops and the print stays paused.',
     actor: 'sensor → server',
     topic: moduleTopic,
     request: 'GET /spool/sense',
@@ -64,7 +65,7 @@ export const swapSteps: SwapStep[] = [
   {
     key: 'resume',
     title: 'Hand control back and let the printer run its own change routine.',
-    note: 'This is the whole design decision: AMS-X drives the machine’s built-in filament-change behaviour instead of writing hotend gcode around it. Less to get wrong, and it survives firmware updates.',
+    note: 'AMS-X drives the printer’s built-in filament-change routine instead of writing hotend gcode around it. There’s less to get wrong, and it survives firmware updates.',
     actor: 'server → printer',
     topic: printerTopic,
     request: `{ "print": {\n    "command":     "resume",\n    "sequence_id": "${resumeSequence}"\n} }`,

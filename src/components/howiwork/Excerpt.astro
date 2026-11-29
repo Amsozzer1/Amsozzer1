@@ -1,0 +1,55 @@
+---
+interface Props {
+  label: string;
+  lines: readonly string[];
+  href?: string;
+  class?: string;
+}
+
+const { label, lines, href, class: className } = Astro.props;
+// Each line keeps its own newline, so the Markdown twin and copied text keep the line breaks.
+const rows = lines.map(line => `${line}\n`);
+---
+
+<figure class:list={['excerpt', className]}>
+  <figcaption class="label">
+    {href ? <a href={href}>{label}</a> : label}
+  </figcaption>
+  <pre
+    class="text"
+    translate="no"
+  ><code>{rows.map(row => <span class="line">{row}</span>)}</code></pre>
+</figure>
+
+<style>
+  /* Ruled above and below like the home page's figures: the file speaks, the page doesn't frame it. */
+  .excerpt {
+    display: grid;
+    row-gap: var(--space-xs);
+    margin-block: var(--space-m);
+    padding-block: var(--space-s);
+    border-block: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .label {
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  /* Wraps instead of scrolling, so a phone reads the whole line. */
+  .text {
+    margin: 0;
+    color: var(--fg);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  
+  /* A wrapped rule hangs under its own text, so each one still starts at the left edge. */
+  .line {
+    display: block;
+    padding-inline-start: 2ch;
+    text-indent: -2ch;
+  }
+</style>

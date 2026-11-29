@@ -30,7 +30,11 @@ const articleId = (path: string) => `${absoluteUrl(path)}#article`;
 const projectForPost = (path: string) =>
   projects.find(project => project.writing?.some(id => postPath(id) === path));
 
-const organization = (name: string): Organization => ({ '@type': 'Organization', name });
+const organization = (name: string, url?: string): Organization => ({
+  '@type': 'Organization',
+  name,
+  ...(url && { url }),
+});
 
 // Both schools, in the order he attended them. Wright is where the research started.
 const schools: CollegeOrUniversity[] = [
@@ -59,7 +63,10 @@ const employeeRole = (job: Job): EmployeeRole => ({
 const workHistory = (): Pick<PersonLeaf, 'worksFor'> => ({
   worksFor: resume.work
     .filter(job => !job.endDate)
-    .map(job => ({ ...employeeRole(job), worksFor: organization(job.name) })),
+    .map(job => ({
+      ...employeeRole(job),
+      worksFor: organization(job.name, 'url' in job ? job.url : undefined),
+    })),
 });
 
 export const person = (): Person => ({

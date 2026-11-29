@@ -9,7 +9,7 @@ import resume from '@src/data/resume.json';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
 
-const [fyclabs, holidayChannel, luminii] = resume.work;
+const [, fyclabs, holidayChannel, luminii] = resume.work;
 ---
 
 <Base seo={routeSeo('/experience')}>
@@ -18,7 +18,7 @@ const [fyclabs, holidayChannel, luminii] = resume.work;
     <FyclabsBeat job={fyclabs} number="01" />
     <HolidayChannelBeat job={holidayChannel} number="02" />
     <LuminiiBeat job={luminii} number="03" />
-    <EducationBeat number="04" />
+    <EducationBeat />
     <SkillsBeat />
   </div>
 </Base>

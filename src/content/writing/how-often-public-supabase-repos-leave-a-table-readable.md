@@ -1,19 +1,20 @@
 ---
-title: 'How often public Supabase repos leave a table readable by the anon key'
-description: 'I replayed the migration history of 1,000 public Supabase repos. 18.8% had a table the anon key could read at some point, and 10.9% still do.'
+title: 'How often public Supabase repos leave a table readable'
+displayTitle: 'How often public Supabase repos leave a table readable by the anon key'
+description: 'I sampled 1,000 public Supabase repos and replayed their migrations. Of the 777 that replayed, 18.8% had a table the anon key could read at some point.'
 pubDate: 2026-10-16
 tags: ['supabase', 'postgres', 'security', 'rls', 'lintel']
 ---
 
-While going through some of my older projects, I found a Supabase table with row level security off. It came in with a PR I'd mostly vibe coded, and I'd never turned RLS on for it. Anyone holding the anon key could read it, and the anon key ships in the frontend bundle. I fixed it as soon as I saw it.
+Of the 777 public Supabase repos whose migrations I could replay, 146 (18.8%) had a table anyone with the anon key could read at some point in their history. Of the 393 whose latest commit replays, 43 (10.9%) still have one. Counting the exposures still open, the median one lasted 47 days.
 
-Then I wanted to know how common that is. So I replayed the migration history of 1,000 public Supabase repos into throwaway local databases and checked every table, commit by commit.
+It started with my own code. Going through some of my older projects, I found a Supabase table with row level security off. It came in with a PR I'd mostly vibe coded, and I'd never turned RLS on for it. Anyone holding the anon key could read it, and the anon key ships in the frontend bundle. I fixed it as soon as I saw it.
 
-Short version: 18.8% of the repos I could replay had a fully readable table at some point, and 10.9% still have one at their latest commit.
+To see how common that is, I replayed the migration history of 1,000 public Supabase repos into throwaway local databases and checked every table, commit by commit.
 
 ## Why this happens
 
-A Supabase frontend talks to Postgres through PostgREST, using the anon key. Supabase's default privileges grant `anon` `SELECT`, `INSERT`, `UPDATE` and `DELETE` on new tables in `public`. Row level security is the only thing standing between those grants and your rows.
+A Supabase frontend talks to Postgres through PostgREST, using the anon key. Supabase's default privileges grant `anon` `SELECT`, `INSERT`, `UPDATE` and `DELETE` on new tables in `public`. Row level security is all that sits between those grants and your rows.
 
 The dashboard's table editor turns RLS on for new tables by default. A `create table` in a migration file doesn't:
 
@@ -38,74 +39,52 @@ So the same table is safe or open depending on whether you made it in the UI or 
 
 ## Results
 
+<figure class="post-figure">
+<figcaption><span class="fig-label">fig. 1</span> Repos with a table the anon key could read, with 95% confidence intervals</figcaption>
+
 |                                    | Repos      | Share | 95% CI        |
 | ---------------------------------- | ---------- | ----- | ------------- |
 | Exposed at any sampled commit      | 146 of 777 | 18.8% | 16.2 to 21.7% |
 | Still exposed at the latest commit | 43 of 393  | 10.9% | 8.2 to 14.4%  |
 
+</figure>
+
 The denominators differ because not every commit replays (more on that below). 777 repos had at least one commit that replays, and 393 had a latest commit that does.
 
-When an exposure ended, it usually wasn't a quick fix in the next commit. 67% of the ones that ended lasted more than a day and 37% more than a week. Counting exposures that are still open, the median was 47 days (Kaplan–Meier, since open ones haven't finished yet). 22 of the 75 that ended did so at the very next migration commit.
+When an exposure ended, it usually wasn't a quick fix in the next commit. 67% of the ones that ended lasted more than a day and 37% more than a week. Counting exposures that are still open, the median was 47 days (Kaplan-Meier, since open ones haven't finished yet). 22 of the 75 that ended did so at the very next migration commit.
 
-<figure class="bar-chart">
-<svg class="bar-chart-plot" height="27.3em" role="img" aria-labelledby="exposure-durations-title" aria-describedby="exposure-durations-desc">
-<title id="exposure-durations-title">How long exposures lasted, per repo, ended and still open</title>
-<desc id="exposure-durations-desc">Ended exposures, 75 in all: under 1 hour 8, 1 hour to 1 day 17, 1 to 7 days 22, 7 to 30 days 9, 30 to 90 days 13, 90 to 365 days 5, over 1 year 1. Still open, time so far, 86 in all: under 1 hour 17, 1 hour to 1 day 11, 1 to 7 days 8, 7 to 30 days 12, 30 to 90 days 17, 90 to 365 days 20, over 1 year 1.</desc>
-<text class="bar-label" y="1em">Under 1 hour</text>
-<rect class="bar-ended" x="0.5" y="1.4em" width="29.09%" height="0.8em"></rect>
-<text class="bar-count" x="29.09%" y="1.8em" dx="0.5em">8 <tspan class="bar-series">ended</tspan></text>
-<rect class="bar-open" x="0.5" y="2.4em" width="61.82%" height="0.8em"></rect>
-<text class="bar-count" x="61.82%" y="2.8em" dx="0.5em">17 <tspan class="bar-series">still open</tspan></text>
-<text class="bar-label" y="5em">1 hour to 1 day</text>
-<rect class="bar-ended" x="0.5" y="5.4em" width="61.82%" height="0.8em"></rect>
-<text class="bar-count" x="61.82%" y="5.8em" dx="0.5em">17</text>
-<rect class="bar-open" x="0.5" y="6.4em" width="40%" height="0.8em"></rect>
-<text class="bar-count" x="40%" y="6.8em" dx="0.5em">11</text>
-<text class="bar-label" y="9em">1 to 7 days</text>
-<rect class="bar-ended" x="0.5" y="9.4em" width="80%" height="0.8em"></rect>
-<text class="bar-count" x="80%" y="9.8em" dx="0.5em">22</text>
-<rect class="bar-open" x="0.5" y="10.4em" width="29.09%" height="0.8em"></rect>
-<text class="bar-count" x="29.09%" y="10.8em" dx="0.5em">8</text>
-<text class="bar-label" y="13em">7 to 30 days</text>
-<rect class="bar-ended" x="0.5" y="13.4em" width="32.73%" height="0.8em"></rect>
-<text class="bar-count" x="32.73%" y="13.8em" dx="0.5em">9</text>
-<rect class="bar-open" x="0.5" y="14.4em" width="43.64%" height="0.8em"></rect>
-<text class="bar-count" x="43.64%" y="14.8em" dx="0.5em">12</text>
-<text class="bar-label" y="17em">30 to 90 days</text>
-<rect class="bar-ended" x="0.5" y="17.4em" width="47.27%" height="0.8em"></rect>
-<text class="bar-count" x="47.27%" y="17.8em" dx="0.5em">13</text>
-<rect class="bar-open" x="0.5" y="18.4em" width="61.82%" height="0.8em"></rect>
-<text class="bar-count" x="61.82%" y="18.8em" dx="0.5em">17</text>
-<text class="bar-label" y="21em">90 to 365 days</text>
-<rect class="bar-ended" x="0.5" y="21.4em" width="18.18%" height="0.8em"></rect>
-<text class="bar-count" x="18.18%" y="21.8em" dx="0.5em">5</text>
-<rect class="bar-open" x="0.5" y="22.4em" width="72.73%" height="0.8em"></rect>
-<text class="bar-count" x="72.73%" y="22.8em" dx="0.5em">20</text>
-<text class="bar-label" y="25em">Over 1 year</text>
-<rect class="bar-ended" x="0.5" y="25.4em" width="3.64%" height="0.8em"></rect>
-<text class="bar-count" x="3.64%" y="25.8em" dx="0.5em">1</text>
-<rect class="bar-open" x="0.5" y="26.4em" width="3.64%" height="0.8em"></rect>
-<text class="bar-count" x="3.64%" y="26.8em" dx="0.5em">1</text>
-</svg>
-<figcaption>How long exposures lasted, per repo. ‘Still open’ is the time so far at the last commit that replays. 161 exposures in 146 repos.</figcaption>
+<figure class="post-figure wide duration">
+<figcaption><span class="fig-label">fig. 2</span> How long exposures lasted, per repo. “Still open” is the time so far at the last commit that replays. 161 exposures in 146 repos.</figcaption>
+<p class="duration-key" aria-hidden="true"><span><span class="duration-swatch duration-swatch-ended"></span>ended, 75 in all</span> <span><span class="duration-swatch"></span>still open, 86 in all</span></p>
+<svg class="duration-scale" aria-hidden="true"><defs><path id="duration-tick" d="M -3 3 L 3 -3"></path></defs><line x1="0" y1="4" x2="0" y2="16"></line><line x1="33.33%" y1="4" x2="33.33%" y2="16"></line><line x1="0" y1="10" x2="33.33%" y2="10"></line><use href="#duration-tick" x="0" y="10"></use><use href="#duration-tick" x="33.33%" y="10"></use><text x="33.33%" dx="9" y="10">10 exposures</text></svg>
+<ol class="duration-rows">
+<li class="duration-row"><span class="duration-bin">Under 1 hour</span><span class="vh">: 8 ended, 17 still open.</span><svg class="duration-bars" aria-hidden="true"><rect class="duration-ended" x="0" y="2" width="26.67%" height="8"></rect><text x="26.67%" dx="8" y="6">8</text><rect class="duration-open" x="0.5" y="14.5" width="56.67%" height="7"></rect><text x="56.67%" dx="8" y="18">17</text></svg></li>
+<li class="duration-row"><span class="duration-bin">1 hour to 1 day</span><span class="vh">: 17 ended, 11 still open.</span><svg class="duration-bars" aria-hidden="true"><rect class="duration-ended" x="0" y="2" width="56.67%" height="8"></rect><text x="56.67%" dx="8" y="6">17</text><rect class="duration-open" x="0.5" y="14.5" width="36.67%" height="7"></rect><text x="36.67%" dx="8" y="18">11</text></svg></li>
+<li class="duration-row"><span class="duration-bin">1 to 7 days</span><span class="vh">: 22 ended, 8 still open.</span><svg class="duration-bars" aria-hidden="true"><rect class="duration-ended" x="0" y="2" width="73.33%" height="8"></rect><text x="73.33%" dx="8" y="6">22</text><rect class="duration-open" x="0.5" y="14.5" width="26.67%" height="7"></rect><text x="26.67%" dx="8" y="18">8</text></svg></li>
+<li class="duration-row"><span class="duration-bin">7 to 30 days</span><span class="vh">: 9 ended, 12 still open.</span><svg class="duration-bars" aria-hidden="true"><rect class="duration-ended" x="0" y="2" width="30.00%" height="8"></rect><text x="30.00%" dx="8" y="6">9</text><rect class="duration-open" x="0.5" y="14.5" width="40.00%" height="7"></rect><text x="40.00%" dx="8" y="18">12</text></svg></li>
+<li class="duration-row"><span class="duration-bin">30 to 90 days</span><span class="callout duration-callout" aria-hidden="true">1</span><span class="vh">: 13 ended, 17 still open. The median exposure, 47 days, falls in this bin.</span><svg class="duration-bars" aria-hidden="true"><rect class="duration-ended" x="0" y="2" width="43.33%" height="8"></rect><text x="43.33%" dx="8" y="6">13</text><rect class="duration-open" x="0.5" y="14.5" width="56.67%" height="7"></rect><text x="56.67%" dx="8" y="18">17</text></svg></li>
+<li class="duration-row"><span class="duration-bin">90 to 365 days</span><span class="vh">: 5 ended, 20 still open.</span><svg class="duration-bars" aria-hidden="true"><rect class="duration-ended" x="0" y="2" width="16.67%" height="8"></rect><text x="16.67%" dx="8" y="6">5</text><rect class="duration-open" x="0.5" y="14.5" width="66.67%" height="7"></rect><text x="66.67%" dx="8" y="18">20</text></svg></li>
+<li class="duration-row"><span class="duration-bin">Over 1 year</span><span class="vh">: 1 ended, 1 still open.</span><svg class="duration-bars" aria-hidden="true"><rect class="duration-ended" x="0" y="2" width="3.33%" height="8"></rect><text x="3.33%" dx="8" y="6">1</text><rect class="duration-open" x="0.5" y="14.5" width="3.33%" height="7"></rect><text x="3.33%" dx="8" y="18">1</text></svg></li>
+</ol>
+<p class="duration-note" aria-hidden="true"><span class="callout">1</span> The median exposure, 47 days, falls in this bin.</p>
 </figure>
 
 ## A few results worth a closer look
 
-**Starred repos did worse.** Repos with 1 to 9 stars were exposed at their latest commit 20.3% of the time, against 8.3% for repos with no stars, and the intervals don't overlap. I wouldn't read that as cause. Starred repos tend to have longer histories, and every extra commit is another chance to add a table.
+Starred repos did worse. Repos with 1 to 9 stars were exposed at their latest commit 20.3% of the time, against 8.3% for repos with no stars, and the intervals don't overlap. I wouldn't read that as cause. Starred repos tend to have longer histories, and every extra commit is another chance to add a table.
 
-**Older repos weren't safer.** Repos created before 2026 were at 16.7% at their latest commit and 2026 repos at 9.5%, and that difference is within the intervals. If you wanted to pin this on AI coding tools, this data doesn't support it.
+Older repos weren't safer. Repos created before 2026 were at 16.7% at their latest commit and 2026 repos at 9.5%, and that difference is within the intervals. If you wanted to pin this on AI coding tools, this data doesn't support it.
 
-**Most latest commits don't replay at all.** Only 39% of repos had a latest commit that applies cleanly on a fresh database. Of the ones that fail, 69% fail because a migration refers to a table, column or function that doesn't exist yet, almost always because it was made in the dashboard. For those projects, the migration folder can't rebuild the database it's supposed to describe.
+Most latest commits don't replay at all. Only 39% of repos had a latest commit that applies cleanly on a fresh database. Of the ones that fail, 69% fail because a migration refers to a table, column or function that doesn't exist yet, almost always because it was made in the dashboard.
 
-**Public reads are everywhere, and that's mostly fine.** 48.6% of repos had a `SELECT` policy for `anon` with `using (true)` on a table that does have RLS on. That's how a public profile page or a blog works. Supabase's own linter skips that pattern on purpose and only flags always-true write policies, which showed up in 9.3% of repos.
+Public reads are everywhere, and that's mostly fine. 48.6% of repos had a `SELECT` policy for `anon` with `using (true)` on a table that does have RLS on. That's how a public profile page or a blog works. Supabase's own linter skips that pattern on purpose and only flags always-true write policies, which showed up in 9.3% of repos.
 
 ## Limits
 
-- **Migrations aren't the live database.** A project can turn RLS on in the dashboard without a migration. Then it looks exposed here when it isn't. The reverse happens too.
-- **The sample is young and small.** 72% of the repos were created in 2026 and 79% have no stars. Public repos lean toward hobby, demo and portfolio projects even after filtering.
-- **The frame is whatever order GitHub search returns.** Repos outside those 8 size bands, or past the first 1,000 hits in a band, had no chance of being picked.
-- **The 30-commit cap** can catch an exposure's start late. I replayed 25 capped repos again with no cap (3,026 commits). No repo changed classification, and start times moved by at most about a day.
+- Migrations aren't the live database. A project can turn RLS on in the dashboard without a migration. Then it looks exposed here when it isn't. The reverse happens too.
+- The sample is young and small. 72% of the repos were created in 2026 and 79% have no stars. Public repos lean toward hobby, demo and portfolio projects even after filtering.
+- The frame is whatever order GitHub search returns. Repos outside those 8 size bands, or past the first 1,000 hits in a band, had no chance of being picked.
+- The 30-commit cap can catch an exposure's start late. I replayed 25 capped repos again with no cap (3,026 commits). No repo changed classification, and start times moved by at most about a day.
 
 ## The 43
 

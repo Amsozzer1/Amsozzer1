@@ -1,12 +1,10 @@
 ---
-import Band from '@src/components/Band.astro';
-import Tape from '@src/components/marks/Tape.astro';
-import { projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
+import { count, projectBySlug } from '@src/components/projects/_helpers/projects.functions';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import ProjectWriting from '@src/components/projects/ProjectWriting.astro';
-import SectionHeading from '@src/components/SectionHeading.astro';
-import Terminal from '@src/components/Terminal.astro';
+import TableScroll from '@src/components/projects/TableScroll.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
@@ -14,51 +12,30 @@ import { routeSeo } from '@src/lib/seo/meta';
 const project = projectBySlug('holdfast');
 const { dev, heldOut, runs, ablation, trackerMs, fps, gateCost } = facts.holdfast;
 
-const heavy = runs[runs.length - 1];
 const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.toFixed(1));
 ---
 
 <Base page="project" seo={routeSeo('/projects/holdfast')}>
+  {/* @TODO: say what I checked myself beyond the agent's own evaluation, if anything */}
   <ProjectHero
     project={project}
-    kicker="A one-day prototype, built with Claude Code from my spec. The numbers below come from its own test runs."
-    lead="A tracker that keeps each object's identity when the picture breaks up."
-    highlight="identity"
-    intro={`Frames go missing, the feed freezes on a stale image, detections drop out, and the camera is moving the whole time. A tracker that trusts the picture hands out new IDs every time that happens. This one does not: on the worst input tested it holds ${heavy.holdfast} HOTA where the baseline manages ${heavy.baseline}.`}
+    ink="Keeps each object’s identity when the picture breaks up."
+    intro="Frames go missing, the feed freezes on a stale image, detections drop out, and the camera is moving the whole time; a tracker that trusts the picture hands out new IDs every time that happens. Claude Code built this one from my spec in a day and wrote its tests and its evaluation. The HOTA scores and timings on this page come from those runs."
+    status="One-day prototype"
+    secondary={
+      project.demo
+        ? { href: project.demo, label: 'Cut the video yourself, in the browser' }
+        : undefined
+    }
   >
-    <div slot="figure" class="artifact">
-      <Terminal class="code-panel" title="eval — VisDrone2019-MOT val" meta="TrackEval">
-        <pre><code>$ ./holdfast --eval heavy   <span class="muted"># {heavy.detail}</span>
-
-           HOTA
-baseline   {heavy.baseline.toFixed(1)}
-OC-SORT    {heavy.ocsort.toFixed(1)}
-holdfast   {heavy.holdfast.toFixed(1)}
-
-tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</span></code></pre>
-      </Terminal>
-      <Tape class="tape-corner" />
-      <Tape class="tape-edge" />
-    </div>
-    <a slot="foot" class="demo-hint" href={project.demo}>
-      Cut the video yourself, in the browser
-    </a>
-  </ProjectHero>
-
-  <Band ground="body" labelledby="results-title">
-    <div class="container">
-      <SectionHeading id="results-title" class="h3" title="What it holds on to" />
-      <p class="section-lead">
-        VisDrone2019-MOT val, {spell(dev + heldOut)} sequences from a moving drone camera, scored
-        with TrackEval. Detections are ground truth plus seeded noise, so the table measures the
-        tracker rather than the detector. HOTA, higher is better.
-      </p>
-
+    <TableScroll
+      slot="figure"
+      class="hero-table"
+      label="HOTA by input"
+      fig={1}
+      caption="HOTA by input. The baseline is ByteTrack-style; OC-SORT is the reference."
+    >
       <table class="table">
-        <caption class="caption">
-          <span class="caption-title">HOTA by input</span>
-          <span class="caption-detail">baseline is ByteTrack-style; OC-SORT is the reference</span>
-        </caption>
         <thead>
           <tr>
             <th scope="col">input</th>
@@ -70,34 +47,48 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
         <tbody>
           {runs.map(run => <tr>
             <th scope="row">{run.input} <span class="detail">{run.detail}</span></th>
-            <td class="num">{run.baseline.toFixed(1)}</td>
-            <td class="num">{run.ocsort.toFixed(1)}</td>
-            <td class="num mine">{run.holdfast.toFixed(1)}</td>
+            <td class="num" data-label="baseline">{run.baseline.toFixed(1)}</td>
+            <td class="num" data-label="OC‑SORT">{run.ocsort.toFixed(1)}</td>
+            <td class="num mine" data-label="Holdfast">{run.holdfast.toFixed(1)}</td>
           </tr>)}
         </tbody>
       </table>
+    </TableScroll>
+  </ProjectHero>
 
-      <p class="section-lead">
-        Every decision was tuned on {spell(dev)} sequences. The other {spell(heldOut)} were held out
-        and scored once. This is not a claim that Holdfast is a better general-purpose tracker —
-        OC-SORT runs here without the camera-motion compensation its paper does not use, and most of
-        the gap is that.
-      </p>
-    </div>
-  </Band>
+  <SheetSection wide id="problem-title" title="The problem">
+    <p class="section-lead">
+      A tracker&rsquo;s job is to keep the same ID on the same object from frame to frame. On a
+      moving drone camera with a broken feed, a tracker that trusts the picture hands out a new ID
+      every time a frame drops, freezes or loses its detections.
+    </p>
+  </SheetSection>
 
-  <Band ground="paper" graph labelledby="ablation-title">
-    <div class="container">
-      <SectionHeading id="ablation-title" class="h3" title="What each piece is actually buying" />
-      <p class="section-lead">
-        HOTA lost when one piece is removed from the full tracker. Each helps where it should and
-        nowhere else — and the last row helps nowhere at all.
-      </p>
+  <SheetSection wide id="results-title" title="Results on VisDrone">
+    <p class="section-lead">
+      VisDrone2019-MOT val, {count(dev + heldOut)} sequences from a moving drone camera, scored with
+      TrackEval. Detections are ground truth plus seeded noise, so fig. 1 measures the tracker
+      rather than the detector. HOTA, higher is better.
+    </p>
 
+    <p class="section-lead">
+      Every decision was tuned on {count(dev)} sequences. The other {count(heldOut)} were held out
+      and scored once. That doesn’t make Holdfast a better general-purpose tracker. OC-SORT runs
+      here without camera-motion compensation, as in its paper, and most of the gap is that.
+    </p>
+  </SheetSection>
+
+  <SheetSection wide id="ablation-title" title="What each piece adds">
+    <p class="section-lead">
+      Each piece helps on the input it targets and nowhere else, except the last.
+    </p>
+
+    <TableScroll
+      label="HOTA lost per removed piece"
+      fig={2}
+      caption="HOTA lost when one piece is removed from the full tracker"
+    >
       <table class="table">
-        <caption class="caption">
-          <span class="caption-title">HOTA lost when removed</span>
-        </caption>
         <thead>
           <tr>
             <th scope="col">removed</th>
@@ -107,51 +98,38 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
         <tbody>
           {ablation.map(row => <tr>
             <th scope="row">{row.piece}</th>
-            <td class="num">{signed(row.clean)}</td>
-            <td class="num">{signed(row.blackout)}</td>
-            <td class="num">{signed(row.freeze)}</td>
-            <td class="num">{signed(row.heavy)}</td>
+            <td class="num" data-label={runs[0].input}>{signed(row.clean)}</td>
+            <td class="num" data-label={runs[1].input}>{signed(row.blackout)}</td>
+            <td class="num" data-label={runs[2].input}>{signed(row.freeze)}</td>
+            <td class="num" data-label={runs[3].input}>{signed(row.heavy)}</td>
           </tr>)}
         </tbody>
       </table>
+    </TableScroll>
 
-      <p class="section-lead">
-        The OC-SORT re-update is <strong>neutral on this data</strong>. It is kept because it is
-        cheap and has a unit test for the case it fixes, and it is reported as neutral rather than
-        quietly left in the list of things that help.
-      </p>
-      <p class="section-lead">
-        One decision went the other way. A Mahalanobis gate on the first matching stage is the
-        textbook move; measured, it cost about {spell(gateCost)} HOTA, so it came out. Same seed
-        gives byte-identical results, and macOS/Clang and Linux/GCC agree — the random distributions
-        are implemented by hand, because the ones in the standard library are not portable between
-        implementations.
-      </p>
-      <p class="section-lead">
-        The tracker itself is {trackerMs} ms a frame. End to end with a real detector it is{' '}
-        {fps.oneCore} fps on one core and {fps.twoCores} on two, which says the detector is the
-        thing to move to a GPU, not this.
-      </p>
-    </div>
-  </Band>
+    <p class="section-lead">
+      The OC-SORT re-update stays because it’s cheap and has a unit test for the case it fixes.
+    </p>
+    <p class="section-lead">
+      A Mahalanobis gate on the first matching stage is the textbook move. Measured, it cost about
+      {count(gateCost)} HOTA, so it came out. The same seed gives byte-identical results on
+      macOS/Clang and Linux/GCC. The random distributions are written by hand because the standard
+      library’s aren’t portable between implementations.
+    </p>
+    <p class="section-lead">
+      The tracker itself is {trackerMs} ms a frame. End to end with a real detector it is{' '}
+      {fps.oneCore} fps on 1 core and {fps.twoCores} on 2, so the detector is what should move to a
+      GPU.
+    </p>
+  </SheetSection>
 
   <ProjectWriting current="holdfast" />
   <NextProject current="holdfast" />
 </Base>
 
 <style>
-  .artifact {
-    position: relative;
-  }
-  
-  .muted {
-    color: var(--fg-secondary);
-  }
-  
-  .demo-hint {
-    color: var(--fg-secondary);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
+  :global(.table-figure.hero-table) {
+    margin-block-start: 0;
   }
   
   .section-lead {
@@ -162,56 +140,107 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
   
   .table {
     inline-size: 100%;
-    margin-block-start: var(--space-l);
     border-collapse: collapse;
     font-size: var(--size-small);
-  }
-  
-  .caption {
-    padding-block-end: var(--space-2xs);
-    text-align: start;
-  }
-  
-  .caption-title {
-    color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-  }
-  
-  .caption-detail {
-    margin-inline-start: var(--space-2xs);
-    color: var(--fg-secondary);
   }
   
   .table th,
   .table td {
     padding-block: var(--space-2xs);
+    padding-inline-start: var(--space-s);
     border-block-end: var(--rule-row) solid var(--rule-color);
     text-align: start;
     font-weight: 400;
   }
   
   .table thead th {
-    color: var(--fg-secondary);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
+    border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
   .table .num {
-    font-family: var(--font-mono);
     text-align: end;
+  }
+  
+  .table tbody .num {
+    font-variant-numeric: tabular-nums;
   }
   
   .table tbody th {
     color: var(--fg-body);
   }
   
-  .detail {
-    color: var(--fg-secondary);
+  .table th:first-child {
+    padding-inline-start: 0;
   }
   
-  .table .mine {
+  .detail {
+    display: block;
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  /* One weight for every score; full ink against the body grey picks out Holdfast's column. */
+  .table tbody td {
+    color: var(--fg-body);
+  }
+  
+  .table tbody .mine {
     color: var(--fg);
-    font-weight: 700;
+  }
+  
+  /* Narrow screens: one block per row, the row's name on top and every column under it as a label and its value, so no column is off-screen. The header row stays for screen readers. */
+  @container table (width < 30rem) {
+    .table,
+    .table tbody,
+    .table th,
+    .table td {
+      display: block;
+    }
+  
+    .table thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  
+    .table tbody tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(3.75rem, 1fr));
+      gap: var(--space-2xs);
+      padding-block: var(--space-s);
+      border-block-start: var(--rule-row) solid var(--rule-color);
+    }
+  
+    .table tbody th,
+    .table tbody td {
+      padding: 0;
+      border: 0;
+    }
+  
+    .table tbody th {
+      grid-column: 1 / -1;
+    }
+  
+    .table tbody td {
+      text-align: start;
+    }
+  
+    .table td::before {
+      content: attr(data-label) / '';
+      display: block;
+      color: var(--fg-caption);
+      font-family: var(--font-body);
+      font-size: var(--size-label);
+      font-weight: 400;
+      letter-spacing: var(--tracking-label);
+    }
+  
+    .table tbody tr:last-child {
+      border-block-end: var(--rule-row) solid var(--rule-color);
+    }
   }
 </style>

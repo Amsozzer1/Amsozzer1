@@ -1,6 +1,6 @@
 export const colors = {
   groundPaper: '#F4F3EF',
-  groundGrid: '#E6E4DE',
+  groundGrid: '#E4E2DC',
   groundBody: '#E9E7E1',
   groundStone: '#DDDAD2',
   groundInk: '#0A0A0A',
@@ -22,14 +22,6 @@ export const colors = {
   methodDelete: '#A33A22',
   errorOnInk: '#E06A4E',
   tape: 'rgb(226 161 0 / 62%)',
-  tapeEdgeLight: 'rgb(255 214 110 / 55%)',
-  tapeEdgeDark: 'rgb(140 100 0 / 35%)',
-  shadowImpact: 'rgb(10 10 10 / 20%)',
-  tackRim: '#A87700',
-  tackHighlight: '#FFD66E',
-  tackRecess: '#B98600',
-  tackPin: '#8C6400',
-  shadowTack: 'rgb(10 10 10 / 28%)',
 } as const;
 
 export const fonts = {
@@ -43,27 +35,35 @@ export const fonts = {
 // Font sizes scale linearly from the 390px phone board to the 1440px desktop board.
 export const fontSizes = {
   display: { min: 40, max: 72 },
-  displayProject: { min: 62, max: 108 },
-  h2: { min: 32, max: 52 },
-  h3: { min: 24, max: 36 },
-  h4: { min: 20, max: 24 },
+  // The home headline; every other page's h1 shares the smaller h1 size.
+  displayHome: { min: 44, max: 100 },
+  h1: { min: 34, max: 64 },
+  // One heading ladder for the whole site: h2 for every section title, h3 a step below it, and h4 at the lead size.
+  h2: { min: 24, max: 36 },
+  h3: { min: 21, max: 28 },
   lead: { min: 19, max: 22 },
   body: { min: 16.5, max: 18 },
   small: { min: 15, max: 16 },
   mono: { min: 12.5, max: 13 },
   monoSmall: { min: 12, max: 12 },
   link: { min: 13, max: 13.5 },
+  label: { min: 14, max: 14.5 },
   code: { min: 12, max: 13.5 },
   note: { min: 14.5, max: 16 },
-  stamp: { min: 12, max: 16 },
+  blockLabel: { min: 11.5, max: 12 },
+  callout: { min: 11.5, max: 12 },
 } as const;
 
 export const tracking = {
+  displayHome: '-0.022em',
   display: '-0.0189em',
-  h2: '-0.0147em',
-  h3: '-0.0126em',
+  h2: '-0.0126em',
+  h3: '-0.0105em',
   h4: '-0.0084em',
   wordmark: '-0.005em',
+  small: '0.006em',
+  label: '0.012em',
+  caps: '0.06em',
 } as const;
 
 export const leading = {
@@ -92,19 +92,20 @@ export const layout = {
   gutter: { min: 24, max: 64 },
   contentMax: '92rem',
   proseMax: '40rem',
+  // The header is a fixed height so a hero can fill exactly what is left of the first screen.
   headerHeight: '5.25rem',
+  headerHeightPhone: '6.5rem',
   heroMax: '50.125rem',
   amberBand: '0.875rem',
   targetMin: '2.75rem',
   graphCell: '1.75rem',
-  markTapeWidth: '9.25rem',
-  markTapeHeight: '2.0625rem',
-  markTapeWidthCompact: '6.5rem',
-  markTapeHeightCompact: '1.625rem',
-  markTack: '1.625rem',
-  markTackCompact: '1.5rem',
   markCrop: '0.9375rem',
   markCropInset: '1.625rem',
+  markCropGap: '0.375rem',
+  dimTick: '0.5rem',
+  stationDot: '0.4375rem',
+  leader: '2rem',
+  callout: '1.6em',
   footnoteMax: '22rem',
 } as const;
 
@@ -112,8 +113,6 @@ export const rules = {
   major: '3px',
   figure: '2px',
   row: '1px',
-  stamp: '2.5px',
-  scribble: '2.2px',
   majorHighContrast: '4px',
   figureHighContrast: '3px',
   rowHighContrast: '2px',

@@ -1,3 +1,14 @@
+/* The header's height at each layout, so a hero can take exactly the rest of the first screen. */
+:root {
+  --header-block: var(--layout-header-height-phone);
+}
+
+@media (width >= 64rem) {
+  :root {
+    --header-block: var(--layout-header-height);
+  }
+}
+
 .container {
   inline-size: 100%;
   max-inline-size: calc(var(--layout-content-max) + 2 * var(--layout-gutter));
@@ -9,27 +20,82 @@
 .band {
   position: relative;
   padding-block: max(var(--space-xl), var(--layout-gutter));
+  background-color: var(--color-ground-paper);
   overflow-x: clip;
 }
 
-.band-paper {
-  background-color: var(--color-ground-paper);
-}
-
-.band-body {
-  background-color: var(--color-ground-body);
-}
-
-.band-stone {
-  background-color: var(--color-ground-stone);
-}
-
+/* One paper ground for the whole site. The old body, stone and ink grounds stay as names so pages still compile, and each one now reads as paper with the ink colours reset. */
+.band-body,
+.band-stone,
 .band-ink {
-  background-color: var(--color-ground-ink);
+  --fg: var(--color-text);
+  --fg-body: var(--color-text-body);
+  --fg-secondary: var(--color-text-secondary);
+  --fg-caption: var(--color-text-caption);
+  --fg-label: var(--color-text-caption);
+  --rule-color: var(--color-rule-light);
+  --focus-ring-color: var(--color-text);
+  --focus-halo-color: var(--color-amber);
+
+  color: var(--fg-body);
+  color-scheme: light;
 }
 
+/* Every section on every page opens the same way: the same space above it, a 2px ink rule, its h2 in the label column and the work in the body column. A post's Markdown is cut into the same sections at build time. */
+.sheet-section {
+  position: relative;
+  padding-block-start: var(--space-2xl);
+  overflow-x: clip;
+}
+
+.section-row {
+  display: grid;
+  row-gap: var(--space-m);
+  padding-block-start: var(--space-s);
+  border-block-start: var(--rule-figure) solid var(--color-rule-ink);
+}
+
+.section-head {
+  display: grid;
+  row-gap: var(--space-2xs);
+  align-content: start;
+}
+
+.section-body {
+  container: section / inline-size;
+  min-inline-size: 0;
+  max-inline-size: var(--layout-prose-max);
+}
+
+.section-body.wide {
+  max-inline-size: none;
+}
+
+/* Scoped to the section so it outranks a component's own spacing on its first and last blocks. */
+.sheet-section .section-body > :first-child {
+  margin-block-start: 0;
+}
+
+.sheet-section .section-body > :last-child {
+  margin-block-end: 0;
+}
+
+/* Rows inside a section are split by hairlines, never by a second heavy rule. */
+.section-item + .section-item {
+  margin-block-start: var(--space-l);
+  padding-block-start: var(--space-l);
+  border-block-start: var(--rule-row) solid var(--rule-color);
+}
+
+@media (width >= 64rem) {
+  .section-row {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
+    column-gap: var(--space-2xl);
+  }
+}
+
+/* Graph paper sits behind a drawing and nowhere else: a hero with no figure stays plain paper. Hard stops make ruled lines, not a gradient, and the grid starts on the content edge so its lines fall where the type aligns. */
 .graph-paper {
-  background-color: var(--color-ground-paper);
   background-image:
     repeating-linear-gradient(
       to right,
@@ -41,6 +107,7 @@
       var(--color-ground-grid) 0 var(--rule-row),
       transparent var(--rule-row) var(--layout-graph-cell)
     );
+  background-position: max(var(--layout-gutter), (100% - var(--layout-content-max)) / 2) 0;
 }
 
 .mark-overlay {
@@ -50,6 +117,11 @@
 }
 
 @media (forced-colors: active) {
+  /* Forced colours paint the ground in one system colour, so ruled lines drawn as background images would only add noise. */
+  .graph-paper {
+    background-image: none;
+  }
+
   .mark-overlay {
     display: none;
   }

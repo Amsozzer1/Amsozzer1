@@ -4,9 +4,9 @@ export const site = {
   givenName: 'Ahmed',
   familyName: 'Sozzer',
   alternateNames: ['Ahmed M. Sozzer', 'amsozzer'],
-  jobTitle: 'Full Stack Engineer',
+  jobTitle: 'Full-Stack Engineer',
   description:
-    'Full-stack engineer at FYCLabs, a studio that builds products for startups. I work directly with founders and the people using what we ship, find the step someone is still doing by hand, and build whatever removes it.',
+    'Full-stack engineer at Ontic in Austin. AI agents write a lot of my code, and I build the checks that catch where it breaks before it reaches production.',
   email: 'ahmed@amsozzer.com',
   location: {
     city: 'Austin',
@@ -15,17 +15,19 @@ export const site = {
     label: 'austin, tx',
   },
   availability: {
-    open: true,
+    open: false,
     label: 'Looking for full-stack, product or forward-deployed roles at startups',
     // The footer says where he is and that he will move, rather than a start date that
     // goes stale the moment it passes.
     relocation: 'open to relocating',
   },
   employer: {
-    name: 'FYCLabs',
+    name: 'Ontic',
   },
   school: {
     name: 'University of Illinois Urbana-Champaign',
+    short: 'UIUC',
+    field: 'CS',
     url: 'https://illinois.edu',
     wikidata: 'https://www.wikidata.org/wiki/Q457281',
   },
@@ -42,7 +44,14 @@ export const site = {
   locale: 'en_US',
   resumePdf: '/resume.pdf',
   analyticsToken: '4604d8b7c03d4752b27d5baed3752359',
+  // The core of resume.json's skills, in the words a recruiter searches for.
+  stack: ['TypeScript', 'React', 'Next.js', 'React Native', 'Node.js', 'PostgreSQL', 'GCP'],
   knowsAbout: [
+    'AI coding agents',
+    'Claude Code',
+    'Agent evaluation',
+    'Supabase row level security',
+    'Firestore security rules',
     'TypeScript',
     'React',
     'React Native',

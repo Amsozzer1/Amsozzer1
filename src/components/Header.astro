@@ -1,6 +1,7 @@
 ---
 import Nav from '@src/components/Nav.astro';
 import Wordmark from '@src/components/Wordmark.astro';
+import CropMarks from '@src/components/marks/CropMarks.astro';
 
 interface Props {
   path: string;
@@ -10,6 +11,7 @@ const { path } = Astro.props;
 ---
 
 <header class="site-header">
+  <CropMarks />
   <div class="container bar">
     <Wordmark class="mark" />
     <Nav class="nav" path={path} />
@@ -17,22 +19,23 @@ const { path } = Astro.props;
 </header>
 
 <style>
+  /* A fixed height at each layout: the hero below fills exactly what is left of the first screen. */
   .site-header {
     position: relative;
+    block-size: var(--header-block);
     background: var(--color-ground-paper);
   }
   
-  /* Phone: wordmark and availability share a row; the bar itself spans the full width. */
+  /* Phone: the wordmark gets its own row and the nav runs full width under a rule. */
   .bar {
-    max-inline-size: none;
     display: grid;
     grid-template-areas:
-      'mark status'
-      'nav nav';
-    grid-template-columns: 1fr auto;
+      'mark'
+      'nav';
+    grid-template-rows: minmax(0, 1fr) auto;
     column-gap: var(--space-s);
     align-items: center;
-    padding-block-start: var(--space-2xs);
+    block-size: 100%;
   }
   
   .mark {
@@ -45,52 +48,18 @@ const { path } = Astro.props;
     border-block-start: var(--rule-row) solid var(--color-rule-light);
   }
   
-  .status {
-    grid-area: status;
-    text-align: end;
-  }
-  
-  /* Desktop: one 84px row on a shared baseline, crop marks in the top corners. */
+  /* Desktop: one row on a shared baseline, the nav ending on the content column's right edge. */
   @media (width >= 64rem) {
     .bar {
-      grid-template-areas: 'mark nav status';
-      grid-template-columns: auto auto auto;
-      place-content: end space-between;
+      grid-template: 'mark nav' / auto 1fr;
+      align-content: end;
       align-items: baseline;
-      min-block-size: var(--layout-header-height);
       padding-block: 0 var(--space-3xs);
     }
   
     .nav {
+      justify-self: end;
       border-block-start: 0;
-    }
-  
-    .site-header::before,
-    .site-header::after {
-      content: '';
-      position: absolute;
-      inset-block-start: var(--space-m);
-      inline-size: var(--space-s);
-      block-size: var(--space-s);
-      border-block-start: var(--rule-row) solid var(--color-crop);
-      pointer-events: none;
-    }
-  
-    .site-header::before {
-      inset-inline-start: var(--space-m);
-      border-inline-start: var(--rule-row) solid var(--color-crop);
-    }
-  
-    .site-header::after {
-      inset-inline-end: var(--space-m);
-      border-inline-end: var(--rule-row) solid var(--color-crop);
-    }
-  }
-  
-  @media (forced-colors: active) {
-    .site-header::before,
-    .site-header::after {
-      display: none;
     }
   }
 </style>

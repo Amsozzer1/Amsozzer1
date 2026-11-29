@@ -1,17 +1,16 @@
 ---
 import { swapSteps } from '@src/components/demos/AmsxSwap/_helpers/amsxSwap.consts';
-import Band from '@src/components/Band.astro';
-import Tape from '@src/components/marks/Tape.astro';
 import {
   capitalize,
+  count,
   projectBySlug,
-  spell,
 } from '@src/components/projects/_helpers/projects.functions';
+import Callout from '@src/components/projects/Callout.astro';
+import FigLabel from '@src/components/projects/FigLabel.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import ProjectWriting from '@src/components/projects/ProjectWriting.astro';
-import SectionHeading from '@src/components/SectionHeading.astro';
-import Terminal from '@src/components/Terminal.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
@@ -24,364 +23,199 @@ const specs = [
   { label: 'control', value: 'MQTT over TLS, on the local network' },
   { label: 'file transfer', value: 'FTPS, on the local network' },
   { label: 'dashboard', value: 'Next.js: live printer state, job intake, and the swap prompt' },
-  { label: 'plan source', value: 'the sliced .3mf, parsed server-side' },
-  { label: 'spool module', value: 'an interface — human today' },
-  { label: 'next', value: `stepper, ${stepperDriver} over ESP32` },
+  { label: 'spool motors', value: `stepper, ${stepperDriver} over ESP32, not mounted yet` },
 ];
-
-const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
 ---
 
 <Base page="project" seo={routeSeo('/projects/ams-x')}>
   <ProjectHero
     project={project}
-    lead="An open modular filament system, driven over MQTT."
-    intro={`Bambu’s own AMS holds ${stockSpools} slots, ${hubSlots} with the hub, and every slot is Bambu hardware. Past that, a material change means a person at the printer. Bambu doesn’t document the local protocol. Community notes cover part of it, and I confirmed the rest on my own A1 mini and P1S.`}
+    ink="An open filament system, driven over the printer’s own MQTT."
+    intro={`A Bambu printer reports its state and takes commands over MQTT, a small messaging protocol, on the local network. Bambu doesn’t document it. Community notes cover part of it, and I confirmed the rest on my own A1 mini and P1S.`}
   >
-    <div slot="figure" class="artifact">
-      <Terminal
-        class="swap-panel"
-        title="one swap, end to end"
-        meta={`${spell(states.length)} states, each confirmed`}
-      >
-        {/* @TODO: numbers pass - print each state's duration here once a full swap has been filmed and timed */}
-        <ol class="swap-list">
-          {swapSteps.map((step, position) => <li class="swap-row">
-            <span class="swap-index">{stepNumber(position)}</span>
-            <span class="swap-key">{step.key}</span>
-            <span class="swap-actor">{step.actor}</span>
-          </li>)}
-        </ol>
-        <p class="swap-caption">
-          the printer already knows how to pause for a filament change. these are the steps
-          something has to drive while it waits.
-        </p>
-      </Terminal>
-      <Tape class="tape-corner" />
-    </div>
+    <figure slot="figure" class="sequence">
+      <figcaption class="sequence-caption">
+        <FigLabel n={1}
+          >One swap, in order. It starts again at 1 on the plan’s next material change.</FigLabel
+        >
+      </figcaption>
+      <ol class="steps">
+        {swapSteps.map((step, position) => <li class="step">
+          <Callout n={position + 1} label={`Step ${position + 1}: `} />
+          <code class="step-key">{step.key}</code>
+          <span class="step-actor">{step.actor}</span>
+        </li>)}
+      </ol>
+    </figure>
   </ProjectHero>
 
-  <Band ground="body" labelledby="slots-title">
-    <div class="container two-up">
-      <div>
-        <SectionHeading
-          id="slots-title"
-          class="h3"
-          title="More slots is a hardware answer to a software problem."
-        />
+  <SheetSection wide id="problem-title" title="The problem">
+    <p class="section-lead">
+      Bambu&rsquo;s own AMS holds {stockSpools} slots, {hubSlots} with its hub. Past that, every
+      material change means a person standing at the printer.
+    </p>
+    <p class="section-lead">
+      The printer already pauses and resumes at each material change. All it needed was something to
+      do the swap.
+    </p>
+  </SheetSection>
+
+  <SheetSection wide id="built-title" title="What I built">
+    <p class="section-lead">
+      AMS-X is a server that reads the sliced job, knows which layer needs which material, and
+      drives the printer&rsquo;s own change routine instead of writing gcode for the hotend (gcode
+      is the list of moves a printer runs, line by line). It takes
+      <var class="count-variable">{spools}</var> spools, with one module per spool planned.
+    </p>
+    <dl class="specs">
+      {specs.map(spec => <div class="spec">
+        <dt class="kicker">{capitalize(spec.label)}</dt>
+        <dd class="spec-value">{spec.value}</dd>
+      </div>)}
+    </dl>
+  </SheetSection>
+
+  <SheetSection wide id="how-title" title="How it works">
+    <p class="section-lead">
+      One swap is the {count(states.length)} states in fig. 1. The server sends one message at a
+      time and moves on only when the machine&rsquo;s own report says that state&rsquo;s guard
+      holds, never because time has passed.
+    </p>
+    <p class="section-lead">
+      The timers are in the module firmware. Each leg of a filament move has its own timeout, so a
+      stuck move fails with a cause. Until the firmware reads the module&rsquo;s sensor, the first
+      leg of a load is only a timer.
+    </p>
+    {/* @TODO: numbers pass - print each state's duration here once a full swap has been filmed and timed */}
+    {/* @TODO: film a swap cycle and put the player back */}
+    <p class="footage">A filmed swap, timed state by state, is coming.</p>
+  </SheetSection>
+
+  <SheetSection wide id="result-title" title="The result">
+    <div class="where">
+      <div class="section-item">
+        <h3 class="h4">Running</h3>
         <p class="section-lead">
-          A model with six materials doesn’t need a bigger changer. It needs something to sit at the
-          printer and swap spools on cue. The machine already knows how to pause for a filament
-          change and resume afterwards — what it doesn’t have is anyone to talk to.
+          The protocol half: everything on this page above the spool module.
         </p>
+      </div>
+      <div class="section-item">
+        <h3 class="h4">On the bench</h3>
         <p class="section-lead">
-          AMS-X is that someone: a server that reads the sliced job, knows exactly which layer needs
-          which material, and drives the printer’s own change routine rather than writing gcode for
-          the hotend.
+          The spool module. {count(benchMotors)} motors turning on a desk, with the drive and guide
+          parts being printed now. Until they&rsquo;re mounted, a human does the swap step through
+          the same interface, so nothing above it changes when they go on. Loading works on the
+          bench. Unloading doesn&rsquo;t yet.
         </p>
       </div>
-
-      <dl class="counts">
-        <div class="count">
-          <dt class="count-label">stock</dt>
-          <dd class="count-value">
-            <span class="count-figure">{stockSpools}</span>
-            slots, {hubSlots} with the hub, all Bambu hardware. Past that, somebody swaps spools by
-            hand.
-          </dd>
-        </div>
-        <div class="count">
-          <dt class="count-label">{project.name}</dt>
-          <dd class="count-value">
-            <span class="count-figure filled">{spools}</span>
-            spools. Bolt on another module and the server drives the swap, one module per spool.
-          </dd>
-        </div>
-      </dl>
     </div>
-
-    <div class="container">
-      <dl class="specs">
-        {specs.map(spec => <div class="spec">
-          <dt class="spec-label">{spec.label}</dt>
-          <dd class="spec-value">{spec.value}</dd>
-        </div>)}
-      </dl>
-    </div>
-  </Band>
-
-  <Band ground="paper" graph labelledby="swap-title">
-    <div class="container">
-      <SectionHeading
-        id="swap-title"
-        kicker={`one swap, ${spell(states.length)} states`}
-        title="Each step waits to be confirmed."
-      />
-      <p class="section-lead">
-        The server sends one message at a time and watches the machine’s own reports until the guard
-        for that state holds. Nothing runs on a timer.
-      </p>
-      {/* @TODO: film a swap cycle and put the player back */}
-      <div class="footage-frame on-ink">
-        <ol class="footage-strip">
-          {states.map(state => <li class="footage-state">{state}</li>)}
-        </ol>
-      </div>
-    </div>
-  </Band>
-
-  <Band ground="body" labelledby="where-title">
-    <div class="container two-up">
-      <SectionHeading id="where-title" class="h3" title="Where it is" />
-      <div class="where">
-        <div class="where-block">
-          <h3 class="where-label running">running</h3>
-          <p class="section-lead">
-            The protocol half. The server parses the sliced job, talks to the printer over its own
-            MQTT channel, drives pause and resume, and confirms every step against the machine’s
-            report before the next one. Bambu doesn’t document these commands. I confirmed each one
-            against my A1 mini and P1S.
-          </p>
-        </div>
-        <div class="where-block">
-          <h3 class="where-label bench">on the bench</h3>
-          <p class="section-lead">
-            The spool module. {capitalize(spell(benchMotors))} motors turning on a desk, with the
-            drive and guide parts being printed now. The swap step is a human implementing the same
-            interface until they go on — nothing above that line changes when they do. Loading works
-            on the bench. Unloading doesn’t yet.
-          </p>
-        </div>
-      </div>
-    </div>
-  </Band>
+  </SheetSection>
 
   <ProjectWriting current="ams-x" />
   <NextProject current="ams-x" />
 </Base>
 
 <style>
-  .artifact {
-    position: relative;
-  }
-  
-  .swap-list {
-    display: grid;
-    gap: var(--space-s);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  
-  .swap-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs) var(--space-s);
-    align-items: baseline;
-  }
-  
-  .swap-index {
-    color: var(--fg-caption);
-    font-size: var(--size-mono-small);
-  }
-  
-  .swap-key {
-    flex-grow: 1;
-    color: var(--fg);
-  }
-  
-  .swap-actor {
-    color: var(--fg-caption);
-    font-size: var(--size-mono-small);
-  }
-  
-  .swap-caption {
-    margin-block-start: var(--space-m);
-    padding-block-start: var(--space-s);
-    border-block-start: var(--rule-row) solid var(--rule-color);
-    color: var(--fg-caption);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
-  }
-  
-  .tape-corner {
-    inset-block-start: var(--space-xs);
-    inset-inline-start: calc(var(--space-xl) * -1);
-  }
-  
   .section-lead {
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-m);
     color: var(--fg-body);
   }
   
-  .two-up {
-    display: grid;
-    gap: var(--space-l);
-    align-items: start;
-  }
-  
-  .counts {
-    margin: 0;
-    border-block-start: var(--rule-figure) solid var(--color-text);
-  }
-  
-  .count {
-    display: grid;
-    gap: var(--space-2xs);
-    padding-block: var(--space-m);
-    border-block-end: var(--rule-row) solid var(--color-rule-light);
-  }
-  
-  .count:last-child {
-    border-block-end: 0;
-  }
-  
-  .count-label {
-    color: var(--color-text-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
-  }
-  
-  .count-value {
-    margin: 0;
-    color: var(--color-text-body);
-  }
-  
-  /* Black on an amber fill: amber text on paper would not pass. */
-  .count-figure {
-    margin-inline-end: var(--space-2xs);
-    color: var(--color-text);
-    font-family: var(--font-display);
-    font-size: var(--size-h2);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: var(--tracking-display);
-  }
-  
-  .count-figure.filled {
-    padding-inline: var(--space-xs);
-    background-color: var(--color-amber);
+  /* n is a variable, so it is set the way algebra sets one: italic, at the sentence's own weight. Uncut Sans ships no italic, so this one letter is allowed a slanted roman. */
+  .count-variable {
+    font-style: italic;
+    font-synthesis: style;
   }
   
   .specs {
     display: grid;
-    margin-block-start: var(--space-xl);
-    border-block-start: var(--rule-major) solid var(--color-text);
+    max-inline-size: var(--layout-prose-max);
+    margin-block: var(--space-l) 0;
+    border-block-end: var(--rule-row) solid var(--rule-color);
   }
   
   .spec {
     display: grid;
-    gap: var(--space-3xs);
+    gap: var(--space-2xs);
     padding-block: var(--space-s);
-    border-block-end: var(--rule-row) solid var(--color-rule-light);
-  }
-  
-  .spec-label {
-    color: var(--color-text-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
   .spec-value {
     margin: 0;
-    color: var(--color-text);
+    color: var(--fg-body);
     font-size: var(--size-small);
   }
   
-  .footage-frame {
-    position: relative;
-    display: flex;
-    margin-block-start: var(--space-2xl);
-    max-inline-size: calc(var(--layout-prose-max) * 1.5);
-    aspect-ratio: 16 / 9;
-    align-items: flex-end;
-    background-color: var(--color-ground-ink);
+  .sequence {
+    max-inline-size: var(--layout-prose-max);
+    margin: 0;
   }
   
-  .footage-strip {
-    display: flex;
-    inline-size: 100%;
+  /* The caption's hairline already opens the figure, so the first step draws no rule of its own. */
+  .steps {
     margin: 0;
     padding: 0;
-    border-block-start: var(--rule-row) solid var(--rule-color);
+    border-block-end: var(--rule-row) solid var(--rule-color);
     list-style: none;
   }
   
-  .footage-state {
-    flex: 1 1 0;
-    padding: var(--space-2xs) var(--space-xs);
-    border-inline-start: var(--rule-row) solid var(--rule-color);
-    color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono-small);
-    line-height: var(--leading-mono);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  
-  .footage-state:first-child {
-    border-inline-start: 0;
-  }
-  
-  .where {
+  .step {
+    position: relative;
     display: grid;
-    gap: var(--space-l);
+    grid-template-columns: var(--space-m) minmax(0, 1fr) auto;
+    gap: var(--space-s);
+    align-items: center;
+    padding-block: var(--space-xs);
+    border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
-  .where-label {
-    padding-block-end: var(--space-xs);
-    color: var(--color-text-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    font-weight: 400;
-    line-height: var(--leading-mono);
-    letter-spacing: normal;
+  /* One thin line threads the balloons in order, the way a drawing shows a sequence; it starts at the first and stops at the last. */
+  .step::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--space-m) / 2);
+    border-inline-start: var(--rule-row) solid var(--color-text);
   }
   
-  .where-label.running {
-    border-block-end: var(--rule-figure) solid var(--color-amber);
+  .step:first-child {
+    border-block-start: 0;
   }
   
-  .where-label.bench {
-    border-block-end: var(--rule-figure) solid var(--color-text);
+  .step:first-child::before {
+    inset-block-start: 50%;
   }
   
-  @media (width >= 48rem) {
-    .specs {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--space-2xl);
-    }
-  
-    .spec {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-      gap: var(--space-m);
-      align-items: baseline;
-    }
-  
-    .where {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-2xl);
-    }
+  .step:last-child::before {
+    inset-block-end: 50%;
   }
   
-  @media (width >= 64rem) {
-    .two-up {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      column-gap: var(--space-2xl);
-    }
+  .step :global(.callout) {
+    position: relative;
+    background-color: var(--color-ground-paper);
+  }
   
-    .count {
-      display: flex;
-      gap: var(--space-l);
-      align-items: baseline;
-    }
+  .step-key {
+    color: var(--fg);
+    font-size: var(--size-code);
+  }
   
-    .count-label {
-      flex-shrink: 0;
-      inline-size: var(--space-3xl);
-    }
+  .step-actor {
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+    text-align: end;
+  }
+  
+  .footage {
+    margin-block-start: var(--space-m);
+    color: var(--fg-caption);
+    font-size: var(--size-small);
+  }
+  
+  .where h3 + .section-lead {
+    margin-block-start: var(--space-2xs);
   }
 </style>

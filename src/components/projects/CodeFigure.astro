@@ -1,0 +1,87 @@
+---
+interface Props {
+  title: string;
+  meta?: string;
+  note?: string;
+  // A file name or a command is machine text and gets the mono face; a plain label does not.
+  code?: boolean;
+  class?: string;
+}
+
+const { title, meta, note, code = false, class: className, ...rest } = Astro.props;
+// Aligned code scrolls sideways instead of wrapping, and a region that scrolls has to take focus
+// or a keyboard can never reach its cut-off end.
+const scrollFocus = 0;
+---
+
+<figure class:list={['code-figure', className]} {...rest}>
+  <figcaption class="bar">
+    {code ? <code class="title" translate="no">{title}</code> : <span class="title">{title}</span>}
+    {meta && <span class="meta">{meta}</span>}
+  </figcaption>
+  <section class="body" translate="no" aria-label={title} tabindex={scrollFocus}>
+    <slot />
+  </section>
+  {note && <p class="note">{note}</p>}
+</figure>
+
+<style>
+  .code-figure {
+    margin: 0;
+  }
+  
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-s);
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block: var(--space-xs);
+    border-block: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-caption);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+    line-height: var(--leading-tight);
+  }
+  
+  .title {
+    color: var(--fg);
+  }
+  
+  code.title {
+    font-size: var(--size-mono);
+  }
+  
+  .body {
+    padding-block-start: var(--space-s);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: var(--size-code);
+    line-height: var(--leading-code);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  
+  /* Columns lined up with spaces only mean something unwrapped, so a long line scrolls at 320px. */
+  .body :global(pre) {
+    inline-size: max-content;
+    min-inline-size: 100%;
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+    white-space: pre;
+  }
+  
+  .body :global(.muted) {
+    color: var(--fg-caption);
+  }
+  
+  .note {
+    max-inline-size: var(--layout-prose-max);
+    margin-block-start: var(--space-s);
+    padding-block-start: var(--space-s);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
+  }
+</style>

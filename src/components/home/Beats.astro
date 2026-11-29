@@ -1,0 +1,63 @@
+---
+import { beatLabels, type Beats } from '@src/components/home/_helpers/receipts.consts';
+
+interface Props {
+  beats: Beats;
+  // A feature tells its beats at body size in body ink; a production entry steps down to small grey.
+  size?: 'feature' | 'entry';
+}
+
+const { beats, size = 'feature' } = Astro.props;
+const order = ['problem', 'did', 'result'] as const;
+---
+
+<dl class:list={['beats', `tier-${size}`]}>
+  {order.map(key => <div class="beat">
+    <dt class="kicker beat-label">{beatLabels[key]}</dt>
+    <dd class="beat-text">{beats[key]}</dd>
+  </div>)}
+</dl>
+
+<style>
+  /* No boxes: the beats are told apart by space and by their small labels, which sit above each beat on a phone and hang in their own column once the page has two. */
+  .beats {
+    display: grid;
+    margin: 0;
+  }
+  
+  .tier-feature {
+    row-gap: var(--space-m);
+  }
+  
+  .tier-entry {
+    row-gap: var(--space-s);
+  }
+  
+  .beat {
+    display: grid;
+    row-gap: var(--space-3xs);
+  }
+  
+  .beat-text {
+    max-inline-size: var(--layout-prose-max);
+    margin: 0;
+    text-wrap: pretty;
+  }
+  
+  .tier-feature .beat-text {
+    color: var(--fg-body);
+  }
+  
+  .tier-entry .beat-text {
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
+  }
+  
+  @media (width >= 64rem) {
+    .beat {
+      grid-template-columns: var(--beat-label) minmax(0, 1fr);
+      column-gap: var(--beat-gap);
+      align-items: baseline;
+    }
+  }
+</style>

@@ -10,15 +10,17 @@ interface NavItem {
   label: string;
   href: string;
   section?: string;
+  wide?: boolean;
 }
 
 const { path, class: className, ...attrs } = Astro.props;
 
 const items: NavItem[] = [
-  { label: 'projects', href: '/#projects', section: '/projects' },
-  { label: 'writing', href: '/writing', section: '/writing' },
-  { label: 'experience', href: '/experience', section: '/experience' },
-  { label: 'contact', href: `mailto:${site.email}` },
+  { label: 'Projects', href: '/#projects', section: '/projects' },
+  { label: 'Writing', href: '/writing', section: '/writing' },
+  { label: 'Experience', href: '/experience', section: '/experience' },
+  // The footer's contact section, not a bare mailto: a link should not open a mail client unannounced.
+  { label: 'Contact', href: '#contact', wide: true },
 ];
 
 // 'page' marks the exact page; 'true' marks the section a deeper page (a post, a project) belongs to.
@@ -31,7 +33,7 @@ const current = ({ href, section }: NavItem) => {
 
 <nav class={className} aria-label="Primary" {...attrs}>
   <ul class="list">
-    {items.map(item => <li>
+    {items.map(item => <li class:list={{ wide: item.wide }}>
       <a class="link" href={item.href} aria-current={current(item)}>
         {item.label}
       </a>
@@ -43,7 +45,7 @@ const current = ({ href, section }: NavItem) => {
         download="ahmed-sozzer-resume.pdf"
         aria-label="Résumé (PDF)"
       >
-        resume <span aria-hidden="true">↓</span>
+        Résumé (PDF) <span class="glyph" aria-hidden="true">↓</span>
       </a>
     </li>
   </ul>
@@ -52,22 +54,26 @@ const current = ({ href, section }: NavItem) => {
 <style>
   .list {
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
-    column-gap: var(--space-3xs);
+    column-gap: var(--space-2xs);
     margin: 0;
     padding: 0;
     list-style: none;
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+  }
+  
+  /* Five links with 44px targets need about 400px, so on narrower phones contact (it only points at the footer) gives up its slot. */
+  .wide {
+    display: none;
   }
   
   .link {
-    position: relative;
-    isolation: isolate;
-    display: block;
-    padding-block: var(--space-xs);
+    display: flex;
+    gap: 0.5ch;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
     color: var(--color-text-secondary);
     text-decoration: none;
     white-space: nowrap;
@@ -76,27 +82,41 @@ const current = ({ href, section }: NavItem) => {
   .link:hover {
     color: var(--color-text);
     text-decoration-line: underline;
+    text-underline-offset: 0.35em;
   }
   
-  /* The weight carries the state on its own; the amber bar is the canvas look and drops out in forced colors. */
+  /* Weight and a heavier underline mark where you are; neither depends on color. */
   .link[aria-current] {
     color: var(--color-text);
-    font-weight: 700;
+    font-weight: 600;
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--rule-figure);
+    text-underline-offset: 0.35em;
   }
   
-  .link[aria-current]::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset-inline: calc(var(--rule-major) * -1);
-    inset-block-end: var(--space-xs);
-    block-size: calc(var(--rule-major) * 2);
-    background: var(--color-amber);
-  }
-  
-  /* No amber bar: that bar means "you are here", and the PDF is never where you are. */
   .resume {
     color: var(--color-text);
+  }
+  
+  /* On the narrowest phones the download arrow gives way so the four links still fit; the words already say PDF. */
+  .glyph {
+    display: none;
+  }
+  
+  @media (width >= 24rem) {
+    .list {
+      column-gap: var(--space-xs);
+    }
+  
+    .glyph {
+      display: inline;
+    }
+  }
+  
+  @media (width >= 26rem) {
+    .wide {
+      display: list-item;
+    }
   }
   
   @media (width >= 64rem) {

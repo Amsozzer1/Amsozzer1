@@ -1,6 +1,7 @@
 ---
 interface Props {
   ground: 'paper' | 'body' | 'stone' | 'ink';
+  // Graph paper sits behind a drawing, so only a hero that holds a figure turns it on.
   graph?: boolean;
   id?: string;
   labelledby?: string;
@@ -13,12 +14,7 @@ const { ground, graph = false, id, labelledby, class: className, ...rest } = Ast
 <section
   id={id}
   aria-labelledby={labelledby}
-  class:list={[
-    'band',
-    `band-${ground}`,
-    { 'graph-paper': graph, 'on-ink': ground === 'ink' },
-    className,
-  ]}
+  class:list={['band', `band-${ground}`, { 'graph-paper': graph }, className]}
   {...rest}
 >
   <slot />

@@ -1,40 +1,43 @@
 ---
+import Callout from '@src/components/projects/Callout.astro';
+import { facts } from '@src/data/facts';
+
 interface Props {
   class?: string;
 }
 
 const { class: className, ...rest } = Astro.props;
+const { newPortals, legacyPortals, dailyUsers } = facts.experience.fyclabs;
 
 const shifts = [
   {
-    before: 'component prices re-calibrated by hand',
-    after: 'an ML pricing model on live supplier data',
+    before: 'An insurance carrier silently dropping policy photos',
+    after: 'Nightly jobs that catch and resubmit them',
+    href: '#insurance',
+    part: 'Insurance platform',
   },
   {
-    before: 'an insurance carrier silently dropping policy photos',
-    after: 'nightly jobs that catch and resubmit them',
+    before: `${newPortals} new school portals to build and ${legacyPortals} legacy ones to keep`,
+    after: `One sign-on in front of all ${newPortals + legacyPortals}, used by ${dailyUsers.toLocaleString('en-US')}+ people a day`,
+    href: '#sign-on',
+    part: 'Education network single sign-on',
   },
   {
-    before: 'students and staff signing in to seven portals',
-    after: 'one sign-on in front of all of them, 50,000+ people a day',
-  },
-  {
-    before: 'an operations team retyping between systems',
-    after: 'CRM integrations that do the typing',
-  },
-  {
-    before: 'a filament swap at every material change',
-    after: 'AMS-X, on my own time',
+    before: 'A store that existed only as Figma designs',
+    after: 'A React Native app in the App Store, on my own',
+    href: '#holiday-channel',
+    part: 'Holiday Channel',
   },
 ];
 ---
 
 <div class:list={['through-line', className]} {...rest}>
-  <p class="label">the through-line <span class="meta">three jobs, and one on my own time</span></p>
+  <p class="kicker">The problem, and what I built</p>
   <ul class="shifts">
-    {shifts.map(({ before, after }) => <li class="shift">
+    {shifts.map(({ before, after, href, part }, index) => <li class="shift">
+      <Callout n={index + 1} href={href} label={`${part}, further down`} class="ref" />
       <span class="before">{before}</span>
-      <span class="arrow">→</span>
+      <span class="arrow" aria-hidden="true">→</span><span class="vh">so I built</span>
       <span class="after">{after}</span>
     </li>)}
   </ul>
@@ -43,67 +46,64 @@ const shifts = [
 <style>
   .through-line {
     padding-block-start: var(--space-s);
-    border-block-start: var(--rule-major) solid var(--color-text);
-  }
-  
-  .label {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs);
-    justify-content: space-between;
-    color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
+    border-block-start: var(--rule-figure) solid var(--fg);
   }
   
   .shifts {
     container-type: inline-size;
     padding: 0;
-    font-family: var(--font-body);
-    font-size: var(--size-small);
-    line-height: var(--leading-tight);
     list-style: none;
   }
   
-  /* Narrow panel: the old way on one line, the arrow and the new way under it. */
+  /* Narrow panel: the old way on one line, the arrow and the new way under it. Each row's balloon matches the one on the part of the page that tells it in full, and jumps there. */
   .shift {
     display: grid;
     grid-template-areas:
-      'before before'
-      'arrow after';
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-3xs) var(--space-2xs);
-    padding-block: var(--space-xs);
+      'ref before before'
+      '. arrow after';
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: var(--space-2xs) var(--space-xs);
+    padding-block: var(--space-m);
     border-block-end: var(--rule-row) solid var(--rule-color);
+    line-height: var(--leading-tight);
   }
   
   .shift:last-child {
     border-block-end: 0;
   }
   
+  .shift :global(.ref) {
+    grid-area: ref;
+    align-self: start;
+  }
+  
   .before {
     grid-area: before;
-    color: var(--fg-body);
+    color: var(--fg-caption);
+    font-size: var(--size-small);
+    letter-spacing: var(--tracking-small);
   }
   
   .arrow {
     grid-area: arrow;
-    color: var(--color-amber);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
+    color: var(--fg-caption);
   }
   
+  /* What came of it carries the row: display face, ink, a step up in size. */
   .after {
     grid-area: after;
     color: var(--fg);
+    font-family: var(--font-display);
+    font-size: var(--size-lead);
+    letter-spacing: var(--tracking-h4);
+    text-wrap: pretty;
   }
   
-  @container (width >= 30rem) {
+  @container (width >= 34rem) {
     .shift {
-      grid-template-areas: 'before arrow after';
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      gap: var(--space-xs);
+      grid-template-areas: 'ref before arrow after';
+      grid-template-columns: auto minmax(0, 4fr) auto minmax(0, 5fr);
+      gap: var(--space-s);
       align-items: baseline;
     }
   }

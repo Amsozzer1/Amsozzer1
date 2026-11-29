@@ -1,0 +1,101 @@
+---
+interface Props {
+  // Both ends as a share of the drawing's width, 0 to 100, so the line is to scale with whatever
+  // sits above it.
+  from: number;
+  to: number;
+  label?: string;
+  // How far down, in px from the line, each end's extension line reaches to touch what it measures.
+  extendFrom?: number;
+  extendTo?: number;
+  // Quiet matches a figure set in grey, like the slower of two compared values.
+  tone?: 'ink' | 'quiet';
+  class?: string;
+}
+
+const {
+  from,
+  to,
+  label,
+  extendFrom = 0,
+  extendTo = 0,
+  tone = 'ink',
+  class: className,
+} = Astro.props;
+const at = (value: number) => `${value.toFixed(2)}%`;
+// The box is 24px tall with the line through its middle; extension lines start a little above
+// the line, as drawings do, and run down by their reach.
+const middle = 12;
+const ends = [
+  { x: from, reach: extendFrom },
+  { x: to, reach: extendTo },
+];
+---
+
+<svg class:list={['dimension', tone, className]} aria-hidden="true" focusable="false">
+  <line class="line" x1={at(from)} x2={at(to)} y1="50%" y2="50%"></line>
+  {ends.map(end => [
+    <line class="tick" x1={at(end.x)} x2={at(end.x)} y1="25%" y2="75%"></line>,
+    end.reach > 0 && (
+      <line class="extension" x1={at(end.x)} x2={at(end.x)} y1="25%" y2={middle + end.reach}></line>
+    ),
+  ])}
+  {label && <text class="label" x={at((from + to) / 2)} y="50%">{label}</text>}
+</svg>
+
+<style>
+  /* A dimension line with architect's ticks: the label breaks the line by knocking it out in the paper colour. */
+  .dimension {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--space-m);
+    overflow: visible;
+  }
+  
+  /* An architect's tick: a short upright stroke turned on its own centre. */
+  .tick {
+    transform: rotate(45deg);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  
+  .line,
+  .tick,
+  .extension {
+    stroke: var(--color-text);
+    stroke-width: var(--rule-row);
+  }
+  
+  .extension,
+  .quiet .line,
+  .quiet .tick {
+    stroke: var(--color-text-caption);
+  }
+  
+  .label {
+    fill: var(--color-text);
+    stroke: var(--color-ground-paper);
+    stroke-width: var(--space-2xs);
+    font-family: var(--font-body);
+    font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    paint-order: stroke;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  
+  @media (forced-colors: active) {
+    .line,
+    .tick,
+    .extension {
+      stroke: canvastext;
+    }
+  
+    .label {
+      fill: canvastext;
+      stroke: canvas;
+    }
+  }
+</style>

@@ -1,6 +1,5 @@
 ---
 import ArrowLink from '@src/components/ArrowLink.astro';
-import Band from '@src/components/Band.astro';
 import PostMeta from '@src/components/writing/PostMeta.astro';
 import type { Post } from '@src/data/posts';
 import { postPath } from '@src/data/routes';
@@ -10,29 +9,28 @@ interface Props {
 }
 
 const { posts } = Astro.props;
-const count = `${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`;
+// Posts are a drawing series of their own, numbered oldest first so a new post never renumbers
+// the others. The list runs newest first.
+const sheet = (index: number) => `W-${String(posts.length - index).padStart(2, '0')}`;
 ---
 
-<Band ground="body" labelledby="written-up" class="written-up">
+<section aria-labelledby="written-up" class="sheet-section written-up">
   <div class="container">
-    <div class="head">
-      <h2 id="written-up" class="label">Posts</h2>
-      {posts.length > 0 && <p class="label">{count}</p>}
-    </div>
+    <h2 id="written-up" class="vh">Posts</h2>
 
     {posts.length > 0 ? (
       <ol class="posts">
-        {posts.map(post => <li class="post">
-          <article class="card">
-            <div class="card-text">
-              <PostMeta post={post} />
-              <h3 class="card-title">
-                <a href={postPath(post.id)}>{post.data.title}</a>
-              </h3>
-              <p class="card-description">{post.data.description}</p>
-            </div>
-            <span class="card-cue" aria-hidden="true">read it →</span>
-          </article>
+        {posts.map((post, index) => <li class="post">
+          <div class="index">
+            <span class="kicker" translate="no"><span class="vh">Sheet </span>{sheet(index)}</span>
+            <PostMeta post={post} />
+          </div>
+          <div class="text">
+            <h3>
+              <a href={postPath(post.id)}>{post.data.displayTitle ?? post.data.title}</a>
+            </h3>
+            <p class="description">{post.data.description}</p>
+          </div>
         </li>)}
       </ol>
     ) : (
@@ -40,112 +38,66 @@ const count = `${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`;
         <p class="empty-title">Writing is on the way.</p>
         <ul class="feeds">
           <li>
-            <ArrowLink href="/feed.xml" label="rss feed" aria-label="RSS feed of new posts" />
+            <ArrowLink href="/feed.xml" label="RSS feed" aria-label="RSS feed of new posts" />
           </li>
           <li>
-            <ArrowLink href="/feed.json" label="json feed" aria-label="JSON feed of new posts" />
+            <ArrowLink href="/feed.json" label="JSON feed" aria-label="JSON feed of new posts" />
           </li>
         </ul>
       </div>
     )}
   </div>
-</Band>
+</section>
 
 <style>
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs) var(--space-l);
-    align-items: baseline;
-    justify-content: space-between;
-    padding-block-end: var(--space-l);
-  }
-  
-  .label {
-    color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    font-weight: 400;
-    line-height: var(--leading-mono);
-    letter-spacing: normal;
-  }
-  
+  /* The list opens on the section rule and each post is a row under a hairline: the index (sheet and date) in the label column, the post in the body column. */
   .posts {
+    margin: 0;
     padding: 0;
     list-style: none;
+    border-block-start: var(--rule-figure) solid var(--color-rule-ink);
   }
   
   .post {
-    border-block-start: var(--rule-major) solid var(--fg);
-  }
-  
-  .post:last-child {
-    border-block-end: var(--rule-row) solid var(--fg);
-  }
-  
-  .card {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-m);
-    align-items: flex-start;
-    padding-block: var(--space-xl);
-  }
-  
-  .card-text {
     display: grid;
-    gap: var(--space-s);
+    row-gap: var(--space-2xs);
+    padding-block: var(--space-m) var(--space-l);
   }
   
-  .card-title {
-    max-inline-size: var(--layout-prose-max);
-    font-size: var(--size-h2);
-    font-weight: 700;
-    line-height: var(--leading-heading);
-    letter-spacing: var(--tracking-h2);
+  .post + .post {
+    border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
-  .card-title a {
-    text-decoration: none;
+  .index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-s);
+    align-items: baseline;
   }
   
-  /* The title link covers the whole card, so the card is one tab stop with the title as its name. */
-  .card-title a::after {
+  .text {
+    display: grid;
+    row-gap: var(--space-2xs);
+  }
+  
+  /* The title link covers the whole row, so each post is one tab stop named by its title. */
+  .text a::after {
     content: '';
     position: absolute;
     inset: 0;
   }
   
-  .card:hover .card-title a {
-    text-decoration-line: underline;
-    text-decoration-thickness: var(--rule-figure);
-  }
-  
-  .card-description {
+  .description {
     max-inline-size: var(--layout-prose-max);
-    color: var(--fg-secondary);
-  }
-  
-  .card-cue {
-    flex-shrink: 0;
-    padding-block-end: var(--space-3xs);
-    border-block-end: var(--rule-figure) solid var(--color-amber);
-    color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: var(--size-link);
-    line-height: var(--leading-mono);
-  }
-  
-  .empty {
-    padding-block: var(--space-l) 0;
-    border-block-start: var(--rule-major) solid var(--fg);
+    color: var(--fg-body);
+    font-size: var(--size-small);
   }
   
   .empty-title {
     color: var(--fg);
     font-family: var(--font-display);
     font-size: var(--size-h3);
-    font-weight: 700;
     line-height: var(--leading-heading);
     letter-spacing: var(--tracking-h3);
   }
@@ -160,11 +112,14 @@ const count = `${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`;
   }
   
   @media (width >= 64rem) {
-    .card {
-      flex-direction: row;
-      gap: var(--space-2xl);
-      align-items: flex-end;
-      justify-content: space-between;
+    .post {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
+      column-gap: var(--space-2xl);
+    }
+  
+    .index {
+      align-content: start;
+      padding-block-start: var(--space-3xs);
     }
   }
 </style>

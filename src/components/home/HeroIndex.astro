@@ -1,0 +1,78 @@
+---
+import { highlights } from '@src/components/home/_helpers/receipts.consts';
+---
+
+<nav class="hero-index" aria-labelledby="hero-index-label">
+  <p class="kicker" id="hero-index-label">On this sheet</p>
+  <ul class="rows">
+    {highlights.map(({ value, what, href }) => <li>
+      <a class="row" {href}><span class="value">{value}</span> <span class="what">{what}</span></a>
+    </li>)}
+  </ul>
+</nav>
+
+<style>
+  /* Quiet on purpose: the headline is the loudest thing on the screen, and this is a list of where to read next. The numbers are body-size sans in ink, not display figures; the words are grey; hairlines part the rows. */
+  .hero-index {
+    display: grid;
+    row-gap: var(--space-xs);
+    max-inline-size: var(--layout-prose-max);
+  }
+  
+  .rows {
+    margin: 0;
+    padding: 0;
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    list-style: none;
+  }
+  
+  .rows > li {
+    border-block-end: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .row {
+    display: grid;
+    grid-template-columns: var(--space-3xl) minmax(0, 1fr);
+    column-gap: var(--space-s);
+    align-items: baseline;
+    min-block-size: var(--layout-target-min);
+    padding-block: var(--space-xs);
+    text-decoration: none;
+  }
+  
+  /* The number carries the site's link underline, so each row reads as a link without the color. */
+  .value {
+    justify-self: start;
+    color: var(--fg);
+    font-size: var(--size-body);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--leading-tight);
+    text-decoration-line: underline;
+    text-decoration-color: var(--rule-color);
+    text-decoration-thickness: var(--rule-row);
+    text-underline-offset: 0.2em;
+    white-space: nowrap;
+  }
+  
+  .what {
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
+    line-height: var(--leading-body);
+    text-wrap: pretty;
+  }
+  
+  .row:is(:hover, :focus-visible) .value {
+    text-decoration-color: var(--color-amber);
+    text-decoration-thickness: var(--rule-figure);
+  }
+  
+  .row:is(:hover, :focus-visible) .what {
+    color: var(--fg);
+  }
+  
+  @media (width >= 80rem) {
+    .row {
+      grid-template-columns: var(--space-4xl) minmax(0, 1fr);
+    }
+  }
+</style>

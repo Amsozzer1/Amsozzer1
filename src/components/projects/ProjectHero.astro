@@ -1,194 +1,52 @@
 ---
-import AmberRule from '@src/components/AmberRule.astro';
-import Band from '@src/components/Band.astro';
-import Kicker from '@src/components/Kicker.astro';
 import CtaButton from '@src/components/CtaButton.astro';
-import StackList from '@src/components/StackList.astro';
+import SheetHero from '@src/components/SheetHero.astro';
 import type { Project } from '@src/data/projects';
 
 interface Props {
   project: Project;
-  lead: string;
-  highlight?: string;
-  intro: string;
-  back?: { href: string; label: string };
-  kicker?: string;
+  // The point of the page, set in ink under the project's name.
+  ink: string;
+  intro?: string;
+  // Where it stands or how it was made, said in the meta line before the materials.
+  status?: string;
+  secondary?: { href: string; label: string };
+  // Off for a figure slot that holds code, not a drawing: graph paper belongs behind drawings only.
+  graph?: boolean;
 }
 
-// A project the home list doesn't carry has nowhere to go back to, so it points home instead.
-const {
-  project,
-  lead,
-  highlight = '',
-  intro,
-  back = { href: '/#projects', label: 'projects' },
-  kicker,
-} = Astro.props;
+const { project, ink, intro, status, secondary, graph } = Astro.props;
 
-// The lead arrives as text, not as a slot: the amber highlight has to be styled here, and scoped
-// styles never reach markup a page passes in.
-const at = highlight ? lead.indexOf(highlight) : -1;
+const hasFigure = Astro.slots.has('figure');
+const hasLede = Astro.slots.has('lede');
+// The same marker ArrowLink puts on a link that leaves the site.
+const leaves = secondary ? /^https?:\/\//.test(secondary.href) : false;
+
+const and = (parts: string[]) =>
+  parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
 ---
 
-<Band ground="paper" graph labelledby="project-title" class="project-hero" data-motion-hero>
-  <div class="container hero-inner">
-    <div class="hero-text">
-      <a class="back-link" href={back.href}
-        ><span aria-hidden="true">←</span> back to {back.label}</a
-      >
-      {kicker && <Kicker class="hero-kicker">{kicker}</Kicker>}
-      <h1 id="project-title" class="title" data-shared-title={project.slug}>{project.name}</h1>
-      <p class="lead">
-        {at === -1
-          ? lead
-          : [
-              lead.slice(0, at),
-              <span class="highlight">{highlight}</span>,
-              lead.slice(at + highlight.length),
-            ]}
-      </p>
-      <p class="intro">{intro}</p>
-      <StackList class="stack" items={project.stack} />
-    </div>
-    <div class="hero-figure">
-      <slot name="figure" />
-    </div>
-    <div class="hero-foot">
-      <div class="cta-anchor">
-        <CtaButton href={project.repo} direction="up-right" bleed
-          ><span class="vh">{project.name} </span>Source on GitHub</CtaButton
-        >
-        <slot name="annotation" />
-      </div>
-      <slot name="foot" />
-    </div>
-  </div>
-</Band>
-<AmberRule />
-
-<style>
-  .project-hero {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-block-size: calc(100svh - var(--layout-header-height) - var(--layout-amber-band));
-    padding-block: var(--space-l) 0;
-  }
-  
-  .hero-inner {
-    display: grid;
-    flex-grow: 1;
-    grid-template:
-      'text' auto
-      'figure' auto
-      'foot' 1fr;
-    row-gap: var(--space-xl);
-  }
-  
-  .hero-text {
-    grid-area: text;
-  }
-  
-  .back-link {
-    display: inline-flex;
-    gap: var(--space-2xs);
-    align-items: center;
-    min-block-size: var(--layout-target-min);
-    padding-inline: var(--space-s);
-    border: var(--rule-row) solid var(--color-text);
-    background-color: var(--color-ground-paper);
-    color: var(--color-text);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    line-height: var(--leading-mono);
-    text-decoration: none;
-  }
-  
-  .back-link:hover {
-    text-decoration-line: underline;
-  }
-  
-  .hero-kicker {
-    margin-block-start: var(--space-l);
-    max-inline-size: var(--layout-prose-max);
-  }
-  
-  .title {
-    margin-block-start: var(--space-l);
-    font-size: var(--size-display-project);
-  }
-  
-  /* The kicker already carries the space above the title. */
-  .hero-kicker + .title {
-    margin-block-start: var(--space-xs);
-  }
-  
-  .lead {
-    max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-m);
-    color: var(--color-text-body);
-    font-size: var(--size-lead);
-    line-height: var(--leading-tight);
-  }
-  
-  .highlight {
-    padding-inline: var(--space-2xs);
-    background-color: var(--color-amber);
-    color: var(--color-text);
-    box-decoration-break: clone;
-  }
-  
-  .intro {
-    max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-m);
-    color: var(--color-text-secondary);
-  }
-  
-  .stack {
-    margin-block-start: var(--space-m);
-  }
-  
-  .hero-figure {
-    position: relative;
-    grid-area: figure;
-    align-self: start;
-  }
-  
-  .hero-foot {
-    display: flex;
-    grid-area: foot;
-    gap: var(--space-l);
-    align-items: center;
-    align-self: end;
-    justify-content: space-between;
-  }
-  
-  .cta-anchor {
-    position: relative;
-    z-index: 2;
-    flex-grow: 1;
-    margin-inline: calc(var(--layout-gutter) * -1);
-  }
-  
-  /* Desktop: text left, the artifact right and bleeding into the gutter, the CTA hanging over the amber band. */
-  @media (width >= 64rem) {
-    .hero-inner {
-      grid-template:
-        'text figure' 1fr
-        'foot foot' auto
-        / minmax(0, 11fr) minmax(0, 9fr);
-      gap: var(--space-l) var(--space-xl);
-    }
-  
-    .hero-figure {
-      inline-size: calc(100% + var(--layout-gutter));
-      margin-block-start: var(--space-xl);
-    }
-  
-    .cta-anchor {
-      flex-grow: 0;
-      margin-inline: 0;
-      translate: 0 50%;
-    }
-  }
-</style>
+<SheetHero
+  quiet={`${project.name}.`}
+  ink={ink}
+  id="project-title"
+  back={{ href: '/#projects', label: 'Projects' }}
+  graph={graph}
+  sharedTitle={project.slug}
+>
+  {hasLede ? (
+    <Fragment slot="lede"><slot name="lede" /></Fragment>
+  ) : (
+    intro && <p slot="lede">{intro}</p>
+  )}
+  <Fragment slot="meta">{status && `${status}. `}Built with {and(project.stack)}.</Fragment>
+  <Fragment slot="actions">
+    <CtaButton href={project.repo}
+      ><span class="vh">{project.name} </span>Source on GitHub</CtaButton
+    >
+    {secondary && <a href={secondary.href}
+      >{secondary.label}{leaves && <span aria-hidden="true">&nbsp;↗</span>}</a
+    >}
+  </Fragment>
+  {hasFigure && <Fragment slot="figure"><slot name="figure" /></Fragment>}
+</SheetHero>

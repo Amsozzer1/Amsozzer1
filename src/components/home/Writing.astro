@@ -1,0 +1,35 @@
+---
+import SheetSection from '@src/components/SheetSection.astro';
+import { finding, lead } from '@src/components/home/_helpers/writing.consts';
+import { getPosts } from '@src/data/posts';
+import { postPath } from '@src/data/routes';
+
+const post = (await getPosts()).find(({ id }) => id === lead);
+---
+
+{post && <SheetSection id="writing-title" title="Writing">
+  <h3 class="h4">
+    <a href={postPath(post.id)}>{post.data.displayTitle ?? post.data.title}</a>
+  </h3>
+  <p class="finding">{finding}</p>
+  <p class="more"><a href="/writing">All writing</a></p>
+</SheetSection>}
+
+<style>
+  .finding {
+    margin-block-start: var(--space-2xs);
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
+  }
+  
+  .more {
+    margin-block-start: var(--space-2xs);
+    font-size: var(--size-small);
+  }
+  
+  .more a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+  }
+</style>

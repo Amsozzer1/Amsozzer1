@@ -1,13 +1,24 @@
 ---
+import AmberRule from '@src/components/AmberRule.astro';
 import AboutTeaser from '@src/components/home/AboutTeaser.astro';
 import Hero from '@src/components/home/Hero.astro';
-import Projects from '@src/components/home/Projects.astro';
+import Receipts from '@src/components/home/Receipts.astro';
+import Writing from '@src/components/home/Writing.astro';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
 ---
 
 <Base page="index" seo={routeSeo('/')}>
   <Hero />
-  <Projects />
+  <AmberRule />
+  <Receipts />
+  <Writing />
   <AboutTeaser />
 </Base>
+
+<style>
+  /* Reading as an agent swaps the whole page for its Markdown, which already holds every section. The amber band closes a drawing area, and the Markdown has none, so it goes too. */
+  :global(main:has(agent-view[data-reader='agent']) > :is(.sheet-section, .amber-rule)) {
+    display: none;
+  }
+</style>

@@ -2,16 +2,15 @@
   "$schema": "https://cdn.jsdelivr.net/npm/@jsonresume/schema@1.3.1/schema.json",
   "basics": {
     "name": "Ahmed M. Sozzer",
-    "label": "Full Stack Engineer",
+    "label": "Full-Stack Engineer",
     "email": "ahmed@amsozzer.com",
     "url": "https://amsozzer.com",
-    "summary": "I'm a full-stack engineer at FYCLabs, a studio that builds products for startups. I work directly with founders and the people using what we ship, find the step someone is still doing by hand, and build whatever removes it.",
+    "summary": "Full-stack engineer at Ontic. I build with coding agents daily and write the checks that catch where their code breaks.",
     "location": {
       "city": "Austin",
       "region": "TX",
       "countryCode": "US"
     },
-    "relocation": "open to relocating",
     "profiles": [
       {
         "network": "GitHub",
@@ -27,10 +26,19 @@
   },
   "work": [
     {
+      "name": "Ontic",
+      "url": "https://ontic.co",
+      "position": "Associate Software Engineer, Full Stack",
+      "location": "Austin, TX (hybrid)",
+      "startDate": "2026-11",
+      "highlights": []
+    },
+    {
       "name": "FYCLabs",
-      "position": "Full Stack Engineer (Engineer II)",
-      "location": "Remote (Austin, TX)",
+      "position": "Full-Stack Engineer (Engineer II)",
+      "location": "Remote",
       "startDate": "2025-05",
+      "endDate": "2026-11",
       "summary": "A studio that builds products for startups.",
       "tracks": [
         {
@@ -48,7 +56,7 @@
           "stack": "Next.js, PostgreSQL, Prisma, AWS Amplify",
           "highlights": [
             "Built one login across 3 new portals and 4 legacy ones, used by 50,000+ people a day. The SSO is its own Next.js app that checks each Firebase-signed token with Firebase, confirms the user can access that portal, and redirects them in",
-            "Talked the PM and senior engineers out of a repo per portal, since the portals share one theme, and built one monorepo on a single Amplify deployment where subdomains split each portal's routes"
+            "Argued for one monorepo over a repo per portal and built it on one Amplify deployment, split by subdomain"
           ],
           "credit": "SSO mine, portals with a team",
           "creditWeb": "the sign-on and the deployment were mine; the portals were built by a small team I was on"
@@ -57,9 +65,9 @@
           "name": "Women's health app",
           "stack": "React Native, TypeScript, Node/Express, PostgreSQL, Prisma, GCP",
           "highlights": [
-            "Built the React Native app from zero to launch and still own it. The client came back for a second phase",
+            "Built the React Native app from zero to launch and owned it after. The client came back for a second phase",
             "Built the onboarding that places each user in one of 10 phenotypes and the community where doctors, users and an AI bot steered by the lead doctor answer posts, frontend and backend",
-            "On other client projects I wired GoHighLevel, Zoho and HubSpot into their backends over REST and webhooks, and set up CI/CD on GCP. I ship to production several times a week"
+            "Wired GoHighLevel, Zoho and HubSpot into client backends over REST and webhooks; set up CI/CD on GCP"
           ],
           "credit": "with one other engineer"
         }
@@ -67,7 +75,7 @@
     },
     {
       "name": "Holiday Channel",
-      "position": "Full Stack and iOS Developer",
+      "position": "Full-Stack and iOS Developer",
       "location": "Remote",
       "startDate": "2025-01",
       "endDate": "2025-05",
@@ -83,7 +91,7 @@
       "startDate": "2024-05",
       "endDate": "2024-08",
       "highlights": [
-        "Replaced a manual pricing recalibration with an ML pricing model fed by live supplier data, then reindexed the 15,000-record database under it and added automated validation"
+        "Replaced manual pricing recalibration with a model on live supplier data; reindexed the 15,000-record database under it"
       ]
     }
   ],
@@ -145,18 +153,16 @@
     },
     {
       "name": "AI-assisted development",
-      "keywords": [
-        "Claude Code daily, with a spec review before any code and hooks and CI gating each change"
-      ]
+      "keywords": ["Claude Code", "Terminal-Bench task authoring"]
     }
   ],
   "projects": [
     {
       "name": "AMS-X",
-      "description": "filament swaps for my print shop",
+      "description": "filament swaps for the print shop I ran",
       "url": "https://github.com/Amsozzer1/AMS",
       "highlights": [
-        "I run a small 3D printing business, and any filament change past Bambu's own AMS needs a person at the printer. AMS-X moves that loop onto a server and the printer's external-spool mode",
+        "I ran a small 3D printing business, and any filament change past Bambu's own AMS needed a person at the printer. AMS-X moves that loop onto a server and the printer's external-spool mode",
         "A FastAPI server and Next.js dashboard drive the printer over its undocumented local MQTT, confirmed on an A1 mini and a P1S. Each swap is planned from the sliced 3MF, and a person still feeds the spool until the motor modules work"
       ]
     },
@@ -170,10 +176,10 @@
     },
     {
       "name": "pdf-redactor",
-      "description": "a task written to Terminal-Bench 3's spec",
+      "description": "a task submitted to Terminal-Bench 3",
       "url": "https://github.com/Amsozzer1/tb3-pdf-redactor",
       "highlights": [
-        "Asks a coding agent to redact court filings so nothing under the box is recoverable and nothing else changes. Claude Code and Codex scored 0 on every run, and in all six real attempts a name drawn as vector outlines survived"
+        "Asks a coding agent to redact court filings so nothing under the box is recoverable and nothing else changes. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on every run, and in all six real attempts a name drawn as vector outlines survived"
       ]
     }
   ],
@@ -183,7 +189,7 @@
       "publisher": "American Society for Engineering Education (ASEE)",
       "releaseDate": "2024-06",
       "url": "https://peer.asee.org/board-177-work-in-progress-the-development-of-a-research-based-application-for-effective-mentor-mentee-matching.pdf",
-      "summary": "Co-authored the first version of a mentor-mentee matching paper and presented it at Wright College's 2022 colloquium and NEIU's 2023 symposium. Acknowledged by name in the published ASEE work-in-progress paper on the same research",
+      "summary": "Co-authored the first version of a mentor-mentee matching paper, presented at Wright College (2022) and NEIU (2023). Acknowledged by name in the published ASEE work-in-progress paper",
       "shortName": "Paper"
     },
     {

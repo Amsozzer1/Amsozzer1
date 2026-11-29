@@ -1,4 +1,5 @@
 import { facts } from '@src/data/facts';
+import { lowerFirst } from '@src/lib/text';
 
 export type ProjectSlug =
   'plusweb' | 'ams-x' | 'pdf-redactor' | 'mnist' | 'emberlink' | 'holdfast' | 'seamline';
@@ -32,30 +33,36 @@ export interface Project {
 }
 
 const { mnist, pdfRedactor, emberlink, holdfast, seamline } = facts;
+const redactorRuns = pdfRedactor.attempts.reduce((total, attempt) => total + attempt.runs, 0);
 const count = (value: number) => value.toLocaleString('en-US');
 
 export const projects: Project[] = [
   {
-    slug: 'ams-x',
-    path: '/projects/ams-x',
+    slug: 'pdf-redactor',
+    path: '/projects/pdf-redactor',
     number: '01',
-    name: 'AMS-X',
-    kind: 'a 3D printer protocol',
-    tagline: 'Filament swaps for my print shop, driven over MQTT.',
-    summary:
-      "I run a small 3D printing business, and any filament change past Bambu's own AMS needs a person at the printer. AMS-X moves that loop onto a FastAPI server and a Next.js dashboard that drive the printer over its local MQTT, with each swap planned from the sliced 3MF. A person still feeds the spool until the motor modules work.",
+    name: 'pdf-redactor',
+    kind: 'a benchmark task',
+    tagline: `A task ${lowerFirst(pdfRedactor.status)}. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) failed it on every run, each sure it had passed.`,
+    summary: `A task ${lowerFirst(pdfRedactor.status)}: redact court filings so nothing under the box is recoverable and nothing else changes. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on all ${redactorRuns} runs. Each agent tested its own redactor, got a clean result, and stopped with names still recoverable.`,
     specs: [
-      { label: 'plan source', value: 'the sliced .3mf, parsed server-side' },
-      { label: 'transport', value: 'MQTT over TLS, FTPS on LAN' },
-      { label: 'spool module', value: 'human now, TMC2209 next' },
+      { label: 'graded on', value: `${pdfRedactor.documents} hidden documents, one miss fails` },
+      { label: 'given', value: `a written policy and ${pdfRedactor.samples} sample filings` },
+      {
+        label: 'agents',
+        value: `Claude Code (Opus 5.5) and Codex (GPT-6 Sol), ${pdfRedactor.attempts[0].runs} runs each`,
+      },
+      {
+        label: 'best run',
+        value: `${Math.max(...pdfRedactor.attempts[0].passed)} of ${pdfRedactor.documents}`,
+      },
     ],
-    cta: 'How it works',
-    writing: ['a-filament-move-is-two-legs', 'driving-a-bambu-lab-printer-over-mqtt'],
-    repo: 'https://github.com/Amsozzer1/AMS',
-    stack: ['Python', 'FastAPI', 'MQTT', 'ESP32', '3MF'],
+    cta: 'Read the runs',
+    writing: ['writing-a-terminal-bench-task-frontier-agents-could-not-pass'],
+    repo: 'https://github.com/Amsozzer1/tb3-pdf-redactor',
+    stack: ['Python', 'PDF tooling', 'Docker', 'Harbor'],
     programmingLanguage: ['Python'],
-    license: 'MIT',
-    runtimePlatform: ['Python', 'ESP32'],
+    runtimePlatform: ['Docker'],
   },
   {
     slug: 'plusweb',
@@ -63,9 +70,9 @@ export const projects: Project[] = [
     number: '02',
     name: 'PlusWeb',
     kind: 'a web framework',
-    tagline: 'An Express-style HTTP framework in C++17.',
+    tagline: 'An Express-style HTTP framework in C++17, published in Microsoft\u2019s vcpkg.',
     summary:
-      "An Express-style HTTP framework in C++17, in Microsoft's vcpkg. I first wrote the whole path myself, a blocking accept loop and a parser that split strings, then moved the loop onto libuv and the parsing onto llhttp, the two pieces Node runs on. The trie router, the middleware chain and the request and response layer are mine. 4.8× Express at 5 routes, and flat out to 10,000.",
+      'An Express-style HTTP framework in C++17, in Microsoft’s vcpkg. I first wrote the whole path myself, a blocking accept loop and a parser that split strings, then moved the loop onto libuv and the parsing onto llhttp, the two pieces Node runs on. The trie router, the middleware chain and the request and response layer are mine. 4.8× Express at 5 routes, and throughput stays flat up to 10,000.',
     specs: [
       { label: 'dependencies', value: 'libuv, llhttp, nlohmann/json' },
       { label: 'tested', value: 'GoogleTest, ASan + UBSan in CI' },
@@ -80,35 +87,33 @@ export const projects: Project[] = [
     },
     writing: ['i-could-not-understand-express-so-i-wrote-my-own'],
     repo: 'https://github.com/Amsozzer1/PlusWeb',
-    stack: ['C++17', 'libuv', 'llhttp', 'CMake', 'MIT'],
+    stack: ['C++17', 'libuv', 'llhttp', 'CMake'],
     programmingLanguage: ['C++17'],
     license: 'MIT',
     runtimePlatform: ['Linux', 'macOS'],
   },
   {
-    slug: 'pdf-redactor',
-    path: '/projects/pdf-redactor',
+    slug: 'ams-x',
+    path: '/projects/ams-x',
     number: '03',
-    name: 'pdf-redactor',
-    kind: 'a benchmark task',
-    tagline: 'A benchmark task that frontier coding agents have not passed.',
+    name: 'AMS-X',
+    kind: 'a 3D printer protocol',
+    tagline:
+      'Filament swaps past Bambu\u2019s own AMS, driven over the printer\u2019s undocumented local MQTT.',
     summary:
-      "A task written to Terminal-Bench 3's spec: redact court filings so nothing under the box is recoverable and nothing else changes. Claude Code and Codex scored 0 on all six runs.",
+      'Started for the print shop I ran. Any filament change past Bambu’s own AMS needs a person at the printer. AMS-X plans each swap from the sliced 3MF and drives the printer over its local MQTT from a FastAPI server and a Next.js dashboard. A person still feeds the spool until the motor modules are mounted.',
     specs: [
-      { label: 'graded on', value: `${pdfRedactor.documents} hidden documents, one miss fails` },
-      { label: 'given', value: `a written policy and ${pdfRedactor.samples} sample filings` },
-      { label: 'agents', value: 'Claude Code and Codex, three runs each' },
-      {
-        label: 'best run',
-        value: `${Math.max(...pdfRedactor.attempts[0].passed)} of ${pdfRedactor.documents}`,
-      },
+      { label: 'plan source', value: 'the sliced .3mf, parsed server-side' },
+      { label: 'transport', value: 'MQTT over TLS, FTPS on LAN' },
+      { label: 'spool module', value: 'human now, motors on the bench' },
     ],
-    cta: 'Read the runs',
-    writing: ['writing-a-terminal-bench-task-frontier-agents-could-not-pass'],
-    repo: 'https://github.com/Amsozzer1/tb3-pdf-redactor',
-    stack: ['Python', 'PDF', 'Docker', 'Harbor'],
+    cta: 'How it works',
+    writing: ['a-filament-move-is-two-legs', 'driving-a-bambu-lab-printer-over-mqtt'],
+    repo: 'https://github.com/Amsozzer1/AMS',
+    stack: ['Python', 'FastAPI', 'MQTT', 'ESP32', '3MF'],
     programmingLanguage: ['Python'],
-    runtimePlatform: ['Docker'],
+    license: 'MIT',
+    runtimePlatform: ['Python', 'ESP32'],
   },
   {
     slug: 'mnist',
@@ -119,7 +124,7 @@ export const projects: Project[] = [
     kind: 'a convnet in a canvas',
     tagline: 'A convnet in plain Python, still in progress.',
     summary:
-      'Two convolution and pooling stages learn the strokes, then a dense head turns them into ten probabilities. Written from scratch in Python and NumPy, with no deep learning framework on either side: every convolution, ReLU, softmax and gradient is implemented by hand, the weights ship as plain JSON, and the forward pass is written out again in the page. Nothing you draw leaves your machine.',
+      'Two convolution and pooling stages, then a dense head that outputs ten probabilities. No deep learning framework: every convolution, ReLU, softmax and gradient is written by hand.',
     specs: [
       {
         label: 'dataset',
@@ -130,25 +135,25 @@ export const projects: Project[] = [
         value: `conv ${mnist.filters[0]} → pool → conv ${mnist.filters[1]} → pool → dense`,
       },
       { label: 'serving', value: 'static hosting, inference client-side' },
-      { label: 'in the browser', value: 'no runtime — the forward pass is hand-written' },
+      { label: 'in the browser', value: 'no ML runtime, the forward pass is hand-written' },
     ],
     cta: 'Draw a digit',
     repo: 'https://github.com/Amsozzer1/MNIST',
-    stack: ['Python', 'CNN'],
+    stack: ['Python'],
     programmingLanguage: ['Python'],
     license: 'MIT',
     runtimePlatform: ['Python', 'Web browser'],
   },
   {
     slug: 'emberlink',
-    unlisted: true,
     path: '/projects/emberlink',
     number: '05',
     name: 'Emberlink',
     kind: 'a link for bad radio',
-    tagline: 'A robot-to-operator video link that stays fresh when the radio does not.',
+    tagline:
+      'Video from a robot that stays current when the radio goes bad. Claude Code built it in a day from my spec, with its own tests.',
     summary:
-      'A frozen frame that looks live is the worst thing you can put in front of an operator. So when the link degrades this one sends less rather than falling behind: a frame is four independently decodable strips, the pacer always sends from the newest one, alerts and telemetry go ahead of pixels, and every part of the picture shows its own age.',
+      'When the link degrades it sends less instead of falling behind, so the operator never gets a frozen frame that looks live. A frame is four independently decodable strips, the pacer always sends from the newest frame, alerts and telemetry go ahead of pixels, and each strip shows its own age. Claude Code built it in a day from my spec, with its own tests.',
     specs: [
       { label: 'sender', value: `C++20 on Linux, ${emberlink.strip.perFrame} strips a frame` },
       {
@@ -167,14 +172,14 @@ export const projects: Project[] = [
   },
   {
     slug: 'holdfast',
-    unlisted: true,
     path: '/projects/holdfast',
     number: '06',
     name: 'Holdfast',
     kind: 'a tracker for broken video',
-    tagline: 'Keeping an object\u2019s identity when the picture breaks up.',
+    tagline:
+      'A tracker for drone video that keeps each object\u2019s ID when frames drop or freeze. Claude Code built it in a day from my spec, with its own tests and evaluation.',
     summary:
-      'A multi-object tracker for drone video that holds each identity through frame blackouts, frozen feeds, detection dropout and a camera that is itself moving. Headless and CPU-only. Every design decision was tuned on three sequences and scored once on four that were held out, and one of them was reversed because the numbers said so.',
+      'A multi-object tracker for drone video that holds each identity through frame blackouts, frozen feeds, detection dropout and a camera that is itself moving. Headless and CPU-only. Design decisions were tuned on three sequences and scored once on four held-out ones. One was reversed after it measured worse. Claude Code built it in a day from my spec, with its own tests and evaluation, and the scores come from those runs.',
     specs: [
       {
         label: 'scored with',
@@ -197,14 +202,14 @@ export const projects: Project[] = [
   },
   {
     slug: 'seamline',
-    unlisted: true,
     path: '/projects/seamline',
     number: '07',
     name: 'Seamline',
     kind: 'a weld plan you can review',
-    tagline: 'One Rust core, compiled twice, so the client and the server cannot disagree.',
+    tagline:
+      'Weld plans you can review in 3D before a simulated cell runs them. Claude Code built it in a day from my spec, with its own tests.',
     summary:
-      'A stiffened steel panel goes in and a reviewable weld plan comes out: every seam found, put in a build order, checked in 3D, released, and then run by a simulated cell that faults and recovers. The interesting part is not welding \u2014 it is that the browser and the server share one compiled definition of what a valid plan is.',
+      'A stiffened steel panel goes in and a reviewable weld plan comes out: seams found, put in a build order, checked in 3D, released, then run by a simulated cell that faults and recovers. The browser and the server share one compiled Rust check for a valid plan. Claude Code built it in a day from my spec, with its own tests.',
     specs: [
       {
         label: 'shared core',
@@ -212,7 +217,7 @@ export const projects: Project[] = [
       },
       { label: 'state', value: 'draft to released, enforced in SQL' },
       { label: 'a run is', value: 'an event log, replayed over SSE' },
-      { label: 'sequencing', value: 'rules you can explain, not an optimiser' },
+      { label: 'sequencing', value: 'explainable rules, no optimizer' },
     ],
     cta: 'Open the demo',
     repo: 'https://github.com/Amsozzer1/seamline',
