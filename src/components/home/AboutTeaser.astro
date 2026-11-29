@@ -1,24 +1,20 @@
 ---
-import Section from '@src/components/home/Section.astro';
+import SheetSection from '@src/components/SheetSection.astro';
+import { facts } from '@src/data/facts';
 ---
 
-<Section id="about-label" label="About" class="about">
+<SheetSection id="about-label" title="About">
   <p class="prose">
-    I was born in the US, grew up in Pakistan, and came back at eighteen. I paid my way from
-    community college to Illinois with gas-station and busboy shifts. AMS-X came out of the print
-    shop I ran on the side.
+    I was born in the US, grew up in Pakistan, and came back at {facts.background.ageBack}. I paid
+    my way from community college to Illinois with gas-station and busboy shifts. AMS-X came out of
+    the print shop I ran on the side.
   </p>
   <p class="more">
     <a href="/about">The longer version</a>
   </p>
-</Section>
+</SheetSection>
 
 <style>
-  /* The last section before the footer keeps a little air under it. */
-  .about {
-    padding-block-end: var(--space-xl);
-  }
-  
   .prose {
     color: var(--fg-secondary);
     font-size: var(--size-small);
@@ -33,10 +29,5 @@ import Section from '@src/components/home/Section.astro';
     display: inline-flex;
     align-items: center;
     min-block-size: var(--layout-target-min);
-    text-decoration-color: var(--rule-color);
-  }
-  
-  .more a:hover {
-    text-decoration-color: var(--color-amber);
   }
 </style>

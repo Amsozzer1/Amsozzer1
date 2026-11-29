@@ -1,5 +1,5 @@
 ---
-import Band from '@src/components/Band.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import type { ProjectSlug } from '@src/data/projects';
 
 interface Thread {
@@ -18,47 +18,23 @@ const threads: Thread[] = [
 ];
 ---
 
-<Band ground="paper" labelledby="open-threads" class="threads">
-  <div class="container inner">
-    <h2 id="open-threads" class="label">Not written up yet</h2>
-    <div>
-      <p class="lede">
-        Things still unresolved in my own code. They are on the project pages as caveats, and they
-        get a post when they get an answer.
-      </p>
-      <ul class="list">
-        {threads.map(({ project, name, text }) => <li class="thread">
-          <a class="project" href={`/projects/${project}`}>
-            {name}
-          </a>
-          <p class="text">{text}</p>
-        </li>)}
-      </ul>
-    </div>
-  </div>
-</Band>
+<SheetSection id="open-threads" title="Not written up yet">
+  <p class="lede">
+    Things still unresolved in my own code. They are on the project pages as caveats, and they get a
+    post when they get an answer.
+  </p>
+  <ul class="list">
+    {threads.map(({ project, name, text }) => <li class="thread">
+      <a class="project h4" href={`/projects/${project}`}>
+        {name}
+      </a>
+      <p class="text">{text}</p>
+    </li>)}
+  </ul>
+</SheetSection>
 
 <style>
-  .threads {
-    padding-block: var(--space-m) var(--space-3xl);
-  }
-  
-  .inner {
-    display: grid;
-    gap: var(--space-s);
-  }
-  
-  .label {
-    color: var(--fg-caption);
-    font-family: var(--font-body);
-    font-size: var(--size-small);
-    font-weight: 400;
-    line-height: var(--leading-tight);
-    letter-spacing: normal;
-  }
-  
   .lede {
-    max-inline-size: var(--layout-prose-max);
     color: var(--fg-secondary);
     font-size: var(--size-small);
   }
@@ -73,36 +49,15 @@ const threads: Thread[] = [
   
   .thread {
     display: grid;
-    row-gap: var(--space-3xs);
+    row-gap: var(--space-2xs);
   }
   
   .project {
     justify-self: start;
-    font-family: var(--font-display);
-    font-size: var(--size-h4);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-h4);
-    text-decoration-color: var(--rule-color);
-  }
-  
-  .project:hover {
-    text-decoration-color: var(--color-amber);
   }
   
   .text {
-    max-inline-size: var(--layout-prose-max);
     color: var(--fg-body);
     font-size: var(--size-small);
-  }
-  
-  @media (width >= 64rem) {
-    .inner {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
-      column-gap: var(--space-2xl);
-    }
-  
-    .label {
-      padding-block-start: var(--space-3xs);
-    }
   }
 </style>

@@ -91,5 +91,6 @@
   font-size: var(--size-callout);
   font-weight: 600;
   line-height: 1;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }

@@ -1,5 +1,5 @@
 ---
-import Section from '@src/components/home/Section.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import { finding, lead } from '@src/components/home/_helpers/writing.consts';
 import { getPosts } from '@src/data/posts';
 import { postPath } from '@src/data/routes';
@@ -7,37 +7,17 @@ import { postPath } from '@src/data/routes';
 const post = (await getPosts()).find(({ id }) => id === lead);
 ---
 
-{post && <Section id="writing-title" label="Writing">
-  <h3 class="name">
-    <a class="post-link" href={postPath(post.id)}>{post.data.displayTitle ?? post.data.title}</a>
+{post && <SheetSection id="writing-title" title="Writing">
+  <h3 class="h4">
+    <a href={postPath(post.id)}>{post.data.displayTitle ?? post.data.title}</a>
   </h3>
   <p class="finding">{finding}</p>
   <p class="more"><a href="/writing">All writing</a></p>
-</Section>}
+</SheetSection>}
 
 <style>
-  .name {
-    font-family: var(--font-display);
-    font-size: var(--size-lead);
-    font-weight: 700;
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-h4);
-    text-wrap: balance;
-  }
-  
-  /* A heading in a list: its place says it is a link, so the underline waits for a pointer or focus. */
-  .post-link {
-    text-decoration-line: none;
-    text-decoration-color: var(--rule-color);
-  }
-  
-  .post-link:hover,
-  .post-link:focus-visible {
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-amber);
-  }
-  
   .finding {
+    margin-block-start: var(--space-2xs);
     color: var(--fg-secondary);
     font-size: var(--size-small);
   }
@@ -51,10 +31,5 @@ const post = (await getPosts()).find(({ id }) => id === lead);
     display: inline-flex;
     align-items: center;
     min-block-size: var(--layout-target-min);
-    text-decoration-color: var(--rule-color);
-  }
-  
-  .more a:hover {
-    text-decoration-color: var(--color-amber);
   }
 </style>

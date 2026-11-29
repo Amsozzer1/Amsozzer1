@@ -159,4 +159,4 @@ The other half is the board that does the moving. [One ESP32, eight spools, two 
 filament move](/writing/a-filament-move-is-two-legs) covers the firmware: why a filament move
 is split in two, and how the MQTT connection survives a stepper running for seconds at a time.
 
-[AMS-X is on GitHub](https://github.com/Amsozzer1/AMS) under MIT, design documents and all.
+AMS-X is under MIT, design documents and all: [source on GitHub](https://github.com/Amsozzer1/AMS).

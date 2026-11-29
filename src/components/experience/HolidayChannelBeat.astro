@@ -1,8 +1,9 @@
 ---
-import Band from '@src/components/Band.astro';
 import BeatKicker from '@src/components/experience/BeatKicker.astro';
 import RoleLine from '@src/components/experience/RoleLine.astro';
 import Callout from '@src/components/projects/Callout.astro';
+import SheetSection from '@src/components/SheetSection.astro';
+import { facts } from '@src/data/facts';
 import type resume from '@src/data/resume.json';
 
 interface Props {
@@ -12,101 +13,34 @@ interface Props {
 
 const { job, number } = Astro.props;
 const id = `job-${number}`;
+const { months } = facts.experience.holidayChannel;
 ---
 
-<Band ground="paper" id="holiday-channel" labelledby={id} class="beat">
-  <div class="container">
-    <hgroup class="heading">
-      <BeatKicker place={job.location} start={job.startDate} end={job.endDate} />
-      <h2 id={id} class="headline">
-        {job.name}
-        <Callout n={3} class="headline-callout" />
-      </h2>
-    </hgroup>
+<SheetSection {id} title={job.name} sectionId="holiday-channel">
+  <BeatKicker slot="kicker" place={job.location} start={job.startDate} end={job.endDate} />
+  <Fragment slot="title">{job.name}<Callout n={3} class="headline-callout" /></Fragment>
+  <RoleLine slot="head" position={job.position} stack={['React Native', 'iOS', 'Figma']} />
 
-    <div class="grid">
-      <div class="story">
-        <p>
-          I built Holiday Channel’s store on my own in React Native, from checkout through order
-          fulfillment, and took the iOS app from the Figma designs to an App Store release.
-        </p>
-        <p>
-          It took five months, the same five as my last semester at Illinois, and I shipped it the
-          month I graduated.
-        </p>
-      </div>
-
-      <RoleLine class="role" position={job.position} stack={['React Native', 'iOS', 'Figma']} />
-    </div>
-  </div>
-</Band>
+  <p class="story">
+    I built Holiday Channel’s store on my own in React Native, from checkout through order
+    fulfillment, and took the iOS app from the Figma designs to an App Store release.
+  </p>
+  <p class="story">
+    It took {months} months, the same {months} as my last semester at Illinois, and I shipped it the
+    month I graduated.
+  </p>
+</SheetSection>
 
 <style>
-  .heading {
-    display: grid;
-    gap: var(--space-s);
-    padding-block-start: var(--space-m);
-    border-block-start: var(--rule-figure) solid var(--fg);
-  }
-  
-  .headline {
-    max-inline-size: calc(var(--layout-prose-max) * 1.5);
-  }
-  
-  .headline :global(.headline-callout) {
+  :global(.headline-callout) {
     margin-inline-start: var(--space-xs);
   }
   
-  .grid {
-    display: grid;
-    gap: var(--space-l);
-    margin-block-start: var(--space-l);
-  }
-  
   .story {
-    max-inline-size: var(--layout-prose-max);
     color: var(--fg-body);
   }
   
-  .story p + p {
+  .story + .story {
     margin-block-start: var(--space-s);
-  }
-  
-  /* The page grid: what the job was in the label column, the story in the body column. */
-  @media (width >= 64rem) {
-    .grid {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
-      grid-template-areas: 'role story';
-      column-gap: var(--space-2xl);
-      align-items: start;
-    }
-  
-    .story {
-      grid-area: story;
-    }
-  
-    .role {
-      grid-area: role;
-    }
-  }
-  
-  @media print {
-    .beat {
-      padding-block: var(--space-s);
-    }
-  
-    .headline {
-      font-size: var(--size-h4);
-    }
-  
-    .grid {
-      gap: var(--space-s);
-      margin-block-start: var(--space-s);
-    }
-  
-    .story {
-      max-inline-size: none;
-      font-size: var(--size-small);
-    }
   }
 </style>

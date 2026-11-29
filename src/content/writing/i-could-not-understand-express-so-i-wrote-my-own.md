@@ -141,6 +141,6 @@ does it. Middleware stopped being mysterious the moment I had to implement `next
 of functions where each one decides whether the next runs, and the four-argument error handler is
 a second list. The benchmarks make the project look like it was about speed, which it wasn't.
 
-PlusWeb is [on GitHub](https://github.com/Amsozzer1/PlusWeb) under MIT, and the
+PlusWeb is under MIT: [source on GitHub](https://github.com/Amsozzer1/PlusWeb). The
 [playground](/projects/plusweb) runs the real router compiled to WebAssembly if you want to watch
 a trie match something.

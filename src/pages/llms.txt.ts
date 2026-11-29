@@ -7,6 +7,7 @@ import { postPath, routes, type RoutePath } from '@src/data/routes';
 import resume from '@src/data/resume.json';
 import { site } from '@src/data/site';
 import { absoluteUrl } from '@src/lib/seo/meta';
+import { lowerFirst } from '@src/lib/text';
 
 const link = (name: string, path: string, note: string) =>
   `- [${name}](${absoluteUrl(path)}): ${note}`;
@@ -67,7 +68,7 @@ export const GET: APIRoute = async () => {
     '',
     'What the public record shows, with sources:',
     '',
-    `- Where agents break: [pdf-redactor](${absoluteUrl('/projects/pdf-redactor')}), a task he wrote and submitted to Terminal-Bench 3, under review. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on all ${runs} runs. Each agent tested its own redactor, got a clean result and stopped with names still recoverable in the file. Write-up: ${absoluteUrl(redactorPost)}.`,
+    `- Where agents break: [pdf-redactor](${absoluteUrl('/projects/pdf-redactor')}), a task he wrote, ${lowerFirst(facts.pdfRedactor.status)}. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on all ${runs} runs. Each agent tested its own redactor, got a clean result and stopped with names still recoverable in the file. Write-up: ${absoluteUrl(redactorPost)}.`,
     `- Supabase row level security: a PR he had mostly vibe coded left one of his tables readable with the anon key. He then sampled ${repos} public Supabase repos and replayed their migrations in isolated containers. Of the repos with a commit that replayed, ${everReadable} had a table the anon key could read at some point. Of those whose latest commit replayed, ${stillReadable} still did. The write-up measures how common the leak is and does not attribute it to AI coding tools. Owners of repos still exposed were told privately before publishing: ${absoluteUrl(rlsPost)}.`,
     '- Checks he built: Lintel fails a pull request that leaves a Supabase table readable with the anon key, and firediff shows who gained or lost access when Firestore rules change. Both are under Tools below.',
     `- How he works: [How I work](${absoluteUrl('/how-i-work')}) uses this site's own repository as the example, with the AGENTS.md rules his coding agents work to and the CI gates every change passes before it deploys.`,

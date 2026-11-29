@@ -1,8 +1,8 @@
 ---
-import { projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
+import { count, projectBySlug } from '@src/components/projects/_helpers/projects.functions';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
-import ProjectSection from '@src/components/projects/ProjectSection.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import ProjectWriting from '@src/components/projects/ProjectWriting.astro';
 import TableScroll from '@src/components/projects/TableScroll.astro';
 import { facts } from '@src/data/facts';
@@ -56,21 +56,21 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
     </TableScroll>
   </ProjectHero>
 
-  <ProjectSection id="results-title" title="Results on VisDrone">
+  <SheetSection wide id="results-title" title="Results on VisDrone">
     <p class="section-lead">
-      VisDrone2019-MOT val, {spell(dev + heldOut)} sequences from a moving drone camera, scored with
+      VisDrone2019-MOT val, {count(dev + heldOut)} sequences from a moving drone camera, scored with
       TrackEval. Detections are ground truth plus seeded noise, so fig. 1 measures the tracker
       rather than the detector. HOTA, higher is better.
     </p>
 
     <p class="section-lead">
-      Every decision was tuned on {spell(dev)} sequences. The other {spell(heldOut)} were held out
+      Every decision was tuned on {count(dev)} sequences. The other {count(heldOut)} were held out
       and scored once. That doesn’t make Holdfast a better general-purpose tracker. OC-SORT runs
       here without camera-motion compensation, as in its paper, and most of the gap is that.
     </p>
-  </ProjectSection>
+  </SheetSection>
 
-  <ProjectSection id="ablation-title" title="What each piece adds">
+  <SheetSection wide id="ablation-title" title="What each piece adds">
     <p class="section-lead">
       Each piece helps on the input it targets and nowhere else, except the last.
     </p>
@@ -104,16 +104,16 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
     </p>
     <p class="section-lead">
       A Mahalanobis gate on the first matching stage is the textbook move. Measured, it cost about
-      {spell(gateCost)} HOTA, so it came out. The same seed gives byte-identical results on
+      {count(gateCost)} HOTA, so it came out. The same seed gives byte-identical results on
       macOS/Clang and Linux/GCC. The random distributions are written by hand because the standard
       library’s aren’t portable between implementations.
     </p>
     <p class="section-lead">
       The tracker itself is {trackerMs} ms a frame. End to end with a real detector it is{' '}
-      {fps.oneCore} fps on one core and {fps.twoCores} on two, so the detector is what should move
-      to a GPU.
+      {fps.oneCore} fps on 1 core and {fps.twoCores} on 2, so the detector is what should move to a
+      GPU.
     </p>
-  </ProjectSection>
+  </SheetSection>
 
   <ProjectWriting current="holdfast" />
   <NextProject current="holdfast" />
@@ -147,8 +147,6 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
   
   .table thead th {
     border-block-start: var(--rule-row) solid var(--rule-color);
-    color: var(--fg-caption);
-    font-size: var(--size-label);
   }
   
   .table .num {
@@ -171,6 +169,7 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
     display: block;
     color: var(--fg-caption);
     font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
   }
   
   /* One weight for every score; full ink against the body grey picks out Holdfast's column. */

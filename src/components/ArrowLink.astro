@@ -31,17 +31,12 @@ const glyph =
     font-size: var(--size-label);
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-label);
-    text-decoration: none;
+    text-decoration-line: none;
   }
   
+  /* The site's link underline, carried by the words alone so the glyph after them stays bare. */
   .arrow-link-label {
+    text-decoration: inherit;
     text-decoration-line: underline;
-    text-decoration-color: var(--prose-underline-color);
-    text-decoration-thickness: var(--rule-figure);
-    text-underline-offset: 0.3em;
-  }
-  
-  .arrow-link:hover .arrow-link-label {
-    text-decoration-color: currentcolor;
   }
 </style>

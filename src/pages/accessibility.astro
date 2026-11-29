@@ -1,6 +1,6 @@
 ---
 import SheetHero from '@src/components/SheetHero.astro';
-import PageSection from '@src/components/pages/PageSection.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import { site } from '@src/data/site';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
@@ -41,13 +41,13 @@ const untested = [
     </p>
   </SheetHero>
 
-  <PageSection id="how" title="How the site is built">
+  <SheetSection prose id="how" title="How the site is built">
     <ul class="measures">
       {measures.map(measure => <li>{measure}</li>)}
     </ul>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="automated" title="Checked on every build">
+  <SheetSection prose id="automated" title="Checked on every build">
     <ul class="measures">
       {automated.map(check => <li>{check}</li>)}
     </ul>
@@ -55,25 +55,25 @@ const untested = [
       Automated checks catch a minority of accessibility problems. They are good at missing names
       and bad contrast, and blind to whether a page makes sense read aloud.
     </p>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="untested" title="Not tested yet">
+  <SheetSection prose id="untested" title="Not tested yet">
     <ul class="measures">
       {untested.map(gap => <li>{gap}</li>)}
     </ul>
     <p>
       I don’t use a screen reader day to day, and testing with one properly takes more than
-      switching it on for five minutes. I’ll take items off this list as I test them.
+      switching it on for a few minutes. I’ll take items off this list as I test them.
     </p>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="report" title="Report a problem">
+  <SheetSection prose id="report" title="Report a problem">
     <p>
       If something here gets in your way, email <a href={`mailto:${site.email}`}>{site.email}</a>
       with the address of the page and what happened. Tell me what you were using (browser, screen
       reader, zoom level) and I will fix it.
     </p>
-  </PageSection>
+  </SheetSection>
 </Base>
 
 <style>

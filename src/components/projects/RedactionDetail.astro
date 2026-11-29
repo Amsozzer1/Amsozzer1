@@ -61,9 +61,9 @@ const each = attempts.every(attempt => attempt.runs === attempts[0].runs)
 <style>
   /* A view on a drawing sheet sits on clear paper, so a hero's grid never runs through its marks. The padding hangs outside the column, so the text still lines up with the page. Every leader length below is measured in the name's own size, from Redaction Bold's outlines: 1000 units to the em, a 0.84 em baseline in a 1.08 line. */
   .redaction {
-    --name: var(--size-h3);
+    --name: var(--size-h2);
     --dot: calc(var(--space-3xs) + var(--rule-row));
-    --tracking-name: var(--tracking-h3);
+    --tracking-name: var(--tracking-h2);
   
     container: redaction / inline-size;
     max-inline-size: calc(var(--layout-prose-max) + 2 * var(--space-s));

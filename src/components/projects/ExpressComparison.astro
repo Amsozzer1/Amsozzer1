@@ -1,5 +1,5 @@
 ---
-import { count, spell } from '@src/components/projects/_helpers/projects.functions';
+import { count } from '@src/components/projects/_helpers/projects.functions';
 import Dimension from '@src/components/projects/Dimension.astro';
 import FigLabel from '@src/components/projects/FigLabel.astro';
 import { facts } from '@src/data/facts';
@@ -17,7 +17,7 @@ const {
   stats,
 } = facts.plusweb;
 
-const method = `Both servers single-threaded and pinned to one core of a ${spell(box.cores)}-core ${box.cpu} box, identical routes, handlers and payloads. Both run on libuv and llhttp, so the event loop, parser and I/O model are the same.`;
+const method = `Both servers single-threaded and pinned to one core of a ${count(box.cores)}-core ${box.cpu} box, identical routes, handlers and payloads. Both run on libuv and llhttp, so the event loop, parser and I/O model are the same.`;
 
 const fastest = Math.max(...throughput.map(row => row.plusweb));
 const percent = (value: number) => (value / fastest) * 100;
@@ -126,7 +126,7 @@ const others = [
   <div class="more">
     <table class="table others">
       <caption class="caption">
-        <FigLabel n={2}>{`And everything else, at ${spell(connections)} connections`}</FigLabel>
+        <FigLabel n={2}>{`And everything else, at ${count(connections)} connections`}</FigLabel>
       </caption>
       <thead>
         <tr>
@@ -196,10 +196,6 @@ const others = [
   .table thead th,
   .table thead td {
     padding-block: var(--space-xs);
-    color: var(--fg-caption);
-    font-family: var(--font-body);
-    font-size: var(--size-label);
-    font-weight: 400;
   }
   
   .table tr {
@@ -282,11 +278,14 @@ const others = [
     fill: var(--color-rule-light);
   }
   
+  /* How it was measured, in the site's small label so it reads as part of the figure, not the text. */
   .method {
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-s);
-    color: var(--fg-caption);
+    color: var(--fg-secondary);
     font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
   }
   
   .more {

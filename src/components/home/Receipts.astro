@@ -6,15 +6,15 @@ import {
   production,
 } from '@src/components/home/_helpers/receipts.consts';
 import LeakFigure from '@src/components/home/LeakFigure.astro';
-import Section from '@src/components/home/Section.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 ---
 
-<Section id="agents-title" label="Where it breaks" first wide>
+<SheetSection id="agents-title" title="Where it breaks" sectionId="projects" wide>
   {features.map(({ id, heading, account, figure, links }) => <article
     class="feature"
     aria-labelledby={`feature-${id}`}
   >
-    <h3 class="feature-heading" id={`feature-${id}`}>{heading}</h3>
+    <h3 id={`feature-${id}`}>{heading}</h3>
     <div class="account">
       {account.map(sentences => <p>{sentences}</p>)}
     </div>
@@ -23,12 +23,12 @@ import Section from '@src/components/home/Section.astro';
       {links.map(({ label, href }) => <li><a class="link" {href}>{label}</a></li>)}
     </ul>
   </article>)}
-</Section>
+</SheetSection>
 
-<Section id="production-title" label="In production" wide>
+<SheetSection id="production-title" title="In production" wide>
   <ul class="entries">
     {production.map(({ name, href, line }) => <li class="entry">
-      <h3 class="entry-name"><a class="entry-link" {href}>{name}</a></h3>
+      <h3 class="h4"><a class="entry-link" {href}>{name}</a></h3>
       <p class="entry-line">{line}</p>
     </li>)}
   </ul>
@@ -37,19 +37,19 @@ import Section from '@src/components/home/Section.astro';
       {insurance.before}<a class="link" href={insurance.href}>{insurance.label}</a>{insurance.after}
     </p>
   </div>
-</Section>
+</SheetSection>
 
-<Section id="built-title" label="Also built" wide>
+<SheetSection id="built-title" title="Also built" wide>
   <ul class="builds">
     {builds.map(({ name, href, what }) => <li class="build">
       <a class="link build-name" {href}>{name}</a><span class="vh">: </span>
       <span class="build-what">{what}</span>
     </li>)}
   </ul>
-</Section>
+</SheetSection>
 
 <style>
-  /* Three levels of work, told apart under a squint by several things at once. A feature: a serif heading at heading size, the account in body ink at body size, a drawing, and the most air. An entry: a sans name, a short grey paragraph, less air. A line: a small name and grey words, packed tight. */
+  /* Three levels of work, told apart under a squint by several things at once. A feature: an h3 in the serif, the account in body ink at body size, a drawing, and the most air. An entry: an h4 name a step down, a short grey paragraph, less air. A line: a small sans name and grey words, packed tight. */
   .feature {
     display: grid;
     row-gap: var(--space-m);
@@ -60,16 +60,6 @@ import Section from '@src/components/home/Section.astro';
     margin-block-start: var(--space-xl);
     padding-block-start: var(--space-xl);
     border-block-start: var(--rule-row) solid var(--rule-color);
-  }
-  
-  .feature-heading {
-    color: var(--fg);
-    font-family: var(--font-display);
-    font-size: var(--size-h3);
-    font-weight: 700;
-    line-height: var(--leading-heading);
-    letter-spacing: var(--tracking-h3);
-    text-wrap: balance;
   }
   
   .account {
@@ -91,16 +81,6 @@ import Section from '@src/components/home/Section.astro';
     padding: 0;
     list-style: none;
     font-size: var(--size-small);
-  }
-  
-  /* Every link on the page reads one way: ink, a light underline that turns amber under a pointer. */
-  .link {
-    color: var(--fg);
-    text-decoration-color: var(--rule-color);
-  }
-  
-  .link:hover {
-    text-decoration-color: var(--color-amber);
   }
   
   .links .link {
@@ -129,22 +109,6 @@ import Section from '@src/components/home/Section.astro';
     border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
-  /* Set like the post under Writing: the serif of a feature, a size down, so an entry never reads as a section label. */
-  .entry-name {
-    color: var(--fg);
-    font-family: var(--font-display);
-    font-size: var(--size-lead);
-    font-weight: 700;
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-h4);
-  }
-  
-  /* A heading in a list: its place says it is a link, so the underline waits for a pointer or focus. */
-  .entry-link {
-    text-decoration-line: none;
-    text-decoration-color: var(--rule-color);
-  }
-  
   /* The hit area reaches a full touch target without pushing the rows apart. */
   .entry-link,
   .build-name {
@@ -157,12 +121,6 @@ import Section from '@src/components/home/Section.astro';
     position: absolute;
     inset: calc((100% - var(--layout-target-min)) / 2) 0;
     content: '';
-  }
-  
-  .entry-link:hover,
-  .entry-link:focus-visible {
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-amber);
   }
   
   .entry-line,

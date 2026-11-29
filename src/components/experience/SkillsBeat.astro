@@ -1,72 +1,34 @@
 ---
-import Band from '@src/components/Band.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import resume from '@src/data/resume.json';
 ---
 
-<Band ground="paper" labelledby="skills" class="beat">
-  <div class="container">
-    <div class="head">
-      <h2 id="skills" class="title">Skills</h2>
-      <p class="note">The same list as the résumé</p>
-    </div>
-    <dl class="skills">
-      {resume.skills.map(({ name, keywords }) => <div class="row">
-        <dt>{name}</dt>
-        <dd>
-          <ul class="keywords">
-            {keywords.map((keyword, index) => <li>
-              {keyword}
-              {index < keywords.length - 1 && <span aria-hidden="true"> · </span>}
-            </li>)}
-          </ul>
-        </dd>
-      </div>)}
-    </dl>
-  </div>
-</Band>
+<SheetSection id="skills" title="Skills">
+  <p slot="head" class="note">The same list as the résumé</p>
+  <dl class="skills">
+    {resume.skills.map(({ name, keywords }) => <div class="row section-item">
+      <dt class="kicker">{name}</dt>
+      <dd>
+        <ul class="keywords">
+          {keywords.map((keyword, index) => <li>
+            {keyword}
+            {index < keywords.length - 1 && <span aria-hidden="true"> · </span>}
+          </li>)}
+        </ul>
+      </dd>
+    </div>)}
+  </dl>
+</SheetSection>
 
 <style>
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs) var(--space-l);
-    align-items: baseline;
-    justify-content: space-between;
-    padding-block: var(--space-m);
-    border-block-start: var(--rule-figure) solid var(--fg);
-  }
-  
-  .title {
-    font-size: var(--size-h3);
-  }
-  
   .note {
-    color: var(--fg-caption);
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
-  }
-  
-  .skills {
-    border-block-start: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
   }
   
   .row {
     display: grid;
-    gap: var(--space-3xs);
-    padding-block: var(--space-m);
-    border-block-end: var(--rule-row) solid var(--rule-color);
-  }
-  
-  .row:last-child {
-    border-block-end: 0;
-  }
-  
-  dt {
-    color: var(--fg-caption);
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
+    gap: var(--space-2xs);
   }
   
   .keywords {
@@ -74,7 +36,7 @@ import resume from '@src/data/resume.json';
     flex-wrap: wrap;
     gap: var(--space-3xs) var(--space-2xs);
     padding: 0;
-    color: var(--fg);
+    color: var(--fg-body);
     list-style: none;
   }
   
@@ -83,37 +45,8 @@ import resume from '@src/data/resume.json';
     gap: var(--space-2xs);
   }
   
-  @media (width >= 48rem) {
-    .row {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 5fr);
-      gap: var(--space-l);
-      align-items: baseline;
-    }
-  }
-  
-  /* The page grid: each group's name in the label column, the list in the body column. */
-  @media (width >= 64rem) {
-    .row {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
-      column-gap: var(--space-2xl);
-    }
-  }
-  
   @media print {
-    .beat {
-      padding-block: var(--space-s);
-    }
-  
-    .title {
-      font-size: var(--size-h4);
-    }
-  
-    .head {
-      padding-block: var(--space-2xs);
-    }
-  
     .row {
-      padding-block: var(--space-2xs);
       break-inside: avoid;
     }
   

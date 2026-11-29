@@ -1,4 +1,5 @@
 import { facts } from '@src/data/facts';
+import { lowerFirst } from '@src/lib/text';
 
 export type ProjectSlug =
   'plusweb' | 'ams-x' | 'pdf-redactor' | 'mnist' | 'emberlink' | 'holdfast' | 'seamline';
@@ -32,6 +33,7 @@ export interface Project {
 }
 
 const { mnist, pdfRedactor, emberlink, holdfast, seamline } = facts;
+const redactorRuns = pdfRedactor.attempts.reduce((total, attempt) => total + attempt.runs, 0);
 const count = (value: number) => value.toLocaleString('en-US');
 
 export const projects: Project[] = [
@@ -41,14 +43,15 @@ export const projects: Project[] = [
     number: '01',
     name: 'pdf-redactor',
     kind: 'a benchmark task',
-    tagline:
-      'A task submitted to Terminal-Bench 3, under review. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) failed it on every run, each sure it had passed.',
-    summary:
-      'A task submitted to Terminal-Bench 3, under review: redact court filings so nothing under the box is recoverable and nothing else changes. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on all six runs. Each agent tested its own redactor, got a clean result, and stopped with names still recoverable.',
+    tagline: `A task ${lowerFirst(pdfRedactor.status)}. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) failed it on every run, each sure it had passed.`,
+    summary: `A task ${lowerFirst(pdfRedactor.status)}: redact court filings so nothing under the box is recoverable and nothing else changes. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on all ${redactorRuns} runs. Each agent tested its own redactor, got a clean result, and stopped with names still recoverable.`,
     specs: [
       { label: 'graded on', value: `${pdfRedactor.documents} hidden documents, one miss fails` },
       { label: 'given', value: `a written policy and ${pdfRedactor.samples} sample filings` },
-      { label: 'agents', value: 'Claude Code (Opus 5.5) and Codex (GPT-6 Sol), three runs each' },
+      {
+        label: 'agents',
+        value: `Claude Code (Opus 5.5) and Codex (GPT-6 Sol), ${pdfRedactor.attempts[0].runs} runs each`,
+      },
       {
         label: 'best run',
         value: `${Math.max(...pdfRedactor.attempts[0].passed)} of ${pdfRedactor.documents}`,

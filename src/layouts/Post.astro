@@ -5,6 +5,7 @@ import SheetHero from '@src/components/SheetHero.astro';
 import { getPosts, type Post } from '@src/data/posts';
 import { postSheet } from '@src/data/sheets';
 import Base from '@src/layouts/Base.astro';
+import { sectionize } from '@src/lib/markdown/sections';
 import { postSeo } from '@src/lib/seo/post';
 
 interface Props {
@@ -21,10 +22,10 @@ const minutes = Math.max(
   Math.round((post.body?.split(/\s+/).filter(Boolean).length ?? 0) / 230),
 );
 const posts = await getPosts();
+const body = sectionize(await Astro.slots.render('default'));
 const sheet = {
   number: postSheet(posts.length - posts.findIndex(({ id }) => id === post.id), posts.length),
   title,
-  date: pubDate,
 };
 ---
 
@@ -42,28 +43,24 @@ const sheet = {
     </SheetHero>
 
     <div class="container">
-      <div class="post-body prose">
-        <slot />
-      </div>
+      <div class="post-body" set:html={body} />
     </div>
 
     <footer class="post-footer">
       <div class="container">
-        <ArrowLink href="/writing" label="all writing" />
+        <ArrowLink href="/writing" label="All writing" />
       </div>
     </footer>
   </article>
 </Base>
 
 <style>
-  /* The measure goes on each block instead of the column, so a wide figure can take the whole content column. */
   .post-body {
-    max-inline-size: none;
-    padding-block: var(--space-2xl);
+    padding-block-start: var(--space-2xl);
   }
   
   .post-footer {
-    padding-block: 0 var(--space-xl);
+    padding-block-start: var(--space-2xl);
   }
   
   @media print {
@@ -74,27 +71,24 @@ const sheet = {
 </style>
 
 <style is:global>
-  /* Global because the post's Markdown renders outside this component's scope. */
-  .post-body > * {
+  /* Global because the post's Markdown renders outside this component's scope. The measure goes on each block instead of the column, so a wide figure can take the whole body column. */
+  .post-body :is(.post-intro, .section-body) > * {
     max-inline-size: var(--layout-prose-max);
   }
   
-  .post-body > .wide {
+  .post-body :is(.post-intro, .section-body) > .wide {
     max-inline-size: none;
   }
   
-  .post-body h2 {
-    margin-block-start: var(--space-2xl);
-    font-size: var(--size-h3);
+  .post-body .post-intro {
+    max-inline-size: none;
   }
   
   .post-body h3 {
     margin-block-start: var(--space-xl);
-    font-size: var(--size-h4);
   }
   
-  .post-body h2 + *,
-  .post-body h3 + * {
+  .post-body .section-body h3 + * {
     margin-block-start: var(--space-s);
   }
   
@@ -348,39 +342,16 @@ const sheet = {
     border: 0;
   }
   
-  /* Wide desktop: the label column every other sheet uses. Each section heading sits in it, level with the section's first paragraph; the text runs in the content column at the reading measure, and a wide figure takes the whole column. */
-  @media (width >= 80rem) {
-    .post-body {
+  /* The text before the first section sits in the body column, where every section's text runs. */
+  @media (width >= 64rem) {
+    .post-intro {
       display: grid;
       grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
       column-gap: var(--space-2xl);
-      align-items: start;
     }
   
-    .post-body > :not(h2) {
+    .post-intro > * {
       grid-column: 2;
-    }
-  
-    .post-body > h2 {
-      grid-column: 1;
-      grid-row: span 3;
-      letter-spacing: var(--tracking-h3);
-    }
-  
-    .post-body > h2,
-    .post-body > h2 + *,
-    .post-body > h2 + .post-figure {
-      margin-block-start: var(--space-2xl);
-    }
-  
-    /* Grid items keep both margins, so the figure's own space is enough. */
-    .post-body > .post-figure + :not(h2) {
-      margin-block-start: 0;
-    }
-  
-    .post-body > h2:first-child,
-    .post-body > h2:first-child + * {
-      margin-block-start: 0;
     }
   }
 </style>

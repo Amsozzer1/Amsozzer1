@@ -3,7 +3,7 @@ import SheetHero from '@src/components/SheetHero.astro';
 import { execFileSync } from 'node:child_process';
 import FactList from '@src/components/pages/FactList.astro';
 import FormattedDate from '@src/components/pages/FormattedDate.astro';
-import PageSection from '@src/components/pages/PageSection.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import Pending from '@src/components/pages/Pending.astro';
 import lighthouse from '@src/data/lighthouse.json';
 import { site } from '@src/data/site';
@@ -54,13 +54,13 @@ const faces = [
 <Base seo={routeSeo('/colophon')}>
   <SheetHero quiet="Colophon." ink="How this site is built.">
     <p slot="lede">
-      Static HTML and CSS, typeset in three libre faces, deployed from a public repository. Pages
-      ship no JavaScript of their own unless they carry a demo, and the only script everywhere is a
-      deferred analytics beacon. Every page has a Markdown twin for agents.
+      Static HTML and CSS, typeset in Redaction, Uncut Sans and Sozzer Mono, deployed from a public
+      repository. Pages ship no JavaScript of their own unless they carry a demo, and the only
+      script everywhere is a deferred analytics beacon. Every page has a Markdown twin for agents.
     </p>
   </SheetHero>
 
-  <PageSection id="stack" title="Stack">
+  <SheetSection prose id="stack" title="Stack">
     <FactList>
       <div>
         <dt>Generator</dt>
@@ -117,9 +117,9 @@ const faces = [
         </dd>
       </div>
     </FactList>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="type" title="Type">
+  <SheetSection prose id="type" title="Type">
     <FactList>
       {faces.map(({ name, role, credit, licence, href }) => <div>
         <dt>{name}</dt>
@@ -130,9 +130,9 @@ const faces = [
       Every face is subset to the characters this site sets, self-hosted, and paired with a
       metric-matched fallback so nothing shifts when the real font arrives.
     </p>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="checks" title="Checks">
+  <SheetSection prose id="checks" title="Checks">
     <p>
       There is no test suite. Every push runs Prettier, ESLint, Stylelint and the TypeScript check,
       builds the site, then validates the HTML and every internal link. Lighthouse CI fails the
@@ -142,9 +142,9 @@ const faces = [
       <a href="/accessibility">The accessibility statement</a> lists what those checks cannot cover,
       and the keyboard, screen reader and zoom testing I haven’t done yet.
     </p>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="lighthouse" title="Lighthouse">
+  <SheetSection prose id="lighthouse" title="Lighthouse">
     {scores.length ? (
       <>
         <dl class="scores">
@@ -170,17 +170,17 @@ const faces = [
     ) : (
       <Pending />
     )}
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="source" title="Source">
+  <SheetSection prose id="source" title="Source">
     <p>
-      The whole site is in a public repository, beside the profile README it shares with:
-      <a href={repo}>github.com/Amsozzer1/Amsozzer1</a>.
+      The whole site is in one public repository with the GitHub profile README.
+      <a href={repo}>Source on GitHub</a>.
     </p>
     <p class="build">
       Built from commit <a href={`${repo}/commit/${commit}`}><code>{commit.slice(0, 7)}</code></a>.
     </p>
-  </PageSection>
+  </SheetSection>
 </Base>
 
 <style>
@@ -203,7 +203,7 @@ const faces = [
   .score dd {
     margin: var(--space-3xs) 0 0;
     font-family: var(--font-display);
-    font-size: var(--size-h3);
+    font-size: var(--size-h2);
     line-height: var(--leading-heading);
   }
   

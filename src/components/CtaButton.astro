@@ -41,8 +41,10 @@ const { href, direction, bleed = false, class: className, ...rest } = Astro.prop
     text-decoration-line: underline;
   }
   
+  /* The glyph is set a size up but takes no more line than the words, so every button is one height. */
   .arrow {
     font-size: var(--size-body);
+    line-height: 1;
   }
   
   /* Phones: a bar that runs edge to edge. The page pulls it into the gutter; this is the padding that matches. */

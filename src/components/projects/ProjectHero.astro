@@ -33,7 +33,6 @@ const and = (parts: string[]) =>
   back={{ href: '/#projects', label: 'Projects' }}
   graph={graph}
   sharedTitle={project.slug}
-  class="project-hero"
 >
   {hasLede ? (
     <Fragment slot="lede"><slot name="lede" /></Fragment>
@@ -51,10 +50,3 @@ const and = (parts: string[]) =>
   </Fragment>
   {hasFigure && <Fragment slot="figure"><slot name="figure" /></Fragment>}
 </SheetHero>
-
-<style>
-  /* Each project section opens on its own hairline; this keeps the first one off the amber band. */
-  .project-hero {
-    margin-block-end: var(--space-xl);
-  }
-</style>

@@ -1,6 +1,6 @@
 ---
 import { projectBySlug } from '@src/components/projects/_helpers/projects.functions';
-import ProjectSection from '@src/components/projects/ProjectSection.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import { getPosts } from '@src/data/posts';
 import type { ProjectSlug } from '@src/data/projects';
 
@@ -21,14 +21,16 @@ const related = (project.writing ?? []).map(id => {
 });
 ---
 
-{related.length > 0 && <ProjectSection id="writing-title" title="Written up">
+{related.length > 0 && <SheetSection wide id="writing-title" title="Written up">
   <ul class="list">
     {related.map(post => <li class="item">
-      <a class="link" href={`/writing/${post.id}`}>{post.data.displayTitle ?? post.data.title}</a>
+      <a class="link h4" href={`/writing/${post.id}`}
+        >{post.data.displayTitle ?? post.data.title}</a
+      >
       <p class="description">{post.data.description}</p>
     </li>)}
   </ul>
-</ProjectSection>}
+</SheetSection>}
 
 <style>
   .list {
@@ -41,21 +43,12 @@ const related = (project.writing ?? []).map(id => {
   
   .item {
     display: grid;
-    gap: var(--space-3xs);
+    gap: var(--space-2xs);
     max-inline-size: var(--layout-prose-max);
   }
   
   .link {
     justify-self: start;
-    font-family: var(--font-display);
-    font-size: var(--size-h4);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-h4);
-    text-decoration-color: var(--rule-color);
-  }
-  
-  .link:hover {
-    text-decoration-color: var(--color-amber);
   }
   
   .description {

@@ -1,15 +1,16 @@
 ---
 import SheetHero from '@src/components/SheetHero.astro';
-import PageSection from '@src/components/pages/PageSection.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import { facts } from '@src/data/facts';
 import resume from '@src/data/resume.json';
 import { site } from '@src/data/site';
 import Base from '@src/layouts/Base.astro';
-import { monthYearLong } from '@src/lib/dates';
+import { monthYear } from '@src/lib/dates';
 import { routeSeo } from '@src/lib/seo/meta';
 
 const [current] = resume.work;
 const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
+const { ageBack, wrightYears, cSemesters, daysToStart, printers } = facts.background;
 ---
 
 <Base seo={routeSeo('/about')}>
@@ -20,45 +21,45 @@ const dailyUsers = facts.experience.fyclabs.dailyUsers.toLocaleString('en-US');
     </p>
   </SheetHero>
 
-  <PageSection id="school" title="School">
+  <SheetSection prose id="school" title="School">
     <p>
-      I was born in the United States, grew up in Pakistan, and came back at eighteen to start at
+      I was born in the United States, grew up in Pakistan, and came back at {ageBack} to start at
       Wilbur Wright College, a two-year school. A conversation in a physics class there put me on
-      its engineering pathway, which guarantees a transfer if you hold your grades. Two and a half
+      its engineering pathway, which guarantees a transfer if you hold your grades. {wrightYears}
       years later I went to the University of Illinois Urbana-Champaign with a group of friends.
     </p>
     <p>
       At Wright I was the college’s first computer science tutor, teaching calculus, physics,
-      chemistry and two semesters of C. That’s how Dr. Espiritu found me and put me on her research
-      into pairing students who had already transferred with students still trying to.
+      chemistry and {cSemesters} semesters of C. That’s how Dr. Espiritu found me and put me on her
+      research into pairing students who had already transferred with students still trying to.
     </p>
     <p>
       I paid for all of it myself: gas-station shifts, busboy shifts, cleaning toilets, tutoring and
       lab assistant work.
     </p>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="work" title="Work">
+  <SheetSection prose id="work" title="Work">
     <p>
       I emailed FYCLabs’ COO while I was still in school, saying who I was and why I wanted to work
-      there, and started three days after I finished.
+      there, and started {daysToStart} days after I finished.
     </p>
     <p>
       At FYCLabs I shipped a sign-on used by {dailyUsers}+ people a day, overnight jobs that caught
       an insurance carrier silently dropping our policy photos, and a React Native app I built from
       zero to launch with one other engineer. I’ve been a full-stack engineer at
-      {site.employer.name} since {monthYearLong(current.startDate)}.
+      {site.employer.name} since {monthYear(current.startDate)}.
       <a href="/experience">The experience page</a> has the details.
     </p>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="outside" title="Outside work">
+  <SheetSection prose id="outside" title="Outside work">
     <p>
-      I buy broken hardware and fix it. A lot I bought last spring came with four Bambu Lab
+      I buy broken hardware and fix it. A lot I bought last spring came with {printers} Bambu Lab
       printers, and I ended up running a small printing business on Etsy without ever deciding to.
       <a href="/projects/ams-x">AMS-X</a> came out of the most repetitive part of it, swapping
       filament.
     </p>
     <p>I also watch an unreasonable amount of financial reality television.</p>
-  </PageSection>
+  </SheetSection>
 </Base>

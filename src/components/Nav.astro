@@ -45,7 +45,7 @@ const current = ({ href, section }: NavItem) => {
         download="ahmed-sozzer-resume.pdf"
         aria-label="Résumé (PDF)"
       >
-        Résumé <span aria-hidden="true">↓</span>
+        Résumé (PDF) <span class="glyph" aria-hidden="true">↓</span>
       </a>
     </li>
   </ul>
@@ -55,7 +55,7 @@ const current = ({ href, section }: NavItem) => {
   .list {
     display: flex;
     justify-content: space-between;
-    column-gap: var(--space-xs);
+    column-gap: var(--space-2xs);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -64,7 +64,7 @@ const current = ({ href, section }: NavItem) => {
     letter-spacing: var(--tracking-label);
   }
   
-  /* Five links with 44px targets need about 327px, so on 320px phones contact (it only points at the footer) gives up its slot. */
+  /* Five links with 44px targets need about 400px, so on narrower phones contact (it only points at the footer) gives up its slot. */
   .wide {
     display: none;
   }
@@ -98,7 +98,22 @@ const current = ({ href, section }: NavItem) => {
     color: var(--color-text);
   }
   
+  /* On the narrowest phones the download arrow gives way so the four links still fit; the words already say PDF. */
+  .glyph {
+    display: none;
+  }
+  
   @media (width >= 24rem) {
+    .list {
+      column-gap: var(--space-xs);
+    }
+  
+    .glyph {
+      display: inline;
+    }
+  }
+  
+  @media (width >= 26rem) {
     .wide {
       display: list-item;
     }

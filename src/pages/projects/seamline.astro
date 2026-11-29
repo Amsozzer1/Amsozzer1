@@ -1,14 +1,14 @@
 ---
-import { projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
+import { count, projectBySlug } from '@src/components/projects/_helpers/projects.functions';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
-import ProjectSection from '@src/components/projects/ProjectSection.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
 
 const project = projectBySlug('seamline');
-const { wasmTargets, jointWeldsPerCrossing } = facts.seamline;
+const { wasmTargets, jointWeldsPerCrossing, halves } = facts.seamline;
 ---
 
 <Base page="project" seo={routeSeo('/projects/seamline')}>
@@ -28,10 +28,14 @@ const { wasmTargets, jointWeldsPerCrossing } = facts.seamline;
     }
   />
 
-  <ProjectSection id="core-title" title="One Rust crate, two WebAssembly builds">
+  <SheetSection
+    wide
+    id="core-title"
+    title={`One Rust crate, ${wasmTargets.length} WebAssembly builds`}
+  >
     <p class="section-lead">
       <code>seamcore</code> is one Rust crate holding spec validation, seam extraction, the
-      sequencer and the plan checker. It is compiled to WebAssembly {spell(wasmTargets.length)}
+      sequencer and the plan checker. It is compiled to WebAssembly {count(wasmTargets.length)}
       {' '}times, once for the {wasmTargets[0]} and once for {wasmTargets[1]}. The editor runs it on
       every keystroke and the server runs it on every saved plan, so the validation is written once
       and there’s no second copy to keep in sync.
@@ -45,20 +49,20 @@ const { wasmTargets, jointWeldsPerCrossing } = facts.seamline;
       <li>
         A run is an event log. The cell writes each event to Postgres before publishing it, and the
         operator screen rebuilds itself from that log over server-sent events, resuming from the
-        last event it saw. Two operators clicking start at once cannot start the cell twice, and a
-        server restart shows up as a fault they can retry, the same way a controller losing power
+        last event it saw. If 2 operators click start at once, the cell still starts only once, and
+        a server restart shows up as a fault they can retry, the same way a controller losing power
         would.
       </li>
       <li>
         The sequencer uses fixed rules and no optimizer. Tack everything, weld from the center out,
         alternate faces to balance heat. Stated that plainly, the center-out rule failed on the
         seams that matter most: a full-length stiffener runs through the center, so neither end is
-        farther out. Those get welded as two halves, both starting at the center.
+        farther out. Those get welded in {halves} halves, both starting at the center.
       </li>
     </ul>
-  </ProjectSection>
+  </SheetSection>
 
-  <ProjectSection id="limits-title" title="What it doesn’t do">
+  <SheetSection wide id="limits-title" title="What it doesn’t do">
     <p class="section-lead">
       Parametric flat-bar panels only: no CAD import, no tees, no bulb flats, no cutouts. Reading
       STEP geometry properly needs a kernel and a lot more than the one day this was built in, and
@@ -69,11 +73,11 @@ const { wasmTargets, jointWeldsPerCrossing } = facts.seamline;
     <p class="section-lead">
       Crossings are modeled the way the parts are actually built: longitudinals run continuously,
       transverses are cut into pieces between them, and at each crossing the fillets split around
-      the web so every piece end takes {spell(jointWeldsPerCrossing.correct)} joint welds. The first
-      draft had {spell(jointWeldsPerCrossing.firstDraft)}, and drawing the parts out on paper found
+      the web so every piece end takes {count(jointWeldsPerCrossing.correct)} joint welds. The first
+      draft had {count(jointWeldsPerCrossing.firstDraft)}, and drawing the parts out on paper found
       that before anything in the test suite did.
     </p>
-  </ProjectSection>
+  </SheetSection>
 
   <NextProject current="seamline" />
 </Base>

@@ -4,20 +4,24 @@ import ThroughLine from '@src/components/experience/ThroughLine.astro';
 import SheetHero from '@src/components/SheetHero.astro';
 import resume from '@src/data/resume.json';
 import { site } from '@src/data/site';
-import { monthYearLong } from '@src/lib/dates';
+import { monthYear } from '@src/lib/dates';
 
 const [current] = resume.work;
 ---
 
 <SheetHero quiet="Where I’ve worked," ink="and what I shipped there." graph={false}>
   <p slot="lede">
-    Full-stack engineer at {site.employer.name} since {monthYearLong(current.startDate)}. Before
-    that I was at FYCLabs, a studio that builds products for startups. I worked with the founders
-    and the people using what we shipped, and built the frontend, the backend and the pipeline that
-    put it in production.
+    Full-stack engineer at {site.employer.name} since {monthYear(current.startDate)}. Before that I
+    was at FYCLabs, a studio that builds products for startups. I worked with the founders and the
+    people using what we shipped, and built the frontend, the backend and the pipeline that put it
+    in production.
   </p>
-  <CtaButton slot="actions" href={site.resumePdf} download="ahmed-sozzer-resume.pdf"
-    >Download the PDF<span class="vh">{' of my résumé'}</span></CtaButton
+  <CtaButton
+    slot="actions"
+    href={site.resumePdf}
+    download="ahmed-sozzer-resume.pdf"
+    direction="down"
+    >Résumé (PDF)</CtaButton
   >
   <ThroughLine slot="figure" />
 </SheetHero>

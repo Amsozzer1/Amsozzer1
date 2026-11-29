@@ -6,7 +6,6 @@
   --fg-caption: var(--color-text-caption);
   --fg-label: var(--color-text-caption);
   --rule-color: var(--color-rule-light);
-  --prose-underline-color: var(--color-link-underline-prose);
   --focus-ring-color: var(--color-text);
   --focus-halo-color: var(--color-amber);
 
@@ -20,7 +19,6 @@
   --fg-caption: var(--color-text-on-ink-muted);
   --fg-label: var(--color-text-on-ink-muted);
   --rule-color: var(--color-rule-ink);
-  --prose-underline-color: var(--color-amber);
   --focus-ring-color: var(--color-amber);
   --focus-halo-color: var(--color-ground-paper);
 
@@ -64,6 +62,7 @@ h1 {
   font-size: var(--size-h1);
 }
 
+/* One heading ladder on every page. A heading whose place in the outline differs from its weight on the page takes the class of the step it looks like. */
 h2,
 .h2 {
   font-size: var(--size-h2);
@@ -75,15 +74,15 @@ h2,
 h3,
 .h3 {
   font-size: var(--size-h3);
-  font-weight: 400;
-  line-height: var(--leading-tight);
+  font-weight: 700;
+  line-height: var(--leading-heading);
   letter-spacing: var(--tracking-h3);
 }
 
 h4,
 .h4 {
-  font-size: var(--size-h4);
-  font-weight: 400;
+  font-size: var(--size-lead);
+  font-weight: 700;
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-h4);
 }
@@ -106,15 +105,30 @@ th {
   font-weight: 600;
 }
 
+/* The one link style on the site: ink, a light hairline under it that turns amber under a pointer or focus. */
 a {
   color: var(--fg);
   text-decoration-line: underline;
+  text-decoration-color: var(--rule-color);
   text-decoration-thickness: var(--rule-row);
   text-underline-offset: 0.2em;
 }
 
-a:hover {
+a:is(:hover, :focus-visible) {
+  text-decoration-color: var(--color-amber);
   text-decoration-thickness: var(--rule-figure);
+}
+
+/* The one small label: kickers, table heads, the terms in a fact list, a figure's own line. One size, one tracking, sentence case. */
+.kicker,
+thead :is(th, td) {
+  color: var(--fg-label);
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+  font-weight: 400;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-label);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Drops the double-tap zoom wait on controls; pinch zoom still works. */
@@ -169,15 +183,6 @@ pre code {
 
 .prose > * + * {
   margin-block-start: 1em;
-}
-
-.prose a {
-  text-decoration-color: var(--prose-underline-color);
-  text-decoration-thickness: var(--rule-figure);
-}
-
-.prose a:hover {
-  text-decoration-color: currentcolor;
 }
 
 .vh {

@@ -2,14 +2,14 @@
 import { swapSteps } from '@src/components/demos/AmsxSwap/_helpers/amsxSwap.consts';
 import {
   capitalize,
+  count,
   projectBySlug,
-  spell,
 } from '@src/components/projects/_helpers/projects.functions';
 import Callout from '@src/components/projects/Callout.astro';
 import FigLabel from '@src/components/projects/FigLabel.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
-import ProjectSection from '@src/components/projects/ProjectSection.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import ProjectWriting from '@src/components/projects/ProjectWriting.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
@@ -49,7 +49,7 @@ const specs = [
     </figure>
   </ProjectHero>
 
-  <ProjectSection id="slots-title" title="Swapping spools instead of adding slots">
+  <SheetSection wide id="slots-title" title="Swapping spools instead of adding slots">
     <p class="section-lead">
       The printer already pauses and resumes at each material change. All it needed was something to
       do the swap.
@@ -61,13 +61,13 @@ const specs = [
 
     <dl class="counts">
       <div class="count">
-        <dt class="count-label">Stock</dt>
+        <dt class="kicker">Stock</dt>
         <dd class="count-value">
           {stockSpools} slots, {hubSlots} with the hub, all Bambu hardware.
         </dd>
       </div>
       <div class="count">
-        <dt class="count-label">{project.name}</dt>
+        <dt class="kicker">{project.name}</dt>
         <dd class="count-value">
           <var class="count-variable">{spools}</var> spools. The plan is one module per spool. For
           now a person feeds each one.
@@ -77,15 +77,15 @@ const specs = [
 
     <dl class="specs">
       {specs.map(spec => <div class="spec">
-        <dt class="spec-label">{capitalize(spec.label)}</dt>
+        <dt class="kicker">{capitalize(spec.label)}</dt>
         <dd class="spec-value">{spec.value}</dd>
       </div>)}
     </dl>
-  </ProjectSection>
+  </SheetSection>
 
-  <ProjectSection id="swap-title" title="Each step waits to be confirmed">
+  <SheetSection wide id="swap-title" title="Each step waits to be confirmed">
     <p class="section-lead">
-      One swap is the {spell(states.length)} states in fig. 1. The server sends one message at a
+      One swap is the {count(states.length)} states in fig. 1. The server sends one message at a
       time and moves on only when the machine’s own report says that state’s guard holds, never
       because time has passed.
     </p>
@@ -97,27 +97,27 @@ const specs = [
     {/* @TODO: numbers pass - print each state's duration here once a full swap has been filmed and timed */}
     {/* @TODO: film a swap cycle and put the player back */}
     <p class="footage">A filmed swap, timed state by state, is coming.</p>
-  </ProjectSection>
+  </SheetSection>
 
-  <ProjectSection id="where-title" title="Where it is">
+  <SheetSection wide id="where-title" title="Where it is">
     <div class="where">
-      <div>
-        <h3 class="where-label">Running</h3>
+      <div class="section-item">
+        <h3 class="h4">Running</h3>
         <p class="section-lead">
           The protocol half: everything on this page above the spool module.
         </p>
       </div>
-      <div>
-        <h3 class="where-label">On the bench</h3>
+      <div class="section-item">
+        <h3 class="h4">On the bench</h3>
         <p class="section-lead">
-          The spool module. {capitalize(spell(benchMotors))} motors turning on a desk, with the
-          drive and guide parts being printed now. Until they’re mounted, a human does the swap step
-          through the same interface, so nothing above it changes when they go on. Loading works on
-          the bench. Unloading doesn’t yet.
+          The spool module. {count(benchMotors)} motors turning on a desk, with the drive and guide
+          parts being printed now. Until they’re mounted, a human does the swap step through the
+          same interface, so nothing above it changes when they go on. Loading works on the bench.
+          Unloading doesn’t yet.
         </p>
       </div>
     </div>
-  </ProjectSection>
+  </SheetSection>
 
   <ProjectWriting current="ams-x" />
   <NextProject current="ams-x" />
@@ -137,19 +137,14 @@ const specs = [
   
   .count {
     display: grid;
-    gap: var(--space-3xs);
+    gap: var(--space-2xs);
     padding-block: var(--space-s);
     border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
-  .count-label {
-    color: var(--fg-caption);
-    font-size: var(--size-small);
-  }
-  
   .count-value {
     margin: 0;
-    color: var(--fg);
+    color: var(--fg-body);
     font-size: var(--size-small);
   }
   
@@ -168,19 +163,14 @@ const specs = [
   
   .spec {
     display: grid;
-    gap: var(--space-3xs);
+    gap: var(--space-2xs);
     padding-block: var(--space-s);
     border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
-  .spec-label {
-    color: var(--fg-caption);
-    font-size: var(--size-small);
-  }
-  
   .spec-value {
     margin: 0;
-    color: var(--fg);
+    color: var(--fg-body);
     font-size: var(--size-small);
   }
   
@@ -241,6 +231,7 @@ const specs = [
   .step-actor {
     color: var(--fg-caption);
     font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
     text-align: end;
   }
   
@@ -250,38 +241,7 @@ const specs = [
     font-size: var(--size-small);
   }
   
-  .where {
-    display: grid;
-    gap: var(--space-l);
-  }
-  
-  .where-label {
-    color: var(--fg);
-    font-family: var(--font-body);
-    font-size: var(--size-small);
-    font-weight: 600;
-    line-height: var(--leading-tight);
-    letter-spacing: normal;
-  }
-  
-  .where-label + .section-lead {
+  .where h3 + .section-lead {
     margin-block-start: var(--space-2xs);
-  }
-  
-  /* Both lists share one label column, so every value starts at the same x. */
-  @media (width >= 48rem) {
-    .spec,
-    .count {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-      gap: var(--space-m);
-      align-items: baseline;
-    }
-  }
-  
-  @media (width >= 80rem) {
-    .where {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-2xl);
-    }
   }
 </style>

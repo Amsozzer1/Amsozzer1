@@ -1,157 +1,75 @@
 ---
-import Band from '@src/components/Band.astro';
-import { spell } from '@src/components/projects/_helpers/projects.functions';
 import { facts } from '@src/data/facts';
 
 const { services, layerWeeks, shipMonths, engineers } = facts.experience.deliveries;
 // shipMonths is stored as '<2': "under" plus the number.
-const underMonths = spell(Number(shipMonths.replace('<', '')));
+const underMonths = shipMonths.replace('<', '');
 ---
 
-<Band ground="paper" labelledby="same-job" class="stories">
-  <div class="container">
-    <hgroup class="head">
-      <h3 id="same-job" class="title">Two more from the same job</h3>
-      <p class="client">A different client: their backend, our mobile app</p>
-    </hgroup>
+<div id="same-job" class="stories section-item">
+  <h3>Two more from the same job</h3>
+  <p class="kicker client">A different client: their backend, our mobile app</p>
 
-    <div class="grid">
-      <div class="story">
-        <h4>One client layer over five backends</h4>
-        <div class="story-body">
-          <p>
-            Their platform had grown into {spell(services)} separate services, each with its own
-            login and its own idea of what a response looks like. The mobile app had to talk to all
-            of them. I was the engineer closest to the client, so the integration was mine.
-          </p>
-          <p>
-            I put one typed layer over the whole thing, organized by subject instead of by service,
-            so the other developer could call <code>api.auth.signIn()</code> and never learn which
-            backend was behind it. When one of them changed, and they changed constantly, I fixed it
-            in one file instead of in every screen that touched it.
-          </p>
-          <p>
-            I considered putting a real service in the middle. That would have been a sixth thing to
-            deploy and keep running, on top of five backends that kept changing. The client-side
-            layer added nothing to run. I built it in {spell(layerWeeks)} weeks, and the
-            {spell(engineers)} of us shipped the app in under {underMonths} months.
-          </p>
-        </div>
-      </div>
-
-      <div class="story">
-        <h4>A slow feature on their side</h4>
-        <div class="story-body">
-          <p>
-            Their technical lead wanted to add a sixth service, in a new language, because one of
-            their core features was slow. My worry was mostly about our side: nearly every bug we
-            were chasing traced back to a change in one of their existing services, and a new one in
-            a new language meant more of that, plus waiting on their team to build it.
-          </p>
-          <p>
-            Earlier I had asked for read access to their backend so I could understand what we were
-            integrating against, and they gave it to me. Our contract was frontend only, so I
-            couldn’t change anything there. From what I could read, the slow feature looked like an
-            algorithm and data-structure problem that a new language wouldn’t fix.
-          </p>
-          <p>
-            I walked their lead through the bugs we had traced to their services and the workarounds
-            we were carrying for them. Their team chose to optimize the existing services first.
-          </p>
-        </div>
-      </div>
-    </div>
+  <div class="story">
+    <h4>One client layer over {services} backends</h4>
+    <p>
+      Their platform had grown into {services} separate services, each with its own login and its
+      own idea of what a response looks like. The mobile app had to talk to all of them. I was the
+      engineer closest to the client, so the integration was mine.
+    </p>
+    <p>
+      I put one typed layer over the whole thing, organized by subject instead of by service, so the
+      other developer could call <code>api.auth.signIn()</code> and never learn which backend was
+      behind it. When one of them changed, and they changed constantly, I fixed it in one file
+      instead of in every screen that touched it.
+    </p>
+    <p>
+      I considered putting a real service in the middle. That would have been one more thing to
+      deploy and keep running, on top of {services} backends that kept changing. The client-side
+      layer added nothing to run. I built it in {layerWeeks} weeks, and the {engineers} of us
+      shipped the app in under {underMonths} months.
+    </p>
   </div>
-</Band>
+
+  <div class="story">
+    <h4>A slow feature on their side</h4>
+    <p>
+      Their technical lead wanted to add one more service, in a new language, because one of their
+      core features was slow. My worry was mostly about our side: nearly every bug we were chasing
+      traced back to a change in one of their existing services, and a new one in a new language
+      meant more of that, plus waiting on their team to build it.
+    </p>
+    <p>
+      Earlier I had asked for read access to their backend so I could understand what we were
+      integrating against, and they gave it to me. Our contract was frontend only, so I couldn’t
+      change anything there. From what I could read, the slow feature looked like an algorithm and
+      data-structure problem that a new language wouldn’t fix.
+    </p>
+    <p>
+      I walked their lead through the bugs we had traced to their services and the workarounds we
+      were carrying for them. Their team chose to optimize the existing services first.
+    </p>
+  </div>
+</div>
 
 <style>
-  .head {
-    display: grid;
-    gap: var(--space-xs);
-  }
-  
-  .title {
-    font-size: var(--size-h3);
-    font-weight: 700;
-    letter-spacing: var(--tracking-h3);
-  }
-  
   .client {
-    color: var(--fg-caption);
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
+    margin-block-start: var(--space-2xs);
   }
   
-  .grid {
-    display: grid;
-    gap: var(--space-xl);
-    margin-block-start: var(--space-xl);
-  }
-  
+  /* Each story is a row under the job's own heading, opened by the same hairline as the tracks. */
   .story {
-    padding-block-start: var(--space-m);
+    margin-block-start: var(--space-l);
+    padding-block-start: var(--space-l);
     border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
-  .story h4 {
-    font-size: var(--size-h4);
-  }
-  
   .story p {
-    max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-s);
     color: var(--fg-body);
   }
   
-  @media (width >= 64rem) {
-    .head {
-      grid-template-columns: auto auto;
-      align-items: end;
-      justify-content: space-between;
-      column-gap: var(--space-xl);
-    }
-  
-    .client {
-      text-align: end;
-    }
-  
-    /* The page grid: the story's name in the label column, its text in the body column, the same as the tracks above. */
-    .story {
-      display: grid;
-      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
-      column-gap: var(--space-2xl);
-    }
-  
-    .story-body > :first-child {
-      margin-block-start: 0;
-    }
-  }
-  
   @media print {
-    .stories {
-      padding-block: var(--space-s);
-    }
-  
-    .title {
-      font-size: var(--size-h4);
-    }
-  
-    .grid {
-      display: block;
-      columns: 2;
-      column-gap: var(--space-l);
-      margin-block-start: var(--space-s);
-    }
-  
-    .story + .story {
-      margin-block-start: var(--space-m);
-    }
-  
-    .story h4 {
-      font-size: var(--size-lead);
-    }
-  
     .story p {
       margin-block-start: var(--space-2xs);
       font-size: var(--size-small);

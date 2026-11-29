@@ -1,6 +1,5 @@
 ---
 import ArrowLink from '@src/components/ArrowLink.astro';
-import Band from '@src/components/Band.astro';
 import PostMeta from '@src/components/writing/PostMeta.astro';
 import type { Post } from '@src/data/posts';
 import { postPath } from '@src/data/routes';
@@ -15,7 +14,7 @@ const { posts } = Astro.props;
 const sheet = (index: number) => `W-${String(posts.length - index).padStart(2, '0')}`;
 ---
 
-<Band ground="paper" labelledby="written-up" class="written-up">
+<section aria-labelledby="written-up" class="sheet-section written-up">
   <div class="container">
     <h2 id="written-up" class="vh">Posts</h2>
 
@@ -23,11 +22,11 @@ const sheet = (index: number) => `W-${String(posts.length - index).padStart(2, '
       <ol class="posts">
         {posts.map((post, index) => <li class="post">
           <div class="index">
-            <span class="sheet" translate="no"><span class="vh">Sheet </span>{sheet(index)}</span>
-            <PostMeta class="meta" post={post} />
+            <span class="kicker" translate="no"><span class="vh">Sheet </span>{sheet(index)}</span>
+            <PostMeta post={post} />
           </div>
           <div class="text">
-            <h3 class="title">
+            <h3>
               <a href={postPath(post.id)}>{post.data.displayTitle ?? post.data.title}</a>
             </h3>
             <p class="description">{post.data.description}</p>
@@ -39,43 +38,37 @@ const sheet = (index: number) => `W-${String(posts.length - index).padStart(2, '
         <p class="empty-title">Writing is on the way.</p>
         <ul class="feeds">
           <li>
-            <ArrowLink href="/feed.xml" label="rss feed" aria-label="RSS feed of new posts" />
+            <ArrowLink href="/feed.xml" label="RSS feed" aria-label="RSS feed of new posts" />
           </li>
           <li>
-            <ArrowLink href="/feed.json" label="json feed" aria-label="JSON feed of new posts" />
+            <ArrowLink href="/feed.json" label="JSON feed" aria-label="JSON feed of new posts" />
           </li>
         </ul>
       </div>
     )}
   </div>
-</Band>
+</section>
 
 <style>
-  .written-up {
-    padding-block: 0;
-  }
-  
+  /* The list opens on the section rule and each post is a row under a hairline: the index (sheet and date) in the label column, the post in the body column. */
   .posts {
     margin: 0;
     padding: 0;
     list-style: none;
-    border-block-end: var(--rule-row) solid var(--rule-color);
+    border-block-start: var(--rule-figure) solid var(--color-rule-ink);
   }
   
-  /* Date on the left, the post on the right: the home page's label and content columns. */
   .post {
     position: relative;
     display: grid;
     row-gap: var(--space-2xs);
     padding-block: var(--space-m) var(--space-l);
+  }
+  
+  .post + .post {
     border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
-  .post:first-child {
-    border-block-start: 0;
-  }
-  
-  /* The sheet code is the post's number in the drawing set, set in mono like the codes in a drawing index. */
   .index {
     display: flex;
     flex-wrap: wrap;
@@ -83,42 +76,16 @@ const sheet = (index: number) => `W-${String(posts.length - index).padStart(2, '
     align-items: baseline;
   }
   
-  .sheet {
-    color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono);
-    font-variant-numeric: tabular-nums;
-  }
-  
   .text {
     display: grid;
     row-gap: var(--space-2xs);
   }
   
-  .title {
-    font-size: var(--size-h3);
-    font-weight: 400;
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-h3);
-  }
-  
-  .title a {
-    text-decoration-line: none;
-  }
-  
   /* The title link covers the whole row, so each post is one tab stop named by its title. */
-  .title a::after {
+  .text a::after {
     content: '';
     position: absolute;
     inset: 0;
-  }
-  
-  .title a:focus-visible,
-  .post:hover .title a {
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-amber);
-    text-decoration-thickness: var(--rule-figure);
-    text-underline-offset: 0.15em;
   }
   
   .description {
@@ -131,7 +98,7 @@ const sheet = (index: number) => `W-${String(posts.length - index).padStart(2, '
     color: var(--fg);
     font-family: var(--font-display);
     font-size: var(--size-h3);
-    line-height: var(--leading-tight);
+    line-height: var(--leading-heading);
     letter-spacing: var(--tracking-h3);
   }
   
@@ -152,7 +119,7 @@ const sheet = (index: number) => `W-${String(posts.length - index).padStart(2, '
   
     .index {
       align-content: start;
-      padding-block-start: var(--space-2xs);
+      padding-block-start: var(--space-3xs);
     }
   }
 </style>
