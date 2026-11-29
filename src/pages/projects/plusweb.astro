@@ -22,7 +22,7 @@ const expressStart = Math.round(smallest.express / 1_000) * 1_000;
   <ProjectHero
     project={project}
     ink="An Express-style HTTP framework in C++17, in Microsoft’s vcpkg."
-    intro="I wrote it to learn what sits between app.get() and a socket. One event loop handles every connection, and requests resolve through a segment trie keyed on method and path."
+    intro="I wrote it to learn what sits between app.get() and a socket. One event loop handles every connection, and each request finds its handler in a trie: a tree with one branch per piece of the path, keyed on method and path."
     secondary={{ href: '#playground', label: 'Try the router' }}
     graph={false}
   >
@@ -45,16 +45,14 @@ app.serve();</code></pre>
     </CodeFigure>
   </ProjectHero>
 
-  <SheetSection wide id="express-title" title="Throughput as the route table grows">
+  <SheetSection wide id="problem-title" title="The problem">
     <p class="section-lead">
-      Go from {count(smallest.routes)} routes to {count(largest.routes)} and Express falls from
-      {count(expressStart)} requests a second to {count(largest.express)}. PlusWeb barely moves:
-      Express scans its route table on every request, and PlusWeb walks a trie.
+      Everything at my last job ran on Express, the standard Node web framework, and I could use it
+      without being able to say what it did underneath.
     </p>
-    <ExpressComparison />
   </SheetSection>
 
-  <SheetSection wide id="parts-title" title="What I wrote, and what I swapped out">
+  <SheetSection wide id="built-title" title="What I built">
     <p class="section-lead">
       The first version did all of it: a blocking accept loop on POSIX sockets, a thread pool, and a
       parser that split the request on line breaks. A year later I moved the loop onto libuv and the
@@ -64,13 +62,25 @@ app.serve();</code></pre>
     </p>
   </SheetSection>
 
-  <SheetSection wide id="playground-title" sectionId="playground" title="Try the router">
+  <SheetSection wide id="how-title" sectionId="playground" title="How it works">
+    <p class="section-lead">
+      Express scans its route table on every request. PlusWeb walks the trie instead: the method is
+      the first segment of the key, a literal child always beats a parameter, and nothing
+      backtracks.
+    </p>
     <p class="section-lead">
       Edit the routes and the router rebuilds as you type. It&rsquo;s <code>src/trie.cpp</code>
-      compiled to WebAssembly. The method is the first segment of the key, a literal child always
-      beats a parameter, and nothing backtracks.
+      compiled to WebAssembly.
     </p>
     <PlusWebPlayground />
+  </SheetSection>
+
+  <SheetSection wide id="result-title" title="The result">
+    <p class="section-lead">
+      Go from {count(smallest.routes)} routes to {count(largest.routes)} and Express falls from
+      {count(expressStart)} requests a second to {count(largest.express)}. PlusWeb barely moves.
+    </p>
+    <ExpressComparison />
   </SheetSection>
 
   <ProjectWriting current="plusweb" />

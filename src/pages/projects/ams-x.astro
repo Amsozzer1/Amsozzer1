@@ -31,7 +31,7 @@ const specs = [
   <ProjectHero
     project={project}
     ink="An open filament system, driven over the printer’s own MQTT."
-    intro={`Past Bambu’s own AMS, a material change means a person at the printer. Bambu doesn’t document the local protocol. Community notes cover part of it, and I confirmed the rest on my own A1 mini and P1S.`}
+    intro={`A Bambu printer reports its state and takes commands over MQTT, a small messaging protocol, on the local network. Bambu doesn’t document it. Community notes cover part of it, and I confirmed the rest on my own A1 mini and P1S.`}
   >
     <figure slot="figure" class="sequence">
       <figcaption class="sequence-caption">
@@ -49,32 +49,24 @@ const specs = [
     </figure>
   </ProjectHero>
 
-  <SheetSection wide id="slots-title" title="Swapping spools instead of adding slots">
+  <SheetSection wide id="problem-title" title="The problem">
+    <p class="section-lead">
+      Bambu&rsquo;s own AMS holds {stockSpools} slots, {hubSlots} with its hub. Past that, every
+      material change means a person standing at the printer.
+    </p>
     <p class="section-lead">
       The printer already pauses and resumes at each material change. All it needed was something to
       do the swap.
     </p>
+  </SheetSection>
+
+  <SheetSection wide id="built-title" title="What I built">
     <p class="section-lead">
       AMS-X is a server that reads the sliced job, knows which layer needs which material, and
-      drives the printer’s own change routine instead of writing gcode for the hotend.
+      drives the printer&rsquo;s own change routine instead of writing gcode for the hotend (gcode
+      is the list of moves a printer runs, line by line). It takes
+      <var class="count-variable">{spools}</var> spools, with one module per spool planned.
     </p>
-
-    <dl class="counts">
-      <div class="count">
-        <dt class="kicker">Stock</dt>
-        <dd class="count-value">
-          {stockSpools} slots, {hubSlots} with the hub, all Bambu hardware.
-        </dd>
-      </div>
-      <div class="count">
-        <dt class="kicker">{project.name}</dt>
-        <dd class="count-value">
-          <var class="count-variable">{spools}</var> spools. The plan is one module per spool. For
-          now a person feeds each one.
-        </dd>
-      </div>
-    </dl>
-
     <dl class="specs">
       {specs.map(spec => <div class="spec">
         <dt class="kicker">{capitalize(spec.label)}</dt>
@@ -83,23 +75,23 @@ const specs = [
     </dl>
   </SheetSection>
 
-  <SheetSection wide id="swap-title" title="Each step waits to be confirmed">
+  <SheetSection wide id="how-title" title="How it works">
     <p class="section-lead">
       One swap is the {count(states.length)} states in fig. 1. The server sends one message at a
-      time and moves on only when the machine’s own report says that state’s guard holds, never
-      because time has passed.
+      time and moves on only when the machine&rsquo;s own report says that state&rsquo;s guard
+      holds, never because time has passed.
     </p>
     <p class="section-lead">
       The timers are in the module firmware. Each leg of a filament move has its own timeout, so a
-      stuck move fails with a cause. Until the firmware reads the module’s sensor, the first leg of
-      a load is only a timer.
+      stuck move fails with a cause. Until the firmware reads the module&rsquo;s sensor, the first
+      leg of a load is only a timer.
     </p>
     {/* @TODO: numbers pass - print each state's duration here once a full swap has been filmed and timed */}
     {/* @TODO: film a swap cycle and put the player back */}
     <p class="footage">A filmed swap, timed state by state, is coming.</p>
   </SheetSection>
 
-  <SheetSection wide id="where-title" title="Where it is">
+  <SheetSection wide id="result-title" title="The result">
     <div class="where">
       <div class="section-item">
         <h3 class="h4">Running</h3>
@@ -111,9 +103,9 @@ const specs = [
         <h3 class="h4">On the bench</h3>
         <p class="section-lead">
           The spool module. {count(benchMotors)} motors turning on a desk, with the drive and guide
-          parts being printed now. Until they’re mounted, a human does the swap step through the
-          same interface, so nothing above it changes when they go on. Loading works on the bench.
-          Unloading doesn’t yet.
+          parts being printed now. Until they&rsquo;re mounted, a human does the swap step through
+          the same interface, so nothing above it changes when they go on. Loading works on the
+          bench. Unloading doesn&rsquo;t yet.
         </p>
       </div>
     </div>
@@ -128,24 +120,6 @@ const specs = [
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-m);
     color: var(--fg-body);
-  }
-  
-  .counts {
-    max-inline-size: var(--layout-prose-max);
-    margin-block: var(--space-xl) 0;
-  }
-  
-  .count {
-    display: grid;
-    gap: var(--space-2xs);
-    padding-block: var(--space-s);
-    border-block-start: var(--rule-row) solid var(--rule-color);
-  }
-  
-  .count-value {
-    margin: 0;
-    color: var(--fg-body);
-    font-size: var(--size-small);
   }
   
   /* n is a variable, so it is set the way algebra sets one: italic, at the sentence's own weight. Uncut Sans ships no italic, so this one letter is allowed a slanted roman. */

@@ -72,6 +72,13 @@ const bars = ['TCP', 'Emberlink'].map((sender, index) => {
     </figure>
   </ProjectHero>
 
+  <SheetSection wide id="problem-title" title="The problem">
+    <p class="section-lead">
+      When the radio between a robot and its operator gets bad, a link that keeps sending everything
+      falls behind, and the operator can end up looking at a frozen frame that looks live.
+    </p>
+  </SheetSection>
+
   <SheetSection wide id="design-title" title="What it sends, and in what order">
     <p class="section-lead">
       The sender never queues. A frame is {count(strip.perFrame)} independently decodable
