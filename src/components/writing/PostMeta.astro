@@ -16,7 +16,7 @@ const words = post.body?.split(/\s+/).filter(Boolean).length ?? 0;
 const minutes = Math.max(1, Math.round(words / wordsPerMinute));
 ---
 
-<p class:list={['post-meta', className]} {...rest}>
+<p class:list={['post-meta', 'kicker', className]} {...rest}>
   <FormattedDate date={pubDate} />
   {withUpdated && updated && (
     <>
@@ -33,10 +33,6 @@ const minutes = Math.max(1, Math.round(words / wordsPerMinute));
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--space-2xs);
-    color: var(--fg-caption);
-    font-size: var(--size-small);
-    line-height: var(--leading-tight);
-    font-variant-numeric: tabular-nums;
   }
   
   /* The dot lives in CSS with empty alt text, so screen readers and the Markdown twin skip it. */

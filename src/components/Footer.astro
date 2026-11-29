@@ -12,15 +12,16 @@ const { sheet } = Astro.props;
 
 const { open } = site.availability;
 
-const profiles = [site.links.github, site.links.linkedin, site.links.orcid].map(href => ({
-  href,
-  label: href.replace(/^https:\/\/(www\.)?/, ''),
-}));
+const profiles = [
+  { href: site.links.github, label: 'GitHub' },
+  { href: site.links.linkedin, label: 'LinkedIn' },
+  { href: site.links.orcid, label: 'ORCID' },
+];
 ---
 
 <footer id="contact" class="site-footer" aria-labelledby="contact-label">
   <div class="container inner">
-    <h2 id="contact-label" class="label">Contact</h2>
+    <h2 id="contact-label" class="kicker">Contact</h2>
     <div class="body">
       <p class="line">
         {open ? (
@@ -95,18 +96,9 @@ const profiles = [site.links.github, site.links.linkedin, site.links.orcid].map(
     border-block-start: var(--rule-row) solid var(--color-rule-light);
   }
   
-  .label {
-    color: var(--fg-caption);
-    font-family: var(--font-body);
-    font-size: var(--size-small);
-    font-weight: 400;
-    line-height: var(--leading-tight);
-    letter-spacing: normal;
-  }
-  
   .line {
     max-inline-size: var(--layout-prose-max);
-    color: var(--fg);
+    color: var(--fg-body);
   }
   
   .reach {
@@ -121,15 +113,7 @@ const profiles = [site.links.github, site.links.linkedin, site.links.orcid].map(
     display: inline-flex;
     align-items: center;
     min-block-size: var(--layout-target-min);
-    color: var(--fg);
-    text-decoration-color: var(--color-amber);
-    text-decoration-thickness: var(--rule-figure);
-    text-underline-offset: 0.25em;
     overflow-wrap: anywhere;
-  }
-  
-  .email:hover {
-    text-decoration-color: currentcolor;
   }
   
   .place {
@@ -175,7 +159,7 @@ const profiles = [site.links.github, site.links.linkedin, site.links.orcid].map(
       column-gap: var(--space-2xl);
     }
   
-    .label {
+    .kicker {
       padding-block-start: var(--space-3xs);
     }
   

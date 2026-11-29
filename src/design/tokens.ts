@@ -38,9 +38,9 @@ export const fontSizes = {
   // The home headline; every other page's h1 shares the smaller h1 size.
   displayHome: { min: 44, max: 100 },
   h1: { min: 34, max: 64 },
-  h2: { min: 32, max: 52 },
-  h3: { min: 24, max: 36 },
-  h4: { min: 20, max: 24 },
+  // One heading ladder for the whole site: h2 for every section title, h3 a step below it, and h4 at the lead size.
+  h2: { min: 24, max: 36 },
+  h3: { min: 21, max: 28 },
   lead: { min: 19, max: 22 },
   body: { min: 16.5, max: 18 },
   small: { min: 15, max: 16 },
@@ -57,8 +57,8 @@ export const fontSizes = {
 export const tracking = {
   displayHome: '-0.022em',
   display: '-0.0189em',
-  h2: '-0.0147em',
-  h3: '-0.0126em',
+  h2: '-0.0126em',
+  h3: '-0.0105em',
   h4: '-0.0084em',
   wordmark: '-0.005em',
   small: '0.006em',

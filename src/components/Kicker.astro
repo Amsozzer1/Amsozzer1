@@ -8,13 +8,3 @@ const { tag: Tag = 'p', class: className, ...rest } = Astro.props;
 ---
 
 <Tag class:list={['kicker', className]} {...rest}><slot /></Tag>
-
-<style>
-  .kicker {
-    color: var(--fg-label);
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
-    font-variant-numeric: tabular-nums;
-  }
-</style>

@@ -111,6 +111,7 @@ const routes = routesFrom(source);
     padding-block-end: var(--space-2xs);
     color: var(--fg-caption);
     font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
     line-height: var(--leading-tight);
   }
   
@@ -123,6 +124,7 @@ const routes = routesFrom(source);
     padding-block-start: var(--space-2xs);
     color: var(--fg-caption);
     font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
     line-height: var(--leading-tight);
   }
   
@@ -158,12 +160,14 @@ const routes = routesFrom(source);
     }
   }
   
+  /* Machine text is never tracked, even inside a tracked label. */
   .trie {
     padding-block-start: var(--space-s);
     color: var(--fg-caption);
     font-family: var(--font-mono);
     font-size: var(--size-mono);
     line-height: var(--leading-mono);
+    letter-spacing: 0;
   }
   
   .trie :global(ul) {
@@ -265,9 +269,14 @@ const routes = routesFrom(source);
     padding-block: var(--space-s);
     border-block-start: var(--rule-figure) solid var(--color-text);
     color: var(--fg);
+    font-size: var(--size-lead);
+    line-height: var(--leading-tight);
+    font-variant-numeric: tabular-nums;
+  }
+  
+  /* Only the matched pattern and its parameters are machine text; the status lines around it are words. */
+  .result[data-matched='true'] .match {
     font-family: var(--font-mono);
-    font-size: var(--size-h4);
-    line-height: var(--leading-mono);
   }
   
   .result[data-matched='false'] {
@@ -283,6 +292,7 @@ const routes = routesFrom(source);
   .folded {
     color: var(--fg-caption);
     font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
     line-height: var(--leading-tight);
   }
   
@@ -296,6 +306,7 @@ const routes = routesFrom(source);
   .note {
     color: var(--fg-caption);
     font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
     line-height: var(--leading-body);
   }
   

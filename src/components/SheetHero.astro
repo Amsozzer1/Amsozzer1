@@ -139,11 +139,9 @@ const hasActions = Astro.slots.has('actions');
     text-decoration: none;
   }
   
-  .sheet-back:hover {
+  .sheet-back:is(:hover, :focus-visible) {
     color: var(--fg);
     text-decoration-line: underline;
-    text-decoration-color: var(--color-amber);
-    text-underline-offset: 0.3em;
   }
   
   .headline {
@@ -190,14 +188,6 @@ const hasActions = Astro.slots.has('actions');
     margin-block-start: var(--space-s);
   }
   
-  .lede :global(a) {
-    text-decoration-color: var(--rule-color);
-  }
-  
-  .lede :global(a:hover) {
-    text-decoration-color: var(--color-amber);
-  }
-  
   .meta {
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-s);
@@ -223,12 +213,6 @@ const hasActions = Astro.slots.has('actions');
     color: var(--fg);
     font-size: var(--size-small);
     line-height: var(--leading-tight);
-    text-decoration-color: var(--rule-color);
-    text-underline-offset: 0.3em;
-  }
-  
-  .actions > :global(a:not(.cta-button):hover) {
-    text-decoration-color: var(--color-amber);
   }
   
   /* Phones: the drawing comes after the text, and its graph paper runs edge to edge from just above it down to the amber band. */

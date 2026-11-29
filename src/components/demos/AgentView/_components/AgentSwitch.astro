@@ -25,7 +25,7 @@ const { page, twin } = Astro.props;
 {/* Built only when the script runs, so the page's own Markdown never contains the control. */}
 <template data-av="switch-template">
   <div class="switch">
-    <span class="switch-label" id="agent-view-label">Read this page as</span>
+    <span class="kicker" id="agent-view-label">Read this page as</span>
     <div class="tabs" role="tablist" aria-labelledby="agent-view-label">
       <button
         type="button"
@@ -94,18 +94,6 @@ const { page, twin } = Astro.props;
     margin-block-start: var(--space-m);
     font-size: var(--size-small);
     line-height: var(--leading-tight);
-  }
-  
-  .fallback {
-    text-decoration-color: var(--rule-color);
-  }
-  
-  .fallback:hover {
-    text-decoration-color: var(--color-amber);
-  }
-  
-  .switch-label {
-    color: var(--fg-caption);
   }
   
   .tabs {
