@@ -1,3 +1,6 @@
+// Relative, not through @src, so scripts/build-markdown.ts can load this file with plain Node.
+import { facts } from './facts.ts';
+
 export interface Route {
   name: string;
   title: string;
@@ -68,9 +71,8 @@ export const routes = {
   '/projects/pdf-redactor': {
     name: 'pdf-redactor',
     // Under html-validate's 70-character title limit only without the name suffix.
-    title: 'pdf-redactor · submitted to Terminal-Bench 3, under review',
-    description:
-      'Submitted to Terminal-Bench 3, under review: redact court filings so nothing under the box survives. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on every run.',
+    title: `pdf-redactor · ${facts.pdfRedactor.status}`,
+    description: `${facts.pdfRedactor.status}: redact court filings so nothing under the box survives. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) scored 0 on every run.`,
     schema: 'WebPage',
     card: {
       kicker: '01 · pdf-redactor',
@@ -114,7 +116,7 @@ export const routes = {
   },
   '/projects/seamline': {
     name: 'Seamline',
-    title: 'Seamline \u00b7 one Rust core, two WebAssembly targets \u00b7 Ahmed Sozzer',
+    title: `Seamline \u00b7 one Rust core, ${facts.seamline.wasmTargets.length} WebAssembly targets \u00b7 Ahmed Sozzer`,
     description:
       'A one-day build with Claude Code: weld plans you review in 3D before a simulated cell runs them, checked by the same Rust code in the browser and server.',
     schema: 'WebPage',
@@ -164,8 +166,7 @@ export const routes = {
   '/uses': {
     name: 'Uses',
     title: 'Uses · the hardware and software I work with · Ahmed Sozzer',
-    description:
-      'The laptop, benchmark box, editor, coding agent and terminal Ahmed Sozzer works with, and his four Bambu Lab printers.',
+    description: `The laptop, benchmark box, editor, coding agent and terminal Ahmed Sozzer works with, and his ${facts.background.printers} Bambu Lab printers.`,
     schema: 'WebPage',
     card: { kicker: 'Uses', headline: 'The hardware and software I work with.' },
     sources: ['src/pages/uses.astro', 'src/data/facts.ts'],

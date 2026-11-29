@@ -127,5 +127,5 @@ an untracked header, but moving the board to another network still means a rebui
 Next is four slots that swap without me touching anything, then eight, and a video of it next
 to this post.
 
-The firmware is [on GitHub](https://github.com/Amsozzer1/AMS-Firmware), MIT licensed. It is
+[Source on GitHub](https://github.com/Amsozzer1/AMS-Firmware), MIT licensed. The firmware is
 about a thousand lines of C++17 on PlatformIO.
