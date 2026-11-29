@@ -36,7 +36,7 @@ const rows = [
   },
 ].map(row => ({
   ...row,
-  // Too short to hold its count between the ticks on a narrow figure, where it moves outside.
+  // Too short to hold its count between the ticks, so the count steps outside at every width.
   tight: row.part / scale < 0.1,
   end: across(row.part),
   endMid: half(row.part),
@@ -57,15 +57,16 @@ const rows = [
       <span class="when">{when}<span class="vh">: </span></span>
       <span class="share">{share}<span class="vh">, {count}.</span></span>
       {/* Drawn in CSS pixels down and percent across, so lines stay hairline at every width. Each
-      count sits centred over the dimension line that measures it. */}
+      extension line starts just off a bar end and runs 2px past its dimension line, and each count
+      sits centred over the dimension line that measures it. */}
       <svg class="drawing" aria-hidden="true">
         <g class="dims">
-          <line x1="0" y1="12" x2="0" y2="28"></line>
-          <line x1={end} y1="12" x2={end} y2="28"></line>
+          <line x1="0" y1="36" x2="0" y2="16"></line>
+          <line x1={end} y1="36" x2={end} y2="16"></line>
           <line x1="0" y1="18" x2={end} y2="18"></line>
-          <line x1="0" y1="40" x2="0" y2="76"></line>
-          <line x1={span} y1="40" x2={span} y2="76"></line>
-          <line x1="0" y1="70" x2={span} y2="70"></line>
+          <line x1="0" y1="48" x2="0" y2="80"></line>
+          <line x1={span} y1="48" x2={span} y2="80"></line>
+          <line x1="0" y1="78" x2={span} y2="78"></line>
         </g>
         <defs>
           <path id={`leak-tick-${n}-${index}`} d="M -3 3 L 3 -3"></path>
@@ -74,19 +75,22 @@ const rows = [
           {[
             ['0', '18'],
             [end, '18'],
-            ['0', '70'],
-            [span, '70'],
+            ['0', '78'],
+            [span, '78'],
           ].map(([x, y]) => (
             <use href={`#leak-tick-${n}-${index}`} x={x} y={y}></use>
           ))}
         </g>
-        <rect class="track" x="0" y="30" width={span} height="8"></rect>
-        <rect class="fill" x="0" y="30" width={end} height="8"></rect>
-        <text class:list={['figure', { 'fits-wide': tight }]} x={endMid} y="8" text-anchor="middle"
-          >{part}</text
-        >
-        {tight && <text class="figure fits-narrow" x={end} dx="9" y="18">{part}</text>}
-        <text class="figure" x={spanMid} y="60" text-anchor="middle">{whole} replayed</text>
+        <rect class="track" x="0" y="38" width={span} height="8"></rect>
+        <rect class="fill" x="0" y="38" width={end} height="8"></rect>
+        {/* The usual drafting move when a dimension is too short for its figure: the figure steps
+        outside the far extension line, level with the dimension line. */}
+        {tight ? (
+          <text class="figure" x={end} dx="9" y="18">{part}</text>
+        ) : (
+          <text class="figure" x={endMid} y="8" text-anchor="middle">{part}</text>
+        )}
+        <text class="figure" x={spanMid} y="68" text-anchor="middle">{whole} replayed</text>
       </svg>
     </li>)}
   </ul>
@@ -148,10 +152,10 @@ const rows = [
     letter-spacing: var(--tracking-label);
   }
   
-  /* Lettered like every number in a drawing: sans, regular, tabular. Its middle sits on the bar's middle, 34px down the drawing, at every size. */
+  /* Lettered like every number in a drawing: sans, regular, tabular. Its middle sits on the bar's middle, 42px down the drawing, at every size. */
   .share {
     align-self: start;
-    margin-block-start: calc(var(--space-l) + var(--rule-figure) - 0.5lh);
+    margin-block-start: calc(var(--space-l) + var(--space-2xs) + var(--rule-figure) - 0.5lh);
     color: var(--fg);
     font-family: var(--font-body);
     font-size: var(--size-h4);
@@ -164,7 +168,7 @@ const rows = [
   .drawing {
     display: block;
     inline-size: 100%;
-    block-size: calc(var(--space-2xl) + var(--space-s));
+    block-size: calc(var(--space-2xl) + var(--space-m));
     overflow: visible;
   }
   
@@ -201,10 +205,6 @@ const rows = [
     dominant-baseline: central;
   }
   
-  .fits-narrow {
-    display: none;
-  }
-  
   /* On a narrow figure the share leads its line and the bar takes the full width, so the counts keep room between their ticks. */
   @container leak (width < 30rem) {
     .row {
@@ -222,17 +222,6 @@ const rows = [
   
     .drawing {
       grid-column: 1 / -1;
-    }
-  }
-  
-  /* The usual drafting move when a dimension is too short for its figure: the figure steps outside the far extension line, level with the dimension line. */
-  @container leak (width < 35rem) {
-    .fits-wide {
-      display: none;
-    }
-  
-    .fits-narrow {
-      display: inline;
     }
   }
   

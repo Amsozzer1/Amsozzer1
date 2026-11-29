@@ -17,8 +17,8 @@ import { routeSeo } from '@src/lib/seo/meta';
 </Base>
 
 <style>
-  /* Reading as an agent swaps the whole page for its Markdown, which already holds every section. */
-  :global(main:has(agent-view[data-reader='agent']) > .band:not(.hero)) {
+  /* Reading as an agent swaps the whole page for its Markdown, which already holds every section. The amber band closes a drawing area, and the Markdown has none, so it goes too. */
+  :global(main:has(agent-view[data-reader='agent']) > :is(.band:not(.hero), .amber-rule)) {
     display: none;
   }
 </style>
