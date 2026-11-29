@@ -118,7 +118,7 @@ export const scratch: Feature[] = [
     id: 'amsx',
     heading: 'Any spool to any printer, over the printer’s own MQTT.',
     account: [
-      `Bambu’s own AMS stops at ${stockSpools} spools, ${hubSlots} with its hub, so AMS-X swaps spools through the printer’s own material change instead of adding slots.`,
+      `Bambu’s own AMS has ${stockSpools} slots, ${hubSlots} with its hub. AMS-X swaps spools through the printer’s own material change instead of adding slots.`,
       'Bambu doesn’t document the local protocol; community notes cover part of it, and I confirmed the rest on my own A1 mini and P1S.',
       `The ESP32 firmware is written for ${firmwareModules} spool modules on a shared ${stepperDriver} step bus.`,
     ],
