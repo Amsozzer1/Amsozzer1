@@ -81,6 +81,8 @@ export const facts = {
       { agent: 'Codex, GPT-6 Sol, xhigh effort', runs: 3, passed: [11, 14, 14], score: 0 },
     ],
     cheatRunsEach: 1,
+    // "around 4,000 lines", from the write-up: each agent's tool, so say "about".
+    toolLines: 4_000,
     reference: { runs: 1, passed: 22, score: 1 },
     // Building the task: the first version went to 2 agents, the frozen one to 2 fresh ones.
     firstVersionAgents: 2,

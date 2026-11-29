@@ -2,7 +2,7 @@
 import CtaButton from '@src/components/CtaButton.astro';
 import AgentSwitch from '@src/components/demos/AgentView/_components/AgentSwitch.astro';
 import AgentView from '@src/components/demos/AgentView/AgentView.astro';
-import RedactionDetail from '@src/components/projects/RedactionDetail.astro';
+import HeroIndex from '@src/components/home/HeroIndex.astro';
 import SheetHero from '@src/components/SheetHero.astro';
 import { facts } from '@src/data/facts';
 import { site } from '@src/data/site';
@@ -20,6 +20,7 @@ const keep = (words: string) => words.replaceAll(' ', ' ');
     ink={'I make sure it holds up in production.'}
     id="hero-title"
     rule={false}
+    graph={false}
     body={{ id: 'agent-view-human', 'data-av': 'human' }}
   >
     <p slot="lede">
@@ -36,6 +37,6 @@ const keep = (words: string) => words.replaceAll(' ', ' ');
       <a href={site.links.github}>GitHub</a>
     </Fragment>
     <AgentSwitch slot="after" page="/" twin="/index.md" />
-    <RedactionDetail slot="figure" kind="fig." n={1} />
+    <HeroIndex slot="figure" />
   </SheetHero>
 </AgentView>

@@ -4,8 +4,10 @@ import {
   features,
   insurance,
   production,
+  productionId,
   scratch,
 } from '@src/components/home/_helpers/receipts.consts';
+import Beats from '@src/components/home/Beats.astro';
 import Feature from '@src/components/home/Feature.astro';
 import SheetSection from '@src/components/SheetSection.astro';
 ---
@@ -22,18 +24,14 @@ import SheetSection from '@src/components/SheetSection.astro';
   ))}
 </SheetSection>
 
-<SheetSection id="production-title" title="In production" wide>
+<SheetSection id="production-title" title="In production" sectionId={productionId} wide>
   <ul class="entries">
-    {production.map(({ name, href, line }) => <li class="entry">
+    {production.map(({ name, href, beats }) => <li class="entry">
       <h3 class="h4"><a class="entry-link" {href}>{name}</a></h3>
-      <p class="entry-line">{line}</p>
+      <Beats {beats} size="entry" />
     </li>)}
   </ul>
-  <div class="coda">
-    <p class="coda-line">
-      {insurance.before}<a class="link" href={insurance.href}>{insurance.label}</a>{insurance.after}
-    </p>
-  </div>
+  <p class="coda"><a class="link" href={insurance.href}>{insurance.label}</a>{insurance.after}</p>
 </SheetSection>
 
 <SheetSection id="built-title" title="Also built" wide>
@@ -46,10 +44,16 @@ import SheetSection from '@src/components/SheetSection.astro';
 </SheetSection>
 
 <style>
-  /* Three levels of work, told apart under a squint by several things at once. A feature (Feature.astro): an h3 in the serif, the account in body ink at body size, a drawing, and the most air. An entry: an h4 name a step down, a short grey paragraph, less air. A line: a small sans name and grey words, packed tight. */
+  /* Three levels of work, told apart under a squint by several things at once. A feature (Feature.astro): an h3 in the serif, three beats in body ink at body size, a drawing, and the most air. An entry: an h4 name a step down, the same three beats a sentence each in small grey, less air, no drawing. A line: a small sans name and grey words, packed tight. */
+  .entries,
+  .coda {
+    --beat-label: var(--space-4xl);
+    --beat-gap: var(--space-m);
+  }
+  
   .entries {
     display: grid;
-    gap: var(--space-l) var(--space-xl);
+    row-gap: var(--space-l);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -58,7 +62,7 @@ import SheetSection from '@src/components/SheetSection.astro';
   .entry {
     display: grid;
     align-content: start;
-    row-gap: var(--space-2xs);
+    row-gap: var(--space-xs);
     max-inline-size: var(--layout-prose-max);
   }
   
@@ -81,18 +85,14 @@ import SheetSection from '@src/components/SheetSection.astro';
     content: '';
   }
   
-  .entry-line,
-  .coda-line {
+  .coda {
     max-inline-size: var(--layout-prose-max);
+    margin-block-start: var(--space-l);
+    padding-block-start: var(--space-s);
+    border-block-start: var(--rule-row) solid var(--rule-color);
     color: var(--fg-secondary);
     font-size: var(--size-small);
     text-wrap: pretty;
-  }
-  
-  .coda {
-    margin-block-start: var(--space-m);
-    padding-block-start: var(--space-s);
-    border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
   .builds {
@@ -128,17 +128,16 @@ import SheetSection from '@src/components/SheetSection.astro';
     text-wrap: pretty;
   }
   
-  /* Wide enough, the two entries stand side by side and each line splits into two columns, the names in one and what each is in the other. */
+  /* Once the page has two columns the beats' labels hang in their own, so the entries and the line under them widen by that much and keep the words on the features' measure. */
+  @media (width >= 64rem) {
+    .entry,
+    .coda {
+      max-inline-size: calc(var(--beat-label) + var(--beat-gap) + var(--layout-prose-max));
+    }
+  }
+  
+  /* Wide enough, each line splits into two columns, the names in one and what each is in the other. */
   @container section (width >= 44rem) {
-    .entries {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  
-    .entry + .entry {
-      padding-block-start: 0;
-      border-block-start: 0;
-    }
-  
     .build {
       grid-template-columns: 12rem minmax(0, 1fr);
       column-gap: var(--space-m);
