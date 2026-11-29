@@ -1,5 +1,5 @@
 ---
-import ClosingSection from '@src/components/home/ClosingSection.astro';
+import Section from '@src/components/home/Section.astro';
 import { finding, lead } from '@src/components/home/_helpers/writing.consts';
 import { getPosts } from '@src/data/posts';
 import { postPath } from '@src/data/routes';
@@ -7,13 +7,13 @@ import { postPath } from '@src/data/routes';
 const post = (await getPosts()).find(({ id }) => id === lead);
 ---
 
-{post && <ClosingSection id="writing-title" label="Writing">
+{post && <Section id="writing-title" label="Writing">
   <h3 class="name">
     <a class="post-link" href={postPath(post.id)}>{post.data.displayTitle ?? post.data.title}</a>
   </h3>
   <p class="finding">{finding}</p>
   <p class="more"><a href="/writing">All writing</a></p>
-</ClosingSection>}
+</Section>}
 
 <style>
   .name {

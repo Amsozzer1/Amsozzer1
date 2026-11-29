@@ -1,322 +1,232 @@
 ---
-import Band from '@src/components/Band.astro';
-import { groups } from '@src/components/home/_helpers/receipts.consts';
+import {
+  builds,
+  features,
+  insurance,
+  production,
+} from '@src/components/home/_helpers/receipts.consts';
 import LeakFigure from '@src/components/home/LeakFigure.astro';
-import FigLabel from '@src/components/projects/FigLabel.astro';
-
-const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-
-// Where two lines of code stop agreeing, so the detail can set the edit apart from what stayed.
-const sharedStart = (a: string, b: string) => {
-  let index = 0;
-  while (index < a.length && a[index] === b[index]) index += 1;
-  while (index > 0 && /\w/.test(a[index - 1])) index -= 1;
-  return index;
-};
+import Section from '@src/components/home/Section.astro';
 ---
 
-<Band ground="paper" id="projects" labelledby="receipts-title" class="receipts">
-  <div class="container">
-    <h2 id="receipts-title" class="title">Work I can point to</h2>
-
-    <div class="groups">
-      {groups.map(({ label, receipts, builds }) => <section
-        class="group"
-        aria-labelledby={`receipts-${slug(label)}`}
-      >
-        <h3 class="label" id={`receipts-${slug(label)}`}>{label}</h3>
-        {receipts.length > 0 && <ul class="items">
-          {receipts.map(({ name, href, line, next, figure, example }) => <li class="item">
-            <h4 class="head"><a class="name" href={href}>{name}</a></h4>
-            <p class="line">
-              {line}
-              {next && ' '}
-              {next?.map(part =>
-                typeof part === 'string' ? (
-                  part
-                ) : 'code' in part ? (
-                  <code translate="no">{part.code}</code>
-                ) : (
-                  <a class="more" href={part.href}>{part.label}</a>
-                ),
-              )}
-            </p>
-            {figure?.kind === 'leak' && <LeakFigure n={figure.n} class="receipt-figure" />}
-            {example && <figure class="detail">
-              <figcaption class="fig-line">
-                <FigLabel n={example.n} />{' '}{example.caption}
-              </figcaption>
-              <dl class="example">
-                {[
-                  { label: 'Before', code: example.before, after: false },
-                  { label: 'After', code: example.after, after: true },
-                ].map(({ label, code, after }) => {
-                  const shared = sharedStart(example.before, example.after);
-                  return <div class:list={['example-row', { after }]}>
-                    <dt class="example-label">{label}</dt>
-                    <dd class="example-code">
-                      <code translate="no"
-                        ><span class="unchanged">{code.slice(0, shared)}</span
-                        ><span class="changed">{code.slice(shared)}</span></code
-                      >
-                    </dd>
-                  </div>;
-                })}
-                <div class="example-row">
-                  <dt class="example-label">{example.reportLabel}</dt>
-                  <dd class="example-code">
-                    <ul class="findings" translate="no">
-                      {example.findings.map(finding => {
-                        const [claim, where] = finding.split(' · ');
-                        return <li>
-                          <code>{claim} <span class="where">· {where}</span></code>
-                        </li>;
-                      })}
-                    </ul>
-                  </dd>
-                </div>
-              </dl>
-            </figure>}
-          </li>)}
-        </ul>}
-        {builds && <p class="builds">
-          Smaller builds:{' '}
-          {builds.map((build, index) => [
-            <a class="build-name" href={build.href}>{build.name}</a>,
-            ` (${build.what})${index === builds.length - 1 ? '.' : index === builds.length - 2 ? ' and ' : ', '}`,
-          ])}
-        </p>}
-      </section>)}
+<Section id="agents-title" label="Where agents break" first wide>
+  {features.map(({ id, heading, account, figure, links }) => <article
+    class="feature"
+    aria-labelledby={`feature-${id}`}
+  >
+    <h3 class="feature-heading" id={`feature-${id}`}>{heading}</h3>
+    <div class="account">
+      {account.map(sentences => <p>{sentences}</p>)}
     </div>
+    {figure?.kind === 'leak' && <LeakFigure n={figure.n} class="feature-figure" />}
+    <ul class="links">
+      {links.map(({ label, href }) => <li><a class="link" {href}>{label}</a></li>)}
+    </ul>
+  </article>)}
+</Section>
+
+<Section id="production-title" label="In production" wide>
+  <ul class="entries">
+    {production.map(({ name, href, line }) => <li class="entry">
+      <h3 class="entry-name"><a class="entry-link" {href}>{name}</a></h3>
+      <p class="entry-line">{line}</p>
+    </li>)}
+  </ul>
+  <div class="coda">
+    <p class="coda-line">
+      {insurance.before}<a class="link" href={insurance.href}>{insurance.label}</a>{insurance.after}
+    </p>
   </div>
-</Band>
+</Section>
+
+<Section id="built-title" label="Also built" wide>
+  <ul class="builds">
+    {builds.map(({ name, href, what }) => <li class="build">
+      <a class="link build-name" {href}>{name}</a><span class="vh">: </span>
+      <span class="build-what">{what}</span>
+    </li>)}
+  </ul>
+</Section>
 
 <style>
-  .receipts {
-    padding-block: var(--space-l) 0;
-  }
-  
-  .title {
-    font-size: var(--size-h3);
-    letter-spacing: var(--tracking-h3);
-  }
-  
-  .groups {
-    margin-block-start: var(--space-l);
-  }
-  
-  /* Two weights of rule, no boxes: a heavy ink rule opens a group, a light one parts its items. */
-  .group {
+  /* Three levels of work, told apart under a squint by several things at once. A feature: a serif heading at heading size, the account in body ink at body size, a drawing, and the most air. An entry: a sans name, a short grey paragraph, less air. A line: a small name and grey words, packed tight. */
+  .feature {
     display: grid;
     row-gap: var(--space-m);
-    padding-block: var(--space-s) var(--space-xl);
-    border-block-start: var(--rule-figure) solid var(--fg);
+    max-inline-size: var(--layout-prose-max);
   }
   
-  /* Four levels under a squint, darkest first: the section title, the group label on its heavy rule, the entry names in ink, then the text and captions in grey. */
-  .label {
+  .feature + .feature {
+    margin-block-start: var(--space-xl);
+    padding-block-start: var(--space-xl);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .feature-heading {
     color: var(--fg);
-    font-family: var(--font-body);
-    font-size: var(--size-h4);
-    font-weight: 600;
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-h4);
+    font-family: var(--font-display);
+    font-size: var(--size-h3);
+    font-weight: 700;
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-h3);
+    text-wrap: balance;
   }
   
-  .items {
+  .account {
     display: grid;
-    row-gap: var(--space-m);
+    row-gap: var(--space-s);
+    color: var(--fg-body);
+    text-wrap: pretty;
+  }
+  
+  .feature > :global(.feature-figure) {
+    margin-block-start: var(--space-2xs);
+  }
+  
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-m);
+    margin: calc(-1 * var(--space-2xs)) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--size-small);
+  }
+  
+  /* Every link on the page reads one way: ink, a light underline that turns amber under a pointer. */
+  .link {
+    color: var(--fg);
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .link:hover {
+    text-decoration-color: var(--color-amber);
+  }
+  
+  .links .link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+  }
+  
+  .entries {
+    display: grid;
+    gap: var(--space-l) var(--space-xl);
     margin: 0;
     padding: 0;
     list-style: none;
   }
   
-  .item {
+  .entry {
     display: grid;
+    align-content: start;
     row-gap: var(--space-2xs);
+    max-inline-size: var(--layout-prose-max);
   }
   
-  .item + .item {
-    padding-block-start: var(--space-m);
+  .entry + .entry {
+    padding-block-start: var(--space-l);
     border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
-  .builds {
-    max-inline-size: var(--layout-prose-max);
-    color: var(--fg-secondary);
-    font-size: var(--size-small);
-  }
-  
-  /* The figure above already closes on a light rule, so a second one here would only double it. */
-  .items + .builds {
-    padding-block-start: var(--space-2xs);
-  }
-  
-  .item > :global(.receipt-figure) {
-    margin-block-start: var(--space-s);
-  }
-  
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3xs) var(--space-s);
-    align-items: baseline;
-  }
-  
-  /* A heading in a list: its place says it is a link, so the underline waits for a pointer or focus. */
-  .name {
-    position: relative;
-    display: inline-block;
+  /* Set like the post under Writing: the serif of a feature, a size down, so an entry never reads as a section label. */
+  .entry-name {
+    color: var(--fg);
     font-family: var(--font-display);
     font-size: var(--size-lead);
     font-weight: 700;
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-h4);
+  }
+  
+  /* A heading in a list: its place says it is a link, so the underline waits for a pointer or focus. */
+  .entry-link {
     text-decoration-line: none;
     text-decoration-color: var(--rule-color);
   }
   
   /* The hit area reaches a full touch target without pushing the rows apart. */
-  .name::after {
+  .entry-link,
+  .build-name {
+    position: relative;
+    display: inline-block;
+  }
+  
+  .entry-link::after,
+  .build-name::after {
     position: absolute;
     inset: calc((100% - var(--layout-target-min)) / 2) 0;
     content: '';
   }
   
-  .name:hover,
-  .name:focus-visible {
+  .entry-link:hover,
+  .entry-link:focus-visible {
     text-decoration-line: underline;
     text-decoration-color: var(--color-amber);
   }
   
-  .line {
+  .entry-line,
+  .coda-line {
     max-inline-size: var(--layout-prose-max);
     color: var(--fg-secondary);
     font-size: var(--size-small);
+    text-wrap: pretty;
   }
   
-  .line code {
-    color: var(--fg);
-  }
-  
-  /* Every link on the page reads one way: ink, a light underline that turns amber under a pointer. */
-  .more,
-  .build-name {
-    color: var(--fg);
-    text-decoration-color: var(--rule-color);
-  }
-  
-  .more:hover,
-  .build-name:hover {
-    text-decoration-color: var(--color-amber);
-  }
-  
-  /* Held to the prose edge like every figure on the page; a long finding wraps under itself. */
-  .detail {
-    display: grid;
-    max-inline-size: var(--layout-prose-max);
-    margin: var(--space-s) 0 0;
-  }
-  
-  /* The line every figure on the site opens with: a hairline, the number in ink, the caption in grey. */
-  .fig-line {
-    padding-block: var(--space-xs);
-    border-block-start: var(--rule-row) solid var(--rule-color);
-    color: var(--fg-secondary);
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
-  }
-  
-  .example {
-    margin: 0;
-    border-block-end: var(--rule-row) solid var(--rule-color);
-  }
-  
-  .example-row {
-    display: grid;
-    row-gap: var(--space-3xs);
-    padding-block: var(--space-2xs);
+  .coda {
+    margin-block-start: var(--space-m);
+    padding-block-start: var(--space-s);
     border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
-  .example-label {
-    color: var(--fg-secondary);
-    font-size: var(--size-label);
-    line-height: var(--leading-mono);
-    letter-spacing: var(--tracking-label);
-  }
-  
-  .example-code {
-    margin: 0;
-    color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: var(--size-code);
-    line-height: var(--leading-mono);
-    overflow-wrap: anywhere;
-  }
-  
-  .example-code code {
-    font-size: inherit;
-  }
-  
-  /* What stayed is quiet in both lines; the edit reads in ink, heavier once it lands. */
-  .unchanged {
-    color: var(--fg-caption);
-  }
-  
-  .changed {
-    color: var(--fg-secondary);
-  }
-  
-  .after .changed {
-    color: var(--fg);
-    font-weight: 700;
-  }
-  
-  /* A wrapped finding breaks before the path, never inside it. */
-  .where {
-    white-space: nowrap;
-  }
-  
-  .findings {
+  .builds {
     display: grid;
-    row-gap: var(--space-2xs);
     margin: 0;
     padding: 0;
     list-style: none;
-    color: var(--fg-body);
+    font-size: var(--size-small);
+    line-height: var(--leading-tight);
   }
   
-  /* The rows share the figure's columns, so the code starts at one edge. */
-  @media (width >= 40rem) {
-    .example {
-      display: grid;
-      grid-template-columns: max-content minmax(0, 1fr);
+  .build {
+    display: grid;
+    row-gap: var(--space-3xs);
+    padding-block: var(--space-xs);
+  }
+  
+  .build:first-child {
+    padding-block-start: 0;
+  }
+  
+  .build + .build {
+    border-block-start: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .build-name {
+    justify-self: start;
+    font-weight: 600;
+  }
+  
+  .build-what {
+    color: var(--fg-caption);
+    text-wrap: pretty;
+  }
+  
+  /* Wide enough, the two entries stand side by side and each line splits into two columns, the names in one and what each is in the other. */
+  @container section (width >= 44rem) {
+    .entries {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  
+    .entry + .entry {
+      padding-block-start: 0;
+      border-block-start: 0;
+    }
+  
+    .build {
+      grid-template-columns: 12rem minmax(0, 1fr);
       column-gap: var(--space-m);
-    }
-  
-    .example-row {
-      grid-column: 1 / -1;
-      grid-template-columns: subgrid;
       align-items: baseline;
-    }
-  }
-  
-  @media (width >= 64rem) {
-    .group {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
-      column-gap: var(--space-2xl);
-    }
-  
-    .label {
-      padding-block-start: var(--space-3xs);
-    }
-  
-    /* A group with both entries and one-line builds keeps them all in the right column. */
-    .items,
-    .builds {
-      grid-column: 2;
     }
   }
 </style>
