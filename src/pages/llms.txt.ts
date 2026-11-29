@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { groups } from '@src/components/home/_helpers/receipts.consts';
 import { facts } from '@src/data/facts';
 import { getPosts } from '@src/data/posts';
 import { listedProjects } from '@src/data/projects';
@@ -27,6 +28,13 @@ if (missing.length > 0) throw new Error(`resume.json skills no longer list ${mis
 const [uiuc] = resume.education;
 const graduated = uiuc.endDate?.slice(0, 4);
 if (!graduated) throw new Error('resume.json has no graduation date for the first school');
+
+// The projects a person can reach from the home page. The rest keep their pages and the sitemap,
+// but an agent reading this list should meet the same work a person does.
+const onHome = new Set(
+  groups.flatMap(group => [...group.receipts, ...(group.builds ?? [])].map(item => item.href)),
+);
+const shownProjects = listedProjects.filter(project => onHome.has(project.path));
 
 const tools = [
   {
@@ -94,7 +102,7 @@ export const GET: APIRoute = async () => {
     '',
     '## Projects',
     '',
-    ...listedProjects.map(project =>
+    ...shownProjects.map(project =>
       link(project.name, project.path, `${project.tagline} Source: ${project.repo}`),
     ),
     '',

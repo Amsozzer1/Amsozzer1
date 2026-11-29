@@ -18,43 +18,47 @@ const underMonths = spell(Number(shipMonths.replace('<', '')));
     <div class="grid">
       <div class="story">
         <h4>One client layer over five backends</h4>
-        <p>
-          Their platform had grown into {spell(services)} separate services, each with its own login
-          and its own idea of what a response looks like. The mobile app had to talk to all of them.
-          I was the engineer closest to the client, so the integration was mine.
-        </p>
-        <p>
-          I put one typed layer over the whole thing, organized by subject instead of by service, so
-          the other developer could call <code>api.auth.signIn()</code> and never learn which
-          backend was behind it. When one of them changed, and they changed constantly, I fixed it
-          in one file instead of in every screen that touched it.
-        </p>
-        <p>
-          I considered putting a real service in the middle. That would have been a sixth thing to
-          deploy and keep running, on top of five backends that kept changing. The client-side layer
-          added nothing to run. I built it in {spell(layerWeeks)} weeks, and the {spell(engineers)}
-          of us shipped the app in under {underMonths} months.
-        </p>
+        <div class="story-body">
+          <p>
+            Their platform had grown into {spell(services)} separate services, each with its own
+            login and its own idea of what a response looks like. The mobile app had to talk to all
+            of them. I was the engineer closest to the client, so the integration was mine.
+          </p>
+          <p>
+            I put one typed layer over the whole thing, organized by subject instead of by service,
+            so the other developer could call <code>api.auth.signIn()</code> and never learn which
+            backend was behind it. When one of them changed, and they changed constantly, I fixed it
+            in one file instead of in every screen that touched it.
+          </p>
+          <p>
+            I considered putting a real service in the middle. That would have been a sixth thing to
+            deploy and keep running, on top of five backends that kept changing. The client-side
+            layer added nothing to run. I built it in {spell(layerWeeks)} weeks, and the
+            {spell(engineers)} of us shipped the app in under {underMonths} months.
+          </p>
+        </div>
       </div>
 
       <div class="story">
         <h4>A slow feature on their side</h4>
-        <p>
-          Their technical lead wanted to add a sixth service, in a new language, because one of
-          their core features was slow. My worry was mostly about our side: nearly every bug we were
-          chasing traced back to a change in one of their existing services, and a new one in a new
-          language meant more of that, plus waiting on their team to build it.
-        </p>
-        <p>
-          Earlier I had asked for read access to their backend so I could understand what we were
-          integrating against, and they gave it to me. Our contract was frontend only, so I couldn’t
-          change anything there. From what I could read, the slow feature looked like an algorithm
-          and data-structure problem that a new language wouldn’t fix.
-        </p>
-        <p>
-          I walked their lead through the bugs we had traced to their services and the workarounds
-          we were carrying for them. Their team chose to optimize the existing services first.
-        </p>
+        <div class="story-body">
+          <p>
+            Their technical lead wanted to add a sixth service, in a new language, because one of
+            their core features was slow. My worry was mostly about our side: nearly every bug we
+            were chasing traced back to a change in one of their existing services, and a new one in
+            a new language meant more of that, plus waiting on their team to build it.
+          </p>
+          <p>
+            Earlier I had asked for read access to their backend so I could understand what we were
+            integrating against, and they gave it to me. Our contract was frontend only, so I
+            couldn’t change anything there. From what I could read, the slow feature looked like an
+            algorithm and data-structure problem that a new language wouldn’t fix.
+          </p>
+          <p>
+            I walked their lead through the bugs we had traced to their services and the workarounds
+            we were carrying for them. Their team chose to optimize the existing services first.
+          </p>
+        </div>
       </div>
     </div>
   </div>
@@ -90,8 +94,14 @@ const underMonths = spell(Number(shipMonths.replace('<', '')));
     border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
+  .story h4 {
+    font-size: var(--size-h4);
+  }
+  
   .story p {
+    max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-s);
+    color: var(--fg-body);
   }
   
   @media (width >= 64rem) {
@@ -106,10 +116,15 @@ const underMonths = spell(Number(shipMonths.replace('<', '')));
       text-align: end;
     }
   
-    .grid {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+    /* The page grid: the story's name in the label column, its text in the body column, the same as the tracks above. */
+    .story {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
       column-gap: var(--space-2xl);
-      align-items: start;
+    }
+  
+    .story-body > :first-child {
+      margin-block-start: 0;
     }
   }
   

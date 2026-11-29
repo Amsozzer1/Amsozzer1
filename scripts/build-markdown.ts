@@ -31,8 +31,9 @@ turndown.addRule('spokenShorthand', {
   replacement: () => '',
 });
 
-// A vendored app is not a page of the site: no prose for agents, so no markdown twin and no
-// place in llms-full.txt.
+// A vendored app is not a page of the site: converting its markup would give an agent form
+// controls, not prose. Its twin is written by hand (public/lintel.md) and stays out of
+// llms-full.txt.
 const VENDORED = new Set([join(DIST, 'lintel')]);
 
 const htmlFiles = (dir: string): string[] =>

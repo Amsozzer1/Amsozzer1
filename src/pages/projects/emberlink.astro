@@ -1,10 +1,10 @@
 ---
 import { projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
 import FigLabel from '@src/components/projects/FigLabel.astro';
+import LinkTable from '@src/components/projects/LinkTable.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
 import ProjectSection from '@src/components/projects/ProjectSection.astro';
-import TableScroll from '@src/components/projects/TableScroll.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
@@ -16,6 +16,10 @@ const { scene, strip, ladder, kbps, alert, stallMs, links, recovery, rampSeconds
 const [top] = ladder;
 const bottom = ladder[ladder.length - 1];
 const deep = links[0];
+// The worst link and the one it is not built for stay open; the two in between fold away.
+const shownNames = ['deep', 'good'];
+const shown = links.filter(({ name }) => shownNames.includes(name));
+const others = links.filter(({ name }) => !shownNames.includes(name));
 const ageOf = (sender: string) =>
   deep.rows.find(row => row.sender === sender)?.age.split(' / ')[0] ?? '';
 
@@ -104,46 +108,26 @@ const bars = ['TCP', 'Emberlink'].map((sender, index) => {
     </p>
 
     <div class="tables">
-      {links.map((link, index) => <TableScroll label={`${link.name} preset, ${link.detail}`}
-        ><table class="table">
-          <caption class="caption">
-            <FigLabel n={index + 2}
-              ><code class="caption-title">{link.name}</code> preset, {link.detail}</FigLabel
-            >
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">sender</th>
-              <th scope="col" class="num">picture age</th>
-              <th scope="col" class="num">alert latency</th>
-            </tr>
-          </thead>
-          <tbody>
-            {link.rows.map(row => <tr class={row.sender === 'Emberlink' ? 'mine' : undefined}>
-              <th scope="row">{row.sender}</th>
-              <td class="num">
-                {row.age
-                  .split(' / ')
-                  .map((part, index) => [index > 0 && ' / ', <span class="value">{part}</span>])}
-              </td>
-              <td class="num">
-                {row.alert
-                  .split(' / ')
-                  .map((part, index) => [index > 0 && ' / ', <span class="value">{part}</span>])}
-              </td>
-            </tr>)}
-          </tbody>
-        </table></TableScroll
-      >)}
+      {shown.map((link, index) => (
+        <LinkTable link={link} n={index + 2} />
+      ))}
     </div>
     <p class="table-note">Both columns are p50 / p95.</p>
+    <details class="more">
+      <summary>The other two presets, {others.map(({ name }) => name).join(' and ')}</summary>
+      <div class="tables">
+        {others.map((link, index) => (
+          <LinkTable link={link} n={index + 2 + shown.length} />
+        ))}
+      </div>
+    </details>
 
     <p class="section-lead">
       After each of the two three-second outages, Emberlink is showing a current picture again in
       {' '}{recovery.emberlink}. TCP {recovery.tcp} recovers inside the run.
     </p>
     <p class="section-lead">
-      It loses on the good link, in the last table. With 10 Mbps of headroom the right answer is to
+      It loses on the good link, in fig.&nbsp;3. With 10 Mbps of headroom the right answer is to
       send everything the moment it’s captured, which is what naive UDP does. Emberlink opens at the
       second-lowest rung and takes about {spell(rampSeconds)} seconds to climb, and that climb is
       all of its p95. It starts low so it doesn’t flood a bad link.
@@ -274,60 +258,6 @@ const bars = ['TCP', 'Emberlink'].map((sender, index) => {
     margin-block-start: var(--space-l);
   }
   
-  .table {
-    inline-size: 100%;
-    border-collapse: collapse;
-    font-size: var(--size-small);
-  }
-  
-  .caption {
-    text-align: start;
-  }
-  
-  .caption-title {
-    color: var(--fg);
-  }
-  
-  .table th,
-  .table td {
-    padding-block: var(--space-2xs);
-    border-block-end: var(--rule-row) solid var(--rule-color);
-    text-align: start;
-    font-weight: 400;
-  }
-  
-  .table thead th {
-    border-block-start: var(--rule-row) solid var(--rule-color);
-    color: var(--fg-caption);
-    font-size: var(--size-label);
-  }
-  
-  .table .num {
-    text-align: end;
-  }
-  
-  .table tbody .num {
-    font-variant-numeric: tabular-nums;
-  }
-  
-  .table tbody th {
-    color: var(--fg-body);
-  }
-  
-  /* Every value keeps one weight; the subject row is named in bold and its values set in full ink. */
-  .table tbody td {
-    color: var(--fg-body);
-  }
-  
-  .table .mine th,
-  .table .mine td {
-    color: var(--fg);
-  }
-  
-  .table .mine th {
-    font-weight: 700;
-  }
-  
   .table-note {
     margin-block-start: var(--space-xs);
     color: var(--fg-caption);
@@ -341,8 +271,14 @@ const bars = ['TCP', 'Emberlink'].map((sender, index) => {
     }
   }
   
-  /* p50 / p95 may wrap at the slash on a phone, never inside a value. */
-  .value {
-    white-space: nowrap;
+  .more {
+    margin-block-start: var(--space-m);
+  }
+  
+  .more summary {
+    padding-block: var(--space-xs);
+    color: var(--fg-body);
+    font-size: var(--size-small);
+    cursor: pointer;
   }
 </style>

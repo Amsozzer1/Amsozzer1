@@ -26,20 +26,10 @@ const day = (iso: string) => iso.slice(0, 10);
 <section class="title-block" aria-labelledby="title-block-label">
   <h2 id="title-block-label" class="vh">About this page</h2>
   <dl class:list={['cells', { dated: date }]}>
-    <div class="cell sheet">
-      <dt>Sheet</dt>
-      <dd class="tabular">{number ?? 'none'}</dd>
-    </div>
     <div class="cell title">
       <dt>Title</dt>
       <dd>{title}</dd>
     </div>
-    {date && <div class="cell date">
-      <dt>Date</dt>
-      <dd class="tabular">
-        <time datetime={day(date.toISOString())}>{day(date.toISOString())}</time>
-      </dd>
-    </div>}
     <div class="cell rev">
       <dt><abbr title="Revision">Rev</abbr></dt>
       <dd>{revision ? <code>{revision}</code> : 'local'}</dd>
@@ -48,6 +38,12 @@ const day = (iso: string) => iso.slice(0, 10);
       <dt><abbr title="Revision">Rev</abbr> date</dt>
       <dd class="tabular"><time datetime={revisedAt}>{day(revisedAt)}</time></dd>
     </div>
+    {date && <div class="cell date">
+      <dt>Date</dt>
+      <dd class="tabular">
+        <time datetime={day(date.toISOString())}>{day(date.toISOString())}</time>
+      </dd>
+    </div>}
     <div class="cell drawn">
       <dt>Drawn</dt>
       <dd>Claude Code</dd>
@@ -56,11 +52,15 @@ const day = (iso: string) => iso.slice(0, 10);
       <dt>Checked</dt>
       <dd>{site.name}</dd>
     </div>
+    <div class="cell sheet">
+      <dt>Sheet</dt>
+      <dd class="tabular">{number ?? 'none'}</dd>
+    </div>
   </dl>
 </section>
 
 <style>
-  /* The corner block of a drawing, set as rules on the content grid: a heavy line on top, light ones between cells, no outer frame. Below the widest layout the cells wrap, and the grid is pulled left by one cell's padding and divider so the first column's divider falls outside the clip. */
+  /* The corner block of a drawing, set as rules on the content grid: a heavy line on top, light ones between cells, no outer frame. The title reads first and the sheet number closes the block, bottom right, as on a drawing. Below the widest layout the cells wrap, and the grid is pulled left by one cell's padding and divider so the first column's divider falls outside the clip. */
   .title-block {
     --cell-pad: var(--space-s);
   
@@ -84,15 +84,18 @@ const day = (iso: string) => iso.slice(0, 10);
     gap: var(--space-3xs);
     min-inline-size: 0;
     padding-block: var(--space-xs);
-    padding-inline-start: var(--cell-pad);
+    padding-inline: var(--cell-pad) 0;
     border-block-start: var(--rule-row) solid var(--rule-color);
     border-inline-start: var(--rule-row) solid var(--rule-color);
   }
   
-  /* Phone: a post's long title takes its own row. A page's name is short, so it sits beside the sheet number and the cells still pair up. */
-  .dated .title {
+  .title {
     grid-column: 1 / -1;
-    order: -1;
+  }
+  
+  /* Phone: a page has five short cells, so the sheet number takes the last row on its own. */
+  .cells:not(.dated) .sheet {
+    grid-column: 1 / -1;
   }
   
   /* Uppercase only here: it is how a title block labels its cells. */
@@ -134,40 +137,37 @@ const day = (iso: string) => iso.slice(0, 10);
       grid-template-columns: repeat(6, minmax(0, 1fr));
     }
   
-    .title {
-      grid-column: 1 / -1;
-      order: -1;
+    .cells:not(.dated) .sheet {
+      grid-column: auto;
     }
   }
   
-  /* Wide: one row. The sheet number takes the label column the footer and every section use, so the title starts on the same line as the body copy above it; the short cells sit closer together, each divider in the middle of its gap. */
+  /* Wide: one row. The title takes the room and each short cell is as wide as its text. Every cell's text sits half a gap from the line on either side of it, the block's two ends included, so the sheet number never runs into the edge. */
   @container (inline-size >= 75rem) {
     .cells {
       --gap: var(--space-l);
-      --label-column: calc((100% - var(--space-2xl)) * 3 / 13 + var(--space-2xl) - var(--gap));
   
-      grid-template-columns: var(--label-column) minmax(0, 1fr) repeat(4, max-content);
+      grid-template-columns: minmax(0, 1fr) repeat(5, max-content);
       column-gap: var(--gap);
       margin: 0;
+      padding-inline: calc(var(--gap) / 2);
     }
   
     .cells.dated {
-      grid-template-columns: var(--label-column) minmax(0, 1fr) repeat(5, max-content);
+      grid-template-columns: minmax(0, 1fr) repeat(6, max-content);
     }
   
     .cell {
-      padding-inline-start: 0;
+      padding-inline: 0;
       border-block-start: 0;
       border-inline-start: 0;
     }
   
-    .title,
-    .dated .title {
+    .title {
       grid-column: auto;
-      order: 0;
     }
   
-    .cell:not(.sheet)::before {
+    .cell:not(.title)::before {
       content: '';
       position: absolute;
       inset-block: 0;

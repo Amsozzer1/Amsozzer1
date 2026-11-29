@@ -109,29 +109,29 @@ const { stillExposed, notified } = facts.supabaseStudy;
     <GatePipeline n={1} />
     <FactList class="gate-notes">
       <div>
-        <dt><span class="gate-number">1 to 3</span> Format, lint, types</dt>
+        <dt><span class="gate-number">1 to 3</span><span class="vh"> Format, lint, types</span></dt>
         <dd>
           Prettier, then ESLint and Stylelint with zero warnings allowed, then
           <code class="keep">astro check</code> and the Worker’s TypeScript.
         </dd>
       </div>
       <div>
-        <dt><span class="gate-number">4</span> Résumé</dt>
+        <dt><span class="gate-number">4</span><span class="vh"> Résumé</span></dt>
         <dd>Typst compiles the PDF résumé to the PDF/UA-1 accessibility standard.</dd>
       </div>
       <div>
-        <dt><span class="gate-number">5</span> Build</dt>
+        <dt><span class="gate-number">5</span><span class="vh"> Build</span></dt>
         <dd>
           Astro builds the static site, and <a href={file('scripts/check-markdown.ts')}>a script</a>
           fails it if any page the Worker serves is missing its Markdown twin.
         </dd>
       </div>
       <div>
-        <dt><span class="gate-number">6</span> Markup</dt>
+        <dt><span class="gate-number">6</span><span class="vh"> Markup</span></dt>
         <dd><span class="keep">html-validate</span> checks every built page.</dd>
       </div>
       <div>
-        <dt><span class="gate-number">7</span> Content</dt>
+        <dt><span class="gate-number">7</span><span class="vh"> Content</span></dt>
         <dd>
           <a href={file('scripts/check-content.ts')}>A content check</a> reads every built file, the
           résumé and the README. It fails on any claim from a list of retired ones, which keeps
@@ -139,11 +139,11 @@ const { stillExposed, notified } = facts.supabaseStudy;
         </dd>
       </div>
       <div>
-        <dt><span class="gate-number">8</span> Links</dt>
+        <dt><span class="gate-number">8</span><span class="vh"> Links</span></dt>
         <dd>lychee checks every internal link in the build.</dd>
       </div>
       <div>
-        <dt><span class="gate-number">9</span> Lighthouse</dt>
+        <dt><span class="gate-number">9</span><span class="vh"> Lighthouse</span></dt>
         <dd>
           On {lighthousePages} pages, accessibility and SEO have to score {strictest}, and best
           practices at least {required('best-practices')}.
@@ -219,10 +219,16 @@ const { stillExposed, notified } = facts.supabaseStudy;
     max-inline-size: var(--layout-prose-max);
   }
   
-  /* A gate's number is the station's number in fig. 1, set over its name. */
+  /* A gate's number is the station's number in fig. 1, which already names it; the name stays for a screen reader and the Markdown twin. */
   .gate-number {
-    display: block;
     color: var(--fg);
     font-variant-numeric: tabular-nums;
+  }
+  
+  /* With the names gone the label is a number or "Deploy", so its column only needs that much. */
+  @media (width >= 48rem) {
+    :global(.gate-notes > div) {
+      grid-template-columns: var(--space-2xl) minmax(0, 1fr);
+    }
   }
 </style>
