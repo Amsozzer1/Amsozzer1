@@ -1,7 +1,7 @@
 ---
-import AmberRule from '@src/components/AmberRule.astro';
-import Band from '@src/components/Band.astro';
+import CtaButton from '@src/components/CtaButton.astro';
 import ThroughLine from '@src/components/experience/ThroughLine.astro';
+import SheetHero from '@src/components/SheetHero.astro';
 import resume from '@src/data/resume.json';
 import { site } from '@src/data/site';
 import { monthYearLong } from '@src/lib/dates';
@@ -9,127 +9,15 @@ import { monthYearLong } from '@src/lib/dates';
 const [current] = resume.work;
 ---
 
-<Band ground="paper" labelledby="experience-title" class="hero" data-motion-hero>
-  <div class="container grid">
-    <div class="intro">
-      <h1 id="experience-title" class="headline" data-motion>
-        <span class="line quiet">Where I’ve worked,</span>
-        <span class="line">and what I shipped there.</span>
-      </h1>
-      <p class="lead">
-        Full-stack engineer at {site.employer.name} since {monthYearLong(current.startDate)}. Before
-        that I was at FYCLabs, a studio that builds products for startups. I worked with the
-        founders and the people using what we shipped, and built the frontend, the backend and the
-        pipeline that put it in production.
-      </p>
-      <p class="actions">
-        <a class="download" href={site.resumePdf} download="ahmed-sozzer-resume.pdf"
-          >Download the PDF<span class="vh">{' of my résumé'}</span></a
-        >
-      </p>
-    </div>
-
-    <div class="exhibit">
-      <ThroughLine />
-    </div>
-  </div>
-</Band>
-<AmberRule />
-
-<style>
-  .hero {
-    padding-block: var(--space-xl);
-  }
-  
-  .grid {
-    display: grid;
-    gap: var(--space-xl);
-  }
-  
-  /* The home hero's two weights: where, set quiet, then what came of it. */
-  .line {
-    display: block;
-  }
-  
-  .quiet {
-    color: var(--fg-secondary);
-    font-weight: 400;
-  }
-  
-  .lead {
-    max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-m);
-    color: var(--fg-body);
-  }
-  
-  /* The email and profiles are in the footer, so the hero keeps only the one filled control. */
-  .actions {
-    margin-block-start: var(--space-l);
-  }
-  
-  /* The one filled control on the page, the same amber button as the home page. */
-  .download {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--layout-target-min);
-    padding: var(--space-s) var(--space-m);
-    background-color: var(--color-amber);
-    color: var(--color-text);
-    font-size: var(--size-small);
-    font-weight: 600;
-    line-height: var(--leading-tight);
-    text-decoration: none;
-  }
-  
-  .download:hover {
-    text-decoration-line: underline;
-  }
-  
-  @media (width >= 64rem) {
-    .hero {
-      padding-block: var(--space-2xl);
-    }
-  }
-  
-  /* Wide desktop: copy left, the before-and-after rows on the right, every rule stopping at the content edge. Narrower than this, the headline's first line would break after two words, so the rows sit under the copy instead. */
-  @media (width >= 80rem) {
-    .grid {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
-      column-gap: var(--space-2xl);
-      align-items: start;
-    }
-  
-    .exhibit {
-      padding-block-start: var(--space-s);
-    }
-  }
-  
-  @media print {
-    .hero {
-      padding-block: 0;
-    }
-  
-    .grid {
-      display: block;
-    }
-  
-    .headline {
-      font-size: var(--size-h3);
-    }
-  
-    .lead {
-      max-inline-size: none;
-      margin-block-start: var(--space-s);
-      font-size: var(--size-small);
-    }
-  
-    .actions {
-      margin-block-start: 0;
-    }
-  
-    .download,
-    .hero .exhibit {
-      display: none;
-    }
-  }
-</style>
+<SheetHero quiet="Where I’ve worked," ink="and what I shipped there." graph={false}>
+  <p slot="lede">
+    Full-stack engineer at {site.employer.name} since {monthYearLong(current.startDate)}. Before
+    that I was at FYCLabs, a studio that builds products for startups. I worked with the founders
+    and the people using what we shipped, and built the frontend, the backend and the pipeline that
+    put it in production.
+  </p>
+  <CtaButton slot="actions" href={site.resumePdf} download="ahmed-sozzer-resume.pdf"
+    >Download the PDF<span class="vh">{' of my résumé'}</span></CtaButton
+  >
+  <ThroughLine slot="figure" />
+</SheetHero>

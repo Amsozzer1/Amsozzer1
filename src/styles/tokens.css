@@ -34,7 +34,8 @@
     'Sozzer Mono Fallback Noto', ui-monospace, monospace;
   --font-redacted: 'Redaction 70', 'Redaction Fallback Georgia', serif;
   --size-display: clamp(2.5rem, 1.7571rem + 3.0476vw, 4.5rem);
-  --size-display-project: clamp(3.875rem, 2.8071rem + 4.381vw, 6.75rem);
+  --size-display-home: clamp(2.75rem, 1.45rem + 5.3333vw, 6.25rem);
+  --size-h1: clamp(2.125rem, 1.4286rem + 2.8571vw, 4rem);
   --size-h2: clamp(2rem, 1.5357rem + 1.9048vw, 3.25rem);
   --size-h3: clamp(1.5rem, 1.2214rem + 1.1429vw, 2.25rem);
   --size-h4: clamp(1.25rem, 1.1571rem + 0.381vw, 1.5rem);
@@ -49,6 +50,7 @@
   --size-note: clamp(0.9063rem, 0.8714rem + 0.1429vw, 1rem);
   --size-block-label: clamp(0.7188rem, 0.7071rem + 0.0476vw, 0.75rem);
   --size-callout: clamp(0.7188rem, 0.7071rem + 0.0476vw, 0.75rem);
+  --tracking-display-home: -0.022em;
   --tracking-display: -0.0189em;
   --tracking-h2: -0.0147em;
   --tracking-h3: -0.0126em;
@@ -77,6 +79,7 @@
   --layout-content-max: 92rem;
   --layout-prose-max: 40rem;
   --layout-header-height: 5.25rem;
+  --layout-header-height-phone: 6.5rem;
   --layout-hero-max: 50.125rem;
   --layout-amber-band: 0.875rem;
   --layout-target-min: 2.75rem;

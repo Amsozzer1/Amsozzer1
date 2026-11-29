@@ -35,7 +35,9 @@ export const fonts = {
 // Font sizes scale linearly from the 390px phone board to the 1440px desktop board.
 export const fontSizes = {
   display: { min: 40, max: 72 },
-  displayProject: { min: 62, max: 108 },
+  // The home headline; every other page's h1 shares the smaller h1 size.
+  displayHome: { min: 44, max: 100 },
+  h1: { min: 34, max: 64 },
   h2: { min: 32, max: 52 },
   h3: { min: 24, max: 36 },
   h4: { min: 20, max: 24 },
@@ -53,6 +55,7 @@ export const fontSizes = {
 } as const;
 
 export const tracking = {
+  displayHome: '-0.022em',
   display: '-0.0189em',
   h2: '-0.0147em',
   h3: '-0.0126em',
@@ -89,7 +92,9 @@ export const layout = {
   gutter: { min: 24, max: 64 },
   contentMax: '92rem',
   proseMax: '40rem',
+  // The header is a fixed height so a hero can fill exactly what is left of the first screen.
   headerHeight: '5.25rem',
+  headerHeightPhone: '6.5rem',
   heroMax: '50.125rem',
   amberBand: '0.875rem',
   targetMin: '2.75rem',

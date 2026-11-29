@@ -41,12 +41,9 @@ const bars = ['TCP', 'Emberlink'].map((sender, index) => {
   {/* @TODO: say what I checked myself beyond the agent's own tests, if anything (the repo's design notes say the operator-restart fix was checked live; confirm that was me) */}
   <ProjectHero
     project={project}
-    provenance={{
-      label: 'One-day prototype',
-      text: 'Claude Code built it from my spec in a day and wrote its tests. Every number on this page comes from those test runs.',
-    }}
-    lead="A robot-to-operator link that keeps the useful picture alive when the radio gets bad."
-    intro={`As the link degrades it sends less instead of falling behind, so the operator never gets a frozen frame that looks live.`}
+    ink="Keeps the useful picture alive when the radio gets bad."
+    intro="A robot-to-operator link that sends less as the radio degrades instead of falling behind, so the operator never gets a frozen frame that looks live. Claude Code built it from my spec in a day and wrote its tests. Every number on this page comes from those test runs."
+    status="One-day prototype"
   >
     <figure slot="figure" class="age">
       <figcaption class="age-caption">

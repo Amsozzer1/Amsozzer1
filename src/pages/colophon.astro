@@ -1,18 +1,15 @@
 ---
+import SheetHero from '@src/components/SheetHero.astro';
 import { execFileSync } from 'node:child_process';
 import FactList from '@src/components/pages/FactList.astro';
 import FormattedDate from '@src/components/pages/FormattedDate.astro';
-import PageHero from '@src/components/pages/PageHero.astro';
 import PageSection from '@src/components/pages/PageSection.astro';
 import Pending from '@src/components/pages/Pending.astro';
 import lighthouse from '@src/data/lighthouse.json';
-import { routes } from '@src/data/routes';
 import { site } from '@src/data/site';
 import Base from '@src/layouts/Base.astro';
-import { lastModified } from '@src/lib/dates';
 import { routeSeo } from '@src/lib/seo/meta';
 
-const updated = lastModified(...routes['/colophon'].sources);
 const labels: Record<string, string> = {
   performance: 'Performance',
   accessibility: 'Accessibility',
@@ -55,14 +52,13 @@ const faces = [
 ---
 
 <Base seo={routeSeo('/colophon')}>
-  <PageHero kicker="colophon" title="How this site is built." updated={updated}>
-    <p>
+  <SheetHero quiet="Colophon." ink="How this site is built.">
+    <p slot="lede">
       Static HTML and CSS, typeset in three libre faces, deployed from a public repository. Pages
-      ship no JavaScript of their own unless they carry a demo; the home page’s switch between the
-      person’s view and the agent’s is one. The only script everywhere is a deferred analytics
-      beacon. Every page has a Markdown twin for agents.
+      ship no JavaScript of their own unless they carry a demo, and the only script everywhere is a
+      deferred analytics beacon. Every page has a Markdown twin for agents.
     </p>
-  </PageHero>
+  </SheetHero>
 
   <PageSection id="stack" title="Stack">
     <FactList>

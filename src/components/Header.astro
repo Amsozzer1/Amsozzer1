@@ -19,8 +19,10 @@ const { path } = Astro.props;
 </header>
 
 <style>
+  /* A fixed height at each layout: the hero below fills exactly what is left of the first screen. */
   .site-header {
     position: relative;
+    block-size: var(--header-block);
     background: var(--color-ground-paper);
   }
   
@@ -30,9 +32,10 @@ const { path } = Astro.props;
     grid-template-areas:
       'mark'
       'nav';
+    grid-template-rows: minmax(0, 1fr) auto;
     column-gap: var(--space-s);
     align-items: center;
-    padding-block-start: var(--space-2xs);
+    block-size: 100%;
   }
   
   .mark {
@@ -45,14 +48,12 @@ const { path } = Astro.props;
     border-block-start: var(--rule-row) solid var(--color-rule-light);
   }
   
-  /* Desktop: one 84px row on a shared baseline, the nav ending on the content column's right edge. */
+  /* Desktop: one row on a shared baseline, the nav ending on the content column's right edge. */
   @media (width >= 64rem) {
     .bar {
-      grid-template-areas: 'mark nav';
-      grid-template-columns: auto 1fr;
+      grid-template: 'mark nav' / auto 1fr;
       align-content: end;
       align-items: baseline;
-      min-block-size: var(--layout-header-height);
       padding-block: 0 var(--space-3xs);
     }
   

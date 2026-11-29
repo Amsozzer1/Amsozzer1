@@ -1,0 +1,274 @@
+---
+import { curlLine } from '@src/components/demos/AgentView/_helpers/agentView.consts';
+import { site } from '@src/data/site';
+
+interface Props {
+  page: string;
+  twin: string;
+}
+
+const { page, twin } = Astro.props;
+---
+
+{/* Under the actions, so the heading is the first thing on the page. Without the script there is
+  no switch, only the link to the same Markdown. noscript also keeps the link out of that Markdown,
+  which would otherwise point at itself. */}
+<div class="switch" data-av="fallback">
+  <noscript><a class="fallback" href={twin}>Read the Markdown an agent gets</a></noscript>
+</div>
+
+{/* The agent's panel opens under the switch that asked for it. */}
+<div class="agent-stage" data-av="agent-stage"></div>
+
+<p class="vh" role="status" aria-live="polite" data-av="status"></p>
+
+{/* Built only when the script runs, so the page's own Markdown never contains the control. */}
+<template data-av="switch-template">
+  <div class="switch">
+    <span class="switch-label" id="agent-view-label">Read this page as</span>
+    <div class="tabs" role="tablist" aria-labelledby="agent-view-label">
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        id="agent-view-tab-person"
+        data-av="tab-person"
+        data-reader="person"
+        aria-selected="true"
+        aria-controls="agent-view-human"
+      >
+        a person
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        id="agent-view-tab-agent"
+        data-av="tab-agent"
+        data-reader="agent"
+        aria-selected="false"
+        aria-controls="agent-view-agent"
+        tabindex="-1"
+      >
+        an agent
+      </button>
+    </div>
+  </div>
+</template>
+
+<template data-av="agent-template">
+  <div
+    class="agent"
+    id="agent-view-agent"
+    data-av="agent"
+    role="tabpanel"
+    aria-labelledby="agent-view-tab-agent"
+    hidden
+  >
+    <p class="request" translate="no"><code>{curlLine(`${site.url}${page}`)}</code></p>
+    <p class="note" data-av="loading" hidden>Fetching the Markdown…</p>
+    <p class="note" data-av="failed" hidden>
+      The Markdown did not load. <a href={twin}>Open {twin}</a> instead.
+    </p>
+    <div data-av="response" translate="no" hidden>
+      <pre class="headers" data-av="headers"></pre>
+      <details class="frontmatter" data-av="frontmatter">
+        <summary class="frontmatter-summary">
+          frontmatter <span class="frontmatter-fields" data-av="frontmatter-fields"></span>
+        </summary>
+        <pre class="frontmatter-text" data-av="frontmatter-text"></pre>
+      </details>
+      <pre class="body" data-av="body"></pre>
+    </div>
+  </div>
+</template>
+
+<style>
+  /* Under the actions and quieter than them: a way to read the page, not a call to act. */
+  .switch {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-xs);
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+    margin-block-start: var(--space-m);
+    font-size: var(--size-small);
+    line-height: var(--leading-tight);
+  }
+  
+  .fallback {
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .fallback:hover {
+    text-decoration-color: var(--color-amber);
+  }
+  
+  .switch-label {
+    color: var(--fg-caption);
+  }
+  
+  .tabs {
+    display: flex;
+    gap: var(--space-2xs);
+  }
+  
+  /* The underline is the selection, so it never depends on color alone. */
+  .tab {
+    min-block-size: var(--layout-target-min);
+    padding: 0 var(--space-2xs);
+    border: 0;
+    border-block-end: var(--rule-figure) solid transparent;
+    background: none;
+    color: var(--fg-secondary);
+    line-height: var(--leading-tight);
+    touch-action: manipulation;
+  }
+  
+  .tab:hover {
+    border-block-end-color: var(--rule-color);
+    color: var(--fg);
+  }
+  
+  .tab:active {
+    border-block-end-color: var(--fg-caption);
+  }
+  
+  .tab[aria-selected='true'] {
+    border-block-end-color: var(--fg);
+    color: var(--fg);
+  }
+  
+  /* With the person's page put away, the switch leads the hero. */
+  :global(agent-view[data-reader='agent']) .switch {
+    margin-block-start: 0;
+  }
+  
+  .agent-stage {
+    max-inline-size: var(--layout-hero-max);
+  }
+  
+  .agent[hidden] {
+    display: none;
+  }
+  
+  .agent {
+    margin-block-start: var(--space-s);
+    padding-block: var(--space-s) var(--space-m);
+    border-block: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-body);
+    font-family: var(--font-mono);
+    font-size: var(--size-code);
+    line-height: var(--leading-mono);
+  }
+  
+  .request {
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+  
+  .request code {
+    font-size: inherit;
+  }
+  
+  .note {
+    margin-block-start: var(--space-s);
+    color: var(--fg-secondary);
+  }
+  
+  .headers,
+  .frontmatter-text,
+  .body {
+    font-size: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  
+  .headers {
+    margin-block-start: var(--space-xs);
+    color: var(--fg-caption);
+  }
+  
+  /* Folded, not removed: one line says it is there and what it holds. */
+  .frontmatter {
+    margin-block-start: var(--space-xs);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    color: var(--fg-caption);
+  }
+  
+  /* Keeps the native disclosure marker, padded out to a full touch target. */
+  .frontmatter-summary {
+    padding-block: var(--space-xs);
+    cursor: pointer;
+  }
+  
+  .frontmatter-summary:hover {
+    color: var(--fg);
+  }
+  
+  .frontmatter-fields {
+    color: var(--fg-secondary);
+  }
+  
+  .frontmatter-text {
+    margin-block-end: var(--space-xs);
+  }
+  
+  /* The body is what the agent reads, so it reads at text size, with headings in ink. */
+  .body {
+    margin-block-start: var(--space-s);
+    padding-block-start: var(--space-m);
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    font-size: var(--size-note);
+  }
+  
+  .body :global(.heading) {
+    color: var(--fg);
+    font-weight: 700;
+  }
+  
+  /* One block per line, the marker in its own column: wrapped text keeps the item's indent. */
+  .body :global(.line) {
+    display: flex;
+    min-block-size: 1lh;
+  }
+  
+  .body :global(.hang) {
+    flex: none;
+    white-space: pre;
+  }
+  
+  .body :global(.text) {
+    min-inline-size: 0;
+  }
+  
+  /* The brackets and target stay as the agent reads them; only the label is the link. */
+  .body :global(.syntax) {
+    color: var(--fg-caption);
+  }
+  
+  .body :global(a) {
+    color: var(--fg);
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .body :global(a:hover) {
+    text-decoration-color: var(--color-amber);
+  }
+  
+  .frontmatter[hidden] + .body {
+    margin-block-start: var(--space-xs);
+  }
+  
+  @media (prefers-reduced-motion: no-preference) {
+    .agent:not([hidden]) {
+      animation: agent-view-in 180ms var(--motion-ease-slide);
+    }
+  }
+  
+  @keyframes agent-view-in {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

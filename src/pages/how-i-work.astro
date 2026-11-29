@@ -1,16 +1,15 @@
 ---
+import SheetHero from '@src/components/SheetHero.astro';
 import { readFileSync } from 'node:fs';
 import Excerpt from '@src/components/howiwork/Excerpt.astro';
 import GatePipeline from '@src/components/howiwork/GatePipeline.astro';
 import FactList from '@src/components/pages/FactList.astro';
-import PageHero from '@src/components/pages/PageHero.astro';
 import PageSection from '@src/components/pages/PageSection.astro';
 import { spell } from '@src/components/projects/_helpers/projects.functions';
 import { facts } from '@src/data/facts';
-import { postPath, routes } from '@src/data/routes';
+import { postPath } from '@src/data/routes';
 import { site } from '@src/data/site';
 import Base from '@src/layouts/Base.astro';
-import { lastModified } from '@src/lib/dates';
 import { routeSeo } from '@src/lib/seo/meta';
 
 interface LighthouseConfig {
@@ -20,7 +19,6 @@ interface LighthouseConfig {
   };
 }
 
-const updated = lastModified(...routes['/how-i-work'].sources);
 const repo = `${site.links.github}/Amsozzer1`;
 const file = (path: string) => `${repo}/blob/main/${path}`;
 
@@ -56,13 +54,15 @@ const { stillExposed, notified } = facts.supabaseStudy;
 ---
 
 <Base seo={routeSeo('/how-i-work')}>
-  <PageHero kicker="How I work" title="How I work with coding agents." updated={updated}>
-    <p>
-      Coding agents write a lot of my code, this site’s included. This page shows the setup they
-      work in here, quoted from <a href={repo}>the site’s public repository</a>, so you can check
-      each line against the source.
+  <SheetHero
+    quiet="How I work with coding agents."
+    ink="Agents write most of the code. CI and I decide what merges."
+  >
+    <p slot="lede">
+      This page shows the setup they work in on this site, quoted from
+      <a href={repo}>its public repository</a>, so you can check each line against the source.
     </p>
-  </PageHero>
+  </SheetHero>
 
   <PageSection id="day-to-day" title="Day to day">
     <p>

@@ -59,6 +59,11 @@ h1,
   letter-spacing: var(--tracking-display);
 }
 
+/* One h1 size on every page but home, which sets its own display size in its hero. */
+h1 {
+  font-size: var(--size-h1);
+}
+
 h2,
 .h2 {
   font-size: var(--size-h2);

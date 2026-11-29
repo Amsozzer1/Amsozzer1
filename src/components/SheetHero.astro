@@ -1,0 +1,309 @@
+---
+import AmberRule from '@src/components/AmberRule.astro';
+
+interface Props {
+  // What or where, set quiet. A page can pass richer markup in the quiet slot instead.
+  quiet?: string;
+  // The point, in ink.
+  ink: string;
+  // Home sets its headline at the display size; every other page shares the h1 size.
+  display?: boolean;
+  // Posts: the quiet line is the kind and the date, so it sits above the h1 as a paragraph and the title alone is the heading.
+  quietAbove?: boolean;
+  // The 404 sets its ink line in Redaction's degraded grade.
+  redacted?: boolean;
+  back?: { href: string; label: string };
+  id?: string;
+  // Graph paper belongs behind a drawing, so a figure slot that holds code or a list turns it off.
+  graph?: boolean;
+  // Home's page places the amber band itself, right after the hero.
+  rule?: boolean;
+  // Attributes for the lede, meta and actions group (home: the agent view's person panel).
+  body?: Record<string, string>;
+  // The name a view transition morphs from the home page's list.
+  sharedTitle?: string;
+  class?: string;
+}
+
+const {
+  quiet,
+  ink,
+  display = false,
+  quietAbove = false,
+  redacted = false,
+  back,
+  id = 'page-title',
+  rule = true,
+  body,
+  sharedTitle,
+  class: className,
+} = Astro.props;
+
+// Rendered up front, so a slot a wrapper forwards empty counts as no figure and no lede.
+const figure = Astro.slots.has('figure') ? (await Astro.slots.render('figure')).trim() : '';
+const lede = Astro.slots.has('lede') ? (await Astro.slots.render('lede')).trim() : '';
+const hasFigure = figure !== '';
+const hasLede = lede !== '';
+const graph = Astro.props.graph ?? hasFigure;
+const hasMeta = Astro.slots.has('meta');
+const hasActions = Astro.slots.has('actions');
+---
+
+<div class:list={['sheet-hero', { ruleless: !rule }, className]} data-motion-hero>
+  <section class:list={['band', 'sheet', { 'with-figure': hasFigure }]} aria-labelledby={id}>
+    <div class:list={['container', 'sheet-grid', { 'wide-head': display }]}>
+      <div class="sheet-head">
+        {back && <a class="sheet-back" href={back.href}
+          ><span aria-hidden="true">←&nbsp;</span><span class="vh">Back to </span>{back.label}</a
+        >}
+        {quietAbove && <p class:list={['quiet', 'quiet-above', { 'display-home': display }]}>
+          <slot name="quiet">{quiet}</slot>
+        </p>}
+        <h1 id={id} class:list={['headline', { 'display-home': display }]} data-motion>
+          {!quietAbove && <span class="line quiet" data-shared-title={sharedTitle}
+            ><slot name="quiet">{quiet}</slot></span
+          >}{!quietAbove && ' '}<span class:list={['line', 'ink', { redacted }]}>{ink}</span>
+        </h1>
+      </div>
+
+      <div class="sheet-text">
+        {(hasLede || hasMeta || hasActions) && <div class="sheet-body" {...body}>
+          {hasLede && <div class="lede" set:html={lede} />}
+          {hasMeta && <p class="meta"><slot name="meta" /></p>}
+          {hasActions && <div class="actions"><slot name="actions" /></div>}
+        </div>}
+        <slot name="after" />
+      </div>
+
+      {hasFigure && <div class:list={['sheet-figure', { 'graph-paper': graph }]}>
+        <div class="view" set:html={figure} />
+      </div>}
+    </div>
+  </section>
+  {rule && <AmberRule />}
+</div>
+
+<style>
+  /* The header and the hero fill the first screen exactly, the amber band closing it at the fold. Taller content grows past it, never clipped. */
+  .sheet-hero {
+    display: flex;
+    flex-direction: column;
+    min-block-size: calc(100svh - var(--header-block));
+  }
+  
+  /* Home's page puts the band straight after the hero, so the hero leaves room for it. */
+  .ruleless {
+    min-block-size: calc(100svh - var(--header-block) - var(--layout-amber-band));
+  }
+  
+  /* Free space goes above the content, so the content block always ends the same distance above the band and the eye finds the headline in the same place on every page. */
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    justify-content: flex-end;
+    padding-block: var(--space-l) var(--space-xl);
+    container-type: inline-size;
+  }
+  
+  .sheet-grid {
+    display: grid;
+    grid-template-areas:
+      'head'
+      'text'
+      'figure';
+    grid-template-columns: minmax(0, 1fr);
+  }
+  
+  .sheet-head {
+    grid-area: head;
+  }
+  
+  .sheet-text {
+    grid-area: text;
+  }
+  
+  .sheet-body {
+    margin-block-start: var(--space-l);
+  }
+  
+  .sheet-back {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+    margin-block-end: var(--space-s);
+    color: var(--fg-secondary);
+    font-size: var(--size-label);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-label);
+    text-decoration: none;
+  }
+  
+  .sheet-back:hover {
+    color: var(--fg);
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-amber);
+    text-underline-offset: 0.3em;
+  }
+  
+  .headline {
+    max-inline-size: none;
+  }
+  
+  /* Each half starts its own line at every width, so the two weights never share one. */
+  .line {
+    display: block;
+  }
+  
+  .quiet {
+    color: var(--fg-secondary);
+    font-weight: 400;
+  }
+  
+  .quiet-above {
+    font-family: var(--font-display);
+    font-size: var(--size-h1);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+  
+  .display-home {
+    font-size: var(--size-display-home);
+    letter-spacing: var(--tracking-display-home);
+  }
+  
+  .redacted {
+    font-family: var(--font-redacted);
+    font-weight: 400;
+  }
+  
+  .lede {
+    max-inline-size: var(--layout-prose-max);
+    color: var(--fg-body);
+    font-size: var(--size-lead);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-small);
+  }
+  
+  .lede > :global(* + *) {
+    margin-block-start: var(--space-s);
+  }
+  
+  .lede :global(a) {
+    text-decoration-color: var(--rule-color);
+  }
+  
+  .lede :global(a:hover) {
+    text-decoration-color: var(--color-amber);
+  }
+  
+  .meta {
+    max-inline-size: var(--layout-prose-max);
+    margin-block-start: var(--space-s);
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
+    line-height: var(--leading-body);
+  }
+  
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-l);
+    align-items: center;
+    margin-block-start: var(--space-l);
+  }
+  
+  /* Every action but the one amber button is a text link in the site's link style. */
+  .actions > :global(a:not(.cta-button)) {
+    display: inline-flex;
+    gap: 0.5ch;
+    align-items: center;
+    min-block-size: var(--layout-target-min);
+    color: var(--fg);
+    font-size: var(--size-small);
+    line-height: var(--leading-tight);
+    text-decoration-color: var(--rule-color);
+    text-underline-offset: 0.3em;
+  }
+  
+  .actions > :global(a:not(.cta-button):hover) {
+    text-decoration-color: var(--color-amber);
+  }
+  
+  /* Phones: the drawing comes after the text, and its graph paper runs edge to edge from just above it down to the amber band. */
+  .sheet-figure {
+    grid-area: figure;
+    min-inline-size: 0;
+    margin-block: var(--space-xl) calc(-1 * var(--space-xl));
+    margin-inline: calc(-1 * var(--layout-gutter));
+    padding: var(--space-l) var(--layout-gutter) var(--space-xl);
+    background-position: var(--layout-gutter) 0;
+  }
+  
+  /* A view on a drawing sheet sits on clear paper, so the grid stops a little short of its marks. The negative margin keeps the view's own edge on the text's. */
+  .view {
+    margin: calc(-1 * var(--space-s));
+    padding: var(--space-s);
+    background-color: var(--color-ground-paper);
+  }
+  
+  /* Side by side: the text stacks on the left and the drawing sits on the right, the two sharing a bottom edge. The graph paper runs from just above the drawing down to the band and out to the page's right edge. */
+  @media (width >= 60rem) {
+    .with-figure .sheet-grid {
+      --bleed: max(var(--layout-gutter), (100cqi - var(--layout-content-max)) / 2);
+  
+      grid-template:
+        'head figure' 1fr
+        'text figure' auto / minmax(0, 3fr) minmax(0, 2fr);
+      column-gap: var(--space-2xl);
+    }
+  
+    /* Home's display headline is too wide for a column, so it spans the sheet and the drawing sits beside the text under it. */
+    .with-figure .wide-head {
+      grid-template:
+        'head head' auto
+        'text figure' auto / minmax(0, 1fr) minmax(0, 1fr);
+    }
+  
+    .with-figure .sheet-head,
+    .with-figure .sheet-text {
+      align-self: end;
+    }
+  
+    .with-figure .sheet-figure {
+      align-self: end;
+      margin-block: 0 calc(-1 * var(--space-xl));
+      margin-inline: calc(-1 * var(--space-l)) calc(-1 * var(--bleed));
+      padding: var(--space-l) var(--bleed) var(--space-xl) var(--space-l);
+      background-position: 0 0;
+    }
+  }
+  
+  @media (width >= 80rem) {
+    .with-figure .sheet-grid {
+      column-gap: var(--space-3xl);
+    }
+  }
+  
+  @media print {
+    .sheet-hero,
+    .ruleless {
+      min-block-size: 0;
+    }
+  
+    .sheet {
+      padding-block: 0 var(--space-m);
+    }
+  
+    .headline,
+    .quiet-above {
+      font-size: var(--size-h2);
+    }
+  
+    .actions,
+    .sheet-figure {
+      display: none;
+    }
+  }
+</style>

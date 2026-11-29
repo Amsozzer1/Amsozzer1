@@ -18,8 +18,8 @@ const shapeOf = (layer: (typeof layers)[number]) =>
 <Base page="project" seo={routeSeo('/projects/mnist')}>
   <ProjectHero
     project={project}
-    lead="A convnet in plain Python, still in progress."
-    intro="A convolutional network for handwritten digits with no framework underneath: every convolution, ReLU, pool, softmax and gradient is written by hand over plain Python lists. The forward pass runs end to end. The dense head trains, and its backprop is gradient-checked against central differences to about 1e-9. The conv backward pass isn’t written yet, so the convolution filters stay at their random starting values and only the head learns. The in-browser demo comes once they train."
+    ink="A convnet in plain Python, still in progress."
+    intro="A convolutional network for handwritten digits with no framework underneath: every convolution, ReLU, pool, softmax and gradient is written by hand over plain Python lists. The forward pass runs end to end, and the dense head trains with its backprop gradient-checked to about 1e-9. The conv backward pass isn’t written yet, so the in-browser demo waits until the filters train."
   />
 
   <ProjectSection id="shape-title" title="The network, layer by layer">

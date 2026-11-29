@@ -56,6 +56,15 @@ const rows = [
   },
 ];
 
+// "Claude Code, Opus 5.5, max effort" reads as "Claude Code (Opus 5.5)", as in the figure.
+const agents = attempts
+  .map(({ agent }) => {
+    const [harness, model] = agent.split(', ');
+    return `${harness} (${model})`;
+  })
+  .join(' and ');
+const runs = attempts.reduce((total, attempt) => total + attempt.runs, 0);
+
 // What each callout on a zero says. The post on the task has the long version of both.
 const notes = [
   {
@@ -72,8 +81,9 @@ const notes = [
 <Base page="project" seo={routeSeo('/projects/pdf-redactor')}>
   <ProjectHero
     project={project}
-    provenance={{ label: 'Status', text: 'Submitted to Terminal-Bench 3, under review.' }}
-    lead="A benchmark task every agent failed while its own tests said it had passed."
+    ink="Every agent passed its own tests and still failed."
+    intro={`A benchmark task: redact court filings so nothing under the box can be recovered and nothing else changes. ${agents} scored 0 on all ${spell(runs)} runs.`}
+    status="Submitted to Terminal-Bench 3, under review"
   >
     <RedactionDetail slot="figure" kind="fig." n={1} />
   </ProjectHero>

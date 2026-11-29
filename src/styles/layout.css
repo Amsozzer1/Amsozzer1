@@ -1,3 +1,14 @@
+/* The header's height at each layout, so a hero can take exactly the rest of the first screen. */
+:root {
+  --header-block: var(--layout-header-height-phone);
+}
+
+@media (width >= 64rem) {
+  :root {
+    --header-block: var(--layout-header-height);
+  }
+}
+
 .container {
   inline-size: 100%;
   max-inline-size: calc(var(--layout-content-max) + 2 * var(--layout-gutter));
