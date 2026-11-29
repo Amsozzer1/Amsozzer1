@@ -6,66 +6,62 @@ interface Props {
   // Its label wherever it is drawn: a figure in a page's own order, or a lettered detail.
   kind?: 'fig.' | 'detail';
   n?: number | string;
+  // A page that tells the story around it can say it in its own words.
+  caption?: string;
+  // The line under the drawing that says the name is a stand-in and what the shapes get past. Home's feature has already said it.
+  note?: boolean;
   class?: string;
 }
 
-const { kind = 'detail', n = 'A', class: className } = Astro.props;
-const { attempts } = facts.pdfRedactor;
-const runs = attempts.reduce((total, attempt) => total + attempt.runs, 0);
-const passed = attempts.reduce(
-  (total, attempt) => total + (attempt.score > 0 ? attempt.runs : 0),
-  0,
-);
-// "Claude Code, Opus 5.5, max effort" reads as "Claude Code (Opus 5.5)".
-const agents = attempts
-  .map(({ agent }) => {
-    const [harness, model] = agent.split(', ');
-    return `${harness} (${model})`;
-  })
-  .join(' and ');
-const each = attempts.every(attempt => attempt.runs === attempts[0].runs)
-  ? `, ${attempts[0].runs} each`
-  : '';
+const { documents } = facts.pdfRedactor;
+const {
+  kind = 'detail',
+  n = 'A',
+  caption = `One of the ${documents} hidden documents. The name was drawn as shapes, not text, so every agent’s text search said it was gone.`,
+  note = true,
+  class: className,
+} = Astro.props;
 ---
 
 <figure class:list={['redaction', className]}>
-  <figcaption class="fig-line">
-    <FigLabel kind={kind} n={n} />{' '}{passed} of {runs} agent runs passed. Each one passed its own
-    tests and left this name in the file.
-  </figcaption>
+  <figcaption class="fig-line"><FigLabel kind={kind} n={n} />{' '}{caption}</figcaption>
   <dl class="states">
     <div class="state">
-      <dt class="state-label">as redacted</dt>
+      <dt class="state-label">what you see</dt>
       <dd class="specimen">
         <span class="box"
           ><span aria-hidden="true">Jane Roe</span
-          ><span class="vh">An opaque black box over the name</span></span
+          ><span class="vh">A black box over the name</span></span
         >
       </dd>
     </div>
     <div class="state">
-      <dt class="state-label">box deleted</dt>
+      <dt class="state-label">box removed</dt>
       <dd class="specimen exposed">
         <span class="revealed"><span class="vh">The name is still there: </span>Jane Roe</span>
-        <span class="pointer"><span class="vh">, as </span>outlines, not text</span>
+        <span class="pointer"><span class="vh">, </span>still in the file, as shapes</span>
       </dd>
     </div>
   </dl>
-  <p class="note">
-    The runs: {agents}{each}. A print driver drew the name as vector outlines (this one is a
-    stand-in). It isn’t text, so text extraction, string search and render comparison all pass, and
-    it is still in the file.
-  </p>
+  {note && <p class="note">
+    The name here is a stand-in. Drawn as shapes, it gets past text extraction, string search and
+    render comparison, and it is still in the file.
+  </p>}
 </figure>
 
 <style>
-  /* A view on a drawing sheet sits on clear paper, so a hero's grid never runs through its marks. The padding hangs outside the column, so the text still lines up with the page. Every leader length below is measured in the name's own size, from Redaction Bold's outlines: 1000 units to the em, a 0.84 em baseline in a 1.08 line. */
+  /* Every leader length below is measured in the name's own size, from Redaction Bold's outlines: 1000 units to the em, a 0.84 em baseline in a 1.08 line. */
   .redaction {
     --name: var(--size-h2);
     --dot: calc(var(--space-3xs) + var(--rule-row));
     --tracking-name: var(--tracking-h2);
   
     container: redaction / inline-size;
+    max-inline-size: var(--layout-prose-max);
+  }
+  
+  /* In a hero it is a view on a drawing sheet, so it sits on clear paper and the grid never runs through its marks. The padding hangs outside the column, so the text still lines up with the page. */
+  :global(.sheet-figure) .redaction {
     max-inline-size: calc(var(--layout-prose-max) + 2 * var(--space-s));
     margin: 0 calc(-1 * var(--space-s));
     padding: var(--space-s);
@@ -120,6 +116,7 @@ const each = attempts.every(attempt => attempt.runs === attempts[0].runs)
   .revealed {
     display: inline-block;
     padding-inline: 0.2em;
+    white-space: nowrap;
     border: var(--rule-row) solid transparent;
   }
   
@@ -179,7 +176,8 @@ const each = attempts.every(attempt => attempt.runs === attempts[0].runs)
     white-space: nowrap;
   }
   
-  @container redaction (width < 28rem) {
+  /* The words beside the name need about this much room to sit on its line; any narrower, they drop below it. */
+  @container redaction (width < 34rem) {
     /* The name and the leader under it are taller than the label, so the label holds the name's line. */
     .state {
       align-items: baseline;
@@ -204,9 +202,12 @@ const each = attempts.every(attempt => attempt.runs === attempts[0].runs)
       border-inline-start: var(--rule-row) solid var(--fg);
     }
   
+    /* On the narrowest screens the words may take a second line rather than run past the page's edge. */
     .pointer {
       margin-block-start: var(--space-m);
       margin-inline-start: calc(var(--rule-row) / 2 + 0.465 * var(--name));
+      white-space: normal;
+      text-wrap: balance;
     }
   }
   

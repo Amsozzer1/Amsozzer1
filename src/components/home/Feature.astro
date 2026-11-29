@@ -1,38 +1,44 @@
 ---
 import type { Feature } from '@src/components/home/_helpers/receipts.consts';
+import Beats from '@src/components/home/Beats.astro';
 import LeakFigure from '@src/components/home/LeakFigure.astro';
 import SwapFigure from '@src/components/home/SwapFigure.astro';
 import ThroughputFigure from '@src/components/home/ThroughputFigure.astro';
+import RedactionDetail from '@src/components/projects/RedactionDetail.astro';
 
 interface Props {
   feature: Feature;
 }
 
-const { id, heading, account, figure, links } = Astro.props.feature;
+const { id, heading, beats, figure, links } = Astro.props.feature;
 ---
 
-<article class="feature" aria-labelledby={`feature-${id}`}>
+<article class="feature" {id} aria-labelledby={`feature-${id}`}>
   <h3 id={`feature-${id}`}>{heading}</h3>
-  <div class="account">
-    {account.map(sentences => <p>{sentences}</p>)}
+  <Beats {beats} />
+  <div class="after">
+    {figure?.kind === 'leak' && <LeakFigure n={figure.n} />}
+    {figure?.kind === 'redaction' && <RedactionDetail kind="fig." n={figure.n} note={false} />}
+    {figure?.kind === 'throughput' && <ThroughputFigure n={figure.n} />}
+    {figure?.kind === 'swap' && <SwapFigure n={figure.n} />}
+    <ul class="links">
+      {links.map(link => <li>
+        {'href' in link ? (
+          <a class="link" href={link.href}>{link.label}</a>
+        ) : (
+          <code class="command">{link.code}</code>
+        )}
+      </li>)}
+    </ul>
   </div>
-  {figure?.kind === 'leak' && <LeakFigure n={figure.n} class="feature-figure" />}
-  {figure?.kind === 'throughput' && <ThroughputFigure n={figure.n} class="feature-figure" />}
-  {figure?.kind === 'swap' && <SwapFigure n={figure.n} class="feature-figure" />}
-  <ul class="links">
-    {links.map(link => <li>
-      {'href' in link ? (
-        <a class="link" href={link.href}>{link.label}</a>
-      ) : (
-        <code class="command">{link.code}</code>
-      )}
-    </li>)}
-  </ul>
 </article>
 
 <style>
-  /* The top level of work on the page: an h3 in the serif, the account in body ink at body size, a drawing, and the most air. */
+  /* The top level of work on the page: an h3 in the serif, three beats in body ink at body size, a drawing, and the most air. */
   .feature {
+    --beat-label: var(--space-4xl);
+    --beat-gap: var(--space-m);
+  
     display: grid;
     row-gap: var(--space-m);
     max-inline-size: var(--layout-prose-max);
@@ -44,14 +50,11 @@ const { id, heading, account, figure, links } = Astro.props.feature;
     border-block-start: var(--rule-row) solid var(--rule-color);
   }
   
-  .account {
+  /* The figure and the links follow the result, so they line up with the beats' words, not their labels. */
+  .after {
     display: grid;
     row-gap: var(--space-s);
-    color: var(--fg-body);
-    text-wrap: pretty;
-  }
-  
-  .feature > :global(.feature-figure) {
+    min-inline-size: 0;
     margin-block-start: var(--space-2xs);
   }
   
@@ -60,7 +63,7 @@ const { id, heading, account, figure, links } = Astro.props.feature;
     flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--space-m);
-    margin: calc(-1 * var(--space-2xs)) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
     font-size: var(--size-small);
@@ -77,5 +80,15 @@ const { id, heading, account, figure, links } = Astro.props.feature;
     color: var(--fg-secondary);
     font-size: var(--size-mono-small);
     user-select: all;
+  }
+  
+  @media (width >= 64rem) {
+    .feature {
+      max-inline-size: calc(var(--beat-label) + var(--beat-gap) + var(--layout-prose-max));
+    }
+  
+    .after {
+      padding-inline-start: calc(var(--beat-label) + var(--beat-gap));
+    }
   }
 </style>
