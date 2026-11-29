@@ -1,5 +1,4 @@
 ---
-import { spell } from '@src/components/projects/_helpers/projects.functions';
 import Callout from '@src/components/projects/Callout.astro';
 import { facts } from '@src/data/facts';
 
@@ -9,7 +8,6 @@ interface Props {
 
 const { class: className, ...rest } = Astro.props;
 const { newPortals, legacyPortals, dailyUsers } = facts.experience.fyclabs;
-const capitalize = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 const shifts = [
   {
@@ -19,8 +17,8 @@ const shifts = [
     part: 'Insurance platform',
   },
   {
-    before: `${capitalize(spell(newPortals))} new school portals to build and ${spell(legacyPortals)} legacy ones to keep`,
-    after: `One sign-on in front of all ${spell(newPortals + legacyPortals)}, used by ${dailyUsers.toLocaleString('en-US')}+ people a day`,
+    before: `${newPortals} new school portals to build and ${legacyPortals} legacy ones to keep`,
+    after: `One sign-on in front of all ${newPortals + legacyPortals}, used by ${dailyUsers.toLocaleString('en-US')}+ people a day`,
     href: '#sign-on',
     part: 'Education network single sign-on',
   },
@@ -34,7 +32,7 @@ const shifts = [
 ---
 
 <div class:list={['through-line', className]} {...rest}>
-  <p class="label">The problem, and what I built</p>
+  <p class="kicker">The problem, and what I built</p>
   <ul class="shifts">
     {shifts.map(({ before, after, href, part }, index) => <li class="shift">
       <Callout n={index + 1} href={href} label={`${part}, further down`} class="ref" />
@@ -49,13 +47,6 @@ const shifts = [
   .through-line {
     padding-block-start: var(--space-s);
     border-block-start: var(--rule-figure) solid var(--fg);
-  }
-  
-  .label {
-    color: var(--fg-caption);
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
   }
   
   .shifts {

@@ -1,7 +1,7 @@
 ---
 import SheetHero from '@src/components/SheetHero.astro';
 import FactList from '@src/components/pages/FactList.astro';
-import PageSection from '@src/components/pages/PageSection.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
@@ -18,6 +18,7 @@ interface Group {
 }
 
 const { box } = facts.plusweb;
+const { printers, printersTested } = facts.background;
 
 const groups: Group[] = [
   {
@@ -80,17 +81,17 @@ const groups: Group[] = [
 <Base seo={routeSeo('/uses')}>
   <SheetHero quiet="Uses." ink="The hardware and software I work with.">
     <p slot="lede">
-      One laptop, one screen, a Linux box for benchmarks, and four printers that came in a lot I
-      bought. <a href="/projects/ams-x">AMS-X</a> was tested on two of them.
+      One laptop, one screen, a Linux box for benchmarks, and {printers} printers that came in a lot
+      I bought. <a href="/projects/ams-x">AMS-X</a> was tested on {printersTested} of them.
     </p>
   </SheetHero>
 
-  {groups.map(({ id, title, tools }) => <PageSection id={id} title={title}>
+  {groups.map(({ id, title, tools }) => <SheetSection prose id={id} title={title}>
     <FactList>
       {tools.map(({ name, note }) => <div>
         <dt>{name}</dt>
         <dd>{note}</dd>
       </div>)}
     </FactList>
-  </PageSection>)}
+  </SheetSection>)}
 </Base>

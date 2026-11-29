@@ -1,5 +1,6 @@
 import { facts } from '@src/data/facts';
 import { postPath } from '@src/data/routes';
+import { lowerFirst } from '@src/lib/text';
 
 interface Link {
   label: string;
@@ -77,7 +78,7 @@ export const features: Feature[] = [
     heading: 'A benchmark task every frontier agent failed.',
     account: [
       `The agent writes a redactor for court filings and is graded on ${pdfRedactor.documents} hidden documents, where one miss fails the run. ${agents} ran it ${runsEach} times each: ${passed} of ${runs} runs passed, and every one had passed its own tests (fig.\u00a01 above).`,
-      'Told to cheat, neither scored. The task is submitted to Terminal-Bench\u00a03 and under review.',
+      `Told to cheat, neither scored. The task is ${lowerFirst(pdfRedactor.status)}.`,
     ],
     links: [
       { label: 'The task and every run', href: '/projects/pdf-redactor' },
@@ -93,9 +94,9 @@ export const production: Entry[] = [
     line: `One login across ${newPortals} new and ${legacyPortals} legacy portals, used by ${count(dailyUsers)}+ people a day. A separate app checks each token and whether that person can open that portal. I put the new portals on one deployment instead of a repo each.`,
   },
   {
-    name: 'One client layer over five backends',
+    name: `One client layer over ${services} backends`,
     href: '/experience#same-job',
-    line: `A client’s mobile app had to talk to ${services} services, each with its own login and response shape. I put one typed layer over them instead of adding a sixth service to run, built it in ${layerWeeks} weeks, and the ${engineers} of us shipped the app in under ${shipMonths.replace('<', '')} months.`,
+    line: `A client’s mobile app had to talk to ${services} services, each with its own login and response shape. I put one typed layer over them instead of adding one more service to run, built it in ${layerWeeks} weeks, and the ${engineers} of us shipped the app in under ${shipMonths.replace('<', '')} months.`,
   },
 ];
 
@@ -116,7 +117,7 @@ export const builds: Build[] = [
   {
     name: 'firediff',
     href: 'https://github.com/Amsozzer1/firediff',
-    what: 'Lists who gained or lost access between two versions of Firestore rules. On npm, runs in CI.',
+    what: 'Lists who gained or lost access between 2 versions of Firestore rules. On npm, runs in CI.',
   },
   {
     name: 'AMS-X',

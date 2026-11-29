@@ -1,14 +1,15 @@
 ---
 import ArrowLink from '@src/components/ArrowLink.astro';
-import Band from '@src/components/Band.astro';
+import SheetSection from '@src/components/SheetSection.astro';
+import { facts } from '@src/data/facts';
 import resume from '@src/data/resume.json';
-import { monthYearLong } from '@src/lib/dates';
+import { monthYear } from '@src/lib/dates';
 
 const [uiuc, wright] = resume.education;
 const [paper, neiu, wrightTalk] = resume.publications;
 
 const year = (date: string) => date.slice(0, 4);
-const graduated = uiuc.endDate ? monthYearLong(uiuc.endDate) : '';
+const graduated = uiuc.endDate ? monthYear(uiuc.endDate) : '';
 
 const talks = [
   { place: 'NEIU', page: 'symposium listing', talk: neiu },
@@ -19,162 +20,74 @@ const talks = [
 const wrightDegree = [wright.abbreviation, wright.score].filter(Boolean).join(', ');
 ---
 
-<Band ground="paper" labelledby="education" class="beat">
-  <div class="container">
-    <div class="grid">
-      <hgroup class="heading">
-        <h2 id="education" class="title">Education</h2>
-        <p class="intro">A CS degree, and the research that came before it.</p>
-      </hgroup>
+<SheetSection id="education" title="Education">
+  <p slot="head" class="intro">A CS degree, and the research that came before it.</p>
 
-      <div class="schools">
-        <div class="school">
-          <div class="school-head">
-            <h3 class="name">{wright.institution}</h3>
-            <p class="degree">{wrightDegree}</p>
-          </div>
-          <p class="paper">
-            I started at a two-year school and became the college’s first computer science tutor,
-            teaching calculus, physics, chemistry and two semesters of C. That is how Dr. Espiritu
-            found me and put me on her research into matching mentors with mentees. I co-authored
-            the first version of the paper and presented it at Wright College in
-            {year(wrightTalk.releaseDate)} and at NEIU in {year(neiu.releaseDate)}, and the
-            published
-            <a href={paper.url}>ASEE work-in-progress paper<span class="vh">{' (PDF)'}</span></a>
-            acknowledges me by name.
-          </p>
-          <ul class="talks">
-            {talks.map(({ place, page, talk }) => <li>
-              <ArrowLink
-                href={talk.url}
-                label={`${place}, ${year(talk.releaseDate)}`}
-                direction="up-right"
-                aria-label={`${place}, ${year(talk.releaseDate)}: ${page}`}
-              />
-            </li>)}
-          </ul>
-        </div>
-
-        <div class="school">
-          <div class="school-head">
-            <h3 class="name">{uiuc.institution}</h3>
-            <p class="degree">
-              <abbr title={uiuc.studyType}>{uiuc.abbreviation}</abbr>
-              {uiuc.area} <span aria-hidden="true">·</span>
-              {graduated}
-            </p>
-          </div>
-          <p class="paper">Transferred from Wright with a cohort of friends.</p>
-        </div>
-      </div>
+  <div class="school section-item">
+    <div class="school-head">
+      <h3>{wright.institution}</h3>
+      <p class="kicker degree">{wrightDegree}</p>
     </div>
+    <p class="paper">
+      I started at a two-year school and became the college’s first computer science tutor, teaching
+      calculus, physics, chemistry and {facts.background.cSemesters} semesters of C. That is how Dr.
+      Espiritu found me and put me on her research into matching mentors with mentees. I co-authored
+      the first version of the paper and presented it at Wright College in
+      {year(wrightTalk.releaseDate)} and at NEIU in {year(neiu.releaseDate)}, and the published
+      <a href={paper.url}>ASEE work-in-progress paper<span class="vh">{' (PDF)'}</span></a>
+      acknowledges me by name.
+    </p>
+    <ul class="talks">
+      {talks.map(({ place, page, talk }) => <li>
+        <ArrowLink
+          href={talk.url}
+          label={`${place}, ${year(talk.releaseDate)}`}
+          direction="up-right"
+          aria-label={`${place}, ${year(talk.releaseDate)}: ${page}`}
+        />
+      </li>)}
+    </ul>
   </div>
-</Band>
+
+  <div class="school section-item">
+    <div class="school-head">
+      <h3>{uiuc.institution}</h3>
+      <p class="kicker degree">
+        <abbr title={uiuc.studyType}>{uiuc.abbreviation}</abbr>
+        {uiuc.area} <span aria-hidden="true">·</span>
+        {graduated}
+      </p>
+    </div>
+    <p class="paper">Transferred from Wright with a cohort of friends.</p>
+  </div>
+</SheetSection>
 
 <style>
-  .grid {
-    display: grid;
-    gap: var(--space-l);
-    padding-block-start: var(--space-m);
-    border-block-start: var(--rule-figure) solid var(--fg);
-  }
-  
-  .heading {
-    display: grid;
-    gap: var(--space-s);
-  }
-  
-  .title {
-    font-size: var(--size-h3);
-  }
-  
-  .schools {
-    display: grid;
-    gap: var(--space-xl);
-  }
-  
-  .school + .school {
-    padding-block-start: var(--space-m);
-    border-block-start: var(--rule-row) solid var(--rule-color);
-  }
-  
   .school-head {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s) var(--space-m);
-    align-items: baseline;
-    justify-content: space-between;
-  }
-  
-  /* A school sits under the Education heading, so it is set like a track name on this page, a step below it. */
-  .name {
-    font-size: var(--size-h4);
-    line-height: var(--leading-heading);
-  }
-  
-  .degree {
-    color: var(--fg-caption);
-    font-size: var(--size-label);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-label);
+    display: grid;
+    gap: var(--space-2xs);
   }
   
   abbr {
     text-decoration: none;
   }
   
+  .intro {
+    color: var(--fg-secondary);
+    font-size: var(--size-small);
+  }
+  
   .paper {
-    max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-m);
-  }
-  
-  .paper a {
-    text-decoration-color: var(--prose-underline-color);
-    text-decoration-thickness: var(--rule-figure);
-  }
-  
-  .paper a:hover {
-    text-decoration-color: currentcolor;
+    margin-block-start: var(--space-s);
+    color: var(--fg-body);
   }
   
   .talks {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-s) var(--space-l);
-    margin-block-start: var(--space-m);
+    margin-block-start: var(--space-s);
     padding: 0;
     list-style: none;
-  }
-  
-  @media (width >= 64rem) {
-    .grid {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
-      column-gap: var(--space-2xl);
-      align-items: start;
-    }
-  }
-  
-  @media print {
-    .beat {
-      padding-block: var(--space-s);
-    }
-  
-    .grid {
-      display: block;
-    }
-  
-    .school {
-      margin-block-start: var(--space-s);
-    }
-  
-    .title,
-    .name {
-      font-size: var(--size-h4);
-    }
-  
-    .paper {
-      max-inline-size: none;
-      font-size: var(--size-small);
-    }
   }
 </style>

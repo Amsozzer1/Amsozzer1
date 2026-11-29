@@ -1,11 +1,11 @@
 ---
 import PlusWebPlayground from '@src/components/demos/PlusWebPlayground/PlusWebPlayground.astro';
-import { count, projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
+import { count, projectBySlug } from '@src/components/projects/_helpers/projects.functions';
 import CodeFigure from '@src/components/projects/CodeFigure.astro';
 import ExpressComparison from '@src/components/projects/ExpressComparison.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
-import ProjectSection from '@src/components/projects/ProjectSection.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import ProjectWriting from '@src/components/projects/ProjectWriting.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
@@ -45,33 +45,33 @@ app.serve();</code></pre>
     </CodeFigure>
   </ProjectHero>
 
-  <ProjectSection id="express-title" title="Throughput as the route table grows">
+  <SheetSection wide id="express-title" title="Throughput as the route table grows">
     <p class="section-lead">
-      Go from {spell(smallest.routes)} routes to {spell(largest.routes)} and Express falls from
+      Go from {count(smallest.routes)} routes to {count(largest.routes)} and Express falls from
       {count(expressStart)} requests a second to {count(largest.express)}. PlusWeb barely moves:
       Express scans its route table on every request, and PlusWeb walks a trie.
     </p>
     <ExpressComparison />
-  </ProjectSection>
+  </SheetSection>
 
-  <ProjectSection id="parts-title" title="What I wrote, and what I swapped out">
+  <SheetSection wide id="parts-title" title="What I wrote, and what I swapped out">
     <p class="section-lead">
       The first version did all of it: a blocking accept loop on POSIX sockets, a thread pool, and a
       parser that split the request on line breaks. A year later I moved the loop onto libuv and the
-      parsing onto llhttp, the same two pieces Node is built on, because writing my own parser
+      parsing onto llhttp, the same pieces Node is built on, because writing my own parser
       didn&rsquo;t help me understand Express. What&rsquo;s still mine: the segment trie that
       routes, the middleware chain with <code>next()</code>, and the request and response API.
     </p>
-  </ProjectSection>
+  </SheetSection>
 
-  <ProjectSection id="playground-title" sectionId="playground" title="Try the router">
+  <SheetSection wide id="playground-title" sectionId="playground" title="Try the router">
     <p class="section-lead">
       Edit the routes and the router rebuilds as you type. It&rsquo;s <code>src/trie.cpp</code>
       compiled to WebAssembly. The method is the first segment of the key, a literal child always
       beats a parameter, and nothing backtracks.
     </p>
     <PlusWebPlayground />
-  </ProjectSection>
+  </SheetSection>
 
   <ProjectWriting current="plusweb" />
   <NextProject current="plusweb" />

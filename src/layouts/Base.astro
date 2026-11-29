@@ -44,8 +44,10 @@ const sheet = Astro.props.sheet ?? {
     min-block-size: 100svh;
   }
   
+  /* The same space closes every page before the footer's rule. */
   main {
     flex-grow: 1;
+    padding-block-end: var(--space-2xl);
   }
   
   /* main only takes focus as the skip link's target; it is not a control, so it needs no ring. */

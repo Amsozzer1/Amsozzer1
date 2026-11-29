@@ -1,16 +1,16 @@
 ---
-import { projectBySlug, spell } from '@src/components/projects/_helpers/projects.functions';
+import { count, projectBySlug } from '@src/components/projects/_helpers/projects.functions';
 import FigLabel from '@src/components/projects/FigLabel.astro';
 import LinkTable from '@src/components/projects/LinkTable.astro';
 import NextProject from '@src/components/projects/NextProject.astro';
 import ProjectHero from '@src/components/projects/ProjectHero.astro';
-import ProjectSection from '@src/components/projects/ProjectSection.astro';
+import SheetSection from '@src/components/SheetSection.astro';
 import { facts } from '@src/data/facts';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
 
 const project = projectBySlug('emberlink');
-const { scene, strip, ladder, kbps, alert, stallMs, links, recovery, rampSeconds } =
+const { scene, namespaces, strip, ladder, kbps, alert, stallMs, links, recovery, rampSeconds } =
   facts.emberlink;
 
 const [top] = ladder;
@@ -72,9 +72,9 @@ const bars = ['TCP', 'Emberlink'].map((sender, index) => {
     </figure>
   </ProjectHero>
 
-  <ProjectSection id="design-title" title="What it sends, and in what order">
+  <SheetSection wide id="design-title" title="What it sends, and in what order">
     <p class="section-lead">
-      The sender never queues. A frame is {spell(strip.perFrame)} independently decodable
+      The sender never queues. A frame is {count(strip.perFrame)} independently decodable
       {strip.bytes.toLocaleString('en-US')}-byte strips, and the pacer sends one strip per token,
       always from the newest frame. A lost packet costs only its own strip. The old pixels stay on
       screen and show their age, and the rest of the picture keeps updating.
@@ -82,7 +82,7 @@ const bars = ['TCP', 'Emberlink'].map((sender, index) => {
     <ul class="points">
       <li>
         Alerts and telemetry go before pixels. They come off the robot’s full-precision frame,
-        before any quantization, and are sent {spell(alert.repeats)} times {alert.spacingMs} ms
+        before any quantization, and are sent {count(alert.repeats)} times {alert.spacingMs} ms
         apart, then retried until the operator acks.
       </li>
       <li>
@@ -95,13 +95,13 @@ const bars = ['TCP', 'Emberlink'].map((sender, index) => {
         stops spending a link that may be gone.
       </li>
     </ul>
-  </ProjectSection>
+  </SheetSection>
 
-  <ProjectSection id="results-title" title="What it costs when the link is bad">
+  <SheetSection wide id="results-title" title="What it costs when the link is bad">
     <p class="section-lead">
       One seeded {scene.width}×{scene.height} walkthrough at {scene.hz} Hz, replayed on all{' '}
-      {links.length} link presets for Emberlink and two baselines, in two network namespaces on one
-      Linux host so both ends read the same clock.
+      {links.length} link presets for Emberlink and {deep.rows.length - 1} baselines, in
+      {namespaces} network namespaces on one Linux host so both ends read the same clock.
     </p>
 
     <div class="tables">
@@ -111,7 +111,9 @@ const bars = ['TCP', 'Emberlink'].map((sender, index) => {
     </div>
     <p class="table-note">Both columns are p50 / p95.</p>
     <details class="more">
-      <summary>The other two presets, {others.map(({ name }) => name).join(' and ')}</summary>
+      <summary>
+        The other {others.length} presets, {others.map(({ name }) => name).join(' and ')}
+      </summary>
       <div class="tables">
         {others.map((link, index) => (
           <LinkTable link={link} n={index + 2 + shown.length} />
@@ -120,13 +122,13 @@ const bars = ['TCP', 'Emberlink'].map((sender, index) => {
     </details>
 
     <p class="section-lead">
-      After each of the two three-second outages, Emberlink is showing a current picture again in
+      After the first and the second outage, Emberlink is showing a current picture again in
       {' '}{recovery.emberlink}. TCP {recovery.tcp} recovers inside the run.
     </p>
     <p class="section-lead">
       It loses on the good link, in fig.&nbsp;3. With 10 Mbps of headroom the right answer is to
       send everything the moment it’s captured, which is what naive UDP does. Emberlink opens at the
-      second-lowest rung and takes about {spell(rampSeconds)} seconds to climb, and that climb is
+      second-lowest rung and takes about {count(rampSeconds)} seconds to climb, and that climb is
       all of its p95. It starts low so it doesn’t flood a bad link.
     </p>
     <p class="section-lead">
@@ -134,7 +136,7 @@ const bars = ['TCP', 'Emberlink'].map((sender, index) => {
       its bounds. It did on the first real run, because the controller had only been tested against
       a simulator.
     </p>
-  </ProjectSection>
+  </SheetSection>
 
   <NextProject current="emberlink" />
 </Base>
@@ -183,6 +185,7 @@ const bars = ['TCP', 'Emberlink'].map((sender, index) => {
     fill: var(--color-text);
     font-family: var(--font-body);
     font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
@@ -259,6 +262,7 @@ const bars = ['TCP', 'Emberlink'].map((sender, index) => {
     margin-block-start: var(--space-xs);
     color: var(--fg-caption);
     font-size: var(--size-label);
+    letter-spacing: var(--tracking-label);
   }
   
   @media (width >= 80rem) {

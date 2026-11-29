@@ -4,13 +4,14 @@ import { readFileSync } from 'node:fs';
 import Excerpt from '@src/components/howiwork/Excerpt.astro';
 import GatePipeline from '@src/components/howiwork/GatePipeline.astro';
 import FactList from '@src/components/pages/FactList.astro';
-import PageSection from '@src/components/pages/PageSection.astro';
-import { spell } from '@src/components/projects/_helpers/projects.functions';
+import SheetSection from '@src/components/SheetSection.astro';
+import { count } from '@src/components/projects/_helpers/projects.functions';
 import { facts } from '@src/data/facts';
 import { postPath } from '@src/data/routes';
 import { site } from '@src/data/site';
 import Base from '@src/layouts/Base.astro';
 import { routeSeo } from '@src/lib/seo/meta';
+import { lowerFirst } from '@src/lib/text';
 
 interface LighthouseConfig {
   ci: {
@@ -45,11 +46,11 @@ const required = (category: string) => {
   }
   return Math.round(minScore * 100);
 };
-const lighthousePages = spell(lighthouse.ci.collect.url.length);
+const lighthousePages = count(lighthouse.ci.collect.url.length);
 const [accessibility, seo] = [required('accessibility'), required('seo')];
 const strictest = accessibility === seo ? accessibility : `${accessibility} and ${seo}`;
 
-const runs = spell(facts.pdfRedactor.attempts.reduce((total, attempt) => total + attempt.runs, 0));
+const runs = count(facts.pdfRedactor.attempts.reduce((total, attempt) => total + attempt.runs, 0));
 const { stillExposed, notified } = facts.supabaseStudy;
 ---
 
@@ -64,7 +65,7 @@ const { stillExposed, notified } = facts.supabaseStudy;
     </p>
   </SheetHero>
 
-  <PageSection id="day-to-day" title="Day to day">
+  <SheetSection prose id="day-to-day" title="Day to day">
     <p>
       Claude Code writes a lot of my code. I review the spec before it writes any, and CI checks
       every change before it deploys (<a href="#gates">the gates below</a> are that setup on this
@@ -85,9 +86,9 @@ const { stillExposed, notified } = facts.supabaseStudy;
       <a href="https://github.com/Amsozzer1/firediff">firediff</a>, which runs the old and new rules
       in the emulator and lists who gained or lost access.
     </p>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="rules" title="The rules">
+  <SheetSection prose id="rules" title="The rules">
     <p>
       Every agent starts from <a href={file('AGENTS.md')}>AGENTS.md</a>. CLAUDE.md is one line,
       <code class="keep">@AGENTS.md</code>, so Claude Code reads the same file. A few of its rules,
@@ -98,9 +99,9 @@ const { stillExposed, notified } = facts.supabaseStudy;
       Where a rule can be enforced, a check enforces it. The ESLint config turns inline
       configuration off, so an agent can’t quiet a lint error with a comment.
     </p>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="gates" title="The gates" wide>
+  <SheetSection prose id="gates" title="The gates" wide>
     <p class="gates-text">
       Every pull request and every push to main runs these in order, in
       <a href={file('.github/workflows/ci.yml')}>GitHub Actions</a>. When one fails, nothing after
@@ -157,12 +158,12 @@ const { stillExposed, notified } = facts.supabaseStudy;
         </dd>
       </div>
     </FactList>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="catch" title="What a hidden test caught">
+  <SheetSection prose id="catch" title="What a hidden test caught">
     <p>
-      I wrote <a href="/projects/pdf-redactor">a PDF redaction task</a> and submitted it to
-      Terminal-Bench 3, where it is under review. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) each
+      I wrote <a href="/projects/pdf-redactor">a PDF redaction task</a>, now
+      {lowerFirst(facts.pdfRedactor.status)}. Claude Code (Opus 5.5) and Codex (GPT-6 Sol) each
       wrote a redactor, generated their own test documents, ran them, got a clean result and
       stopped. The task’s hidden tests failed all {runs} runs: names were still recoverable in the
       file.
@@ -176,9 +177,9 @@ const { stillExposed, notified } = facts.supabaseStudy;
       >
       has how I built the task.
     </p>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="agents" title="For agents">
+  <SheetSection prose id="agents" title="For agents">
     <p>
       Every page here has a Markdown twin. Ask for <code class="keep">text/markdown</code> in the
       <code class="keep">Accept</code> header and the same URL answers in Markdown, with
@@ -192,9 +193,9 @@ const { stillExposed, notified } = facts.supabaseStudy;
       is every page in one file. <a href="/">The home page</a> has a switch that shows you its
       Markdown in place, and this page’s twin is <a href="/how-i-work.md">how-i-work.md</a>.
     </p>
-  </PageSection>
+  </SheetSection>
 
-  <PageSection id="this-version" title="This version">
+  <SheetSection prose id="this-version" title="This version">
     <p>
       I rebuilt this version of the site with Claude Code agents working in parallel git worktrees,
       each one owning its own files so no two touched the same thing. Separate agents reviewed every
@@ -204,7 +205,7 @@ const { stillExposed, notified } = facts.supabaseStudy;
       Every finding went into the next round’s brief, for several rounds. I set the direction, and I
       review the pull request before it merges.
     </p>
-  </PageSection>
+  </SheetSection>
 </Base>
 
 <style>

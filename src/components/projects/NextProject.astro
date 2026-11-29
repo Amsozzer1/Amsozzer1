@@ -13,15 +13,15 @@ const following = index === -1 ? undefined : listedProjects[index + 1];
 
 const next = following
   ? { label: 'Next project', name: following.name, href: following.path, line: following.tagline }
-  : { label: 'More work', name: 'Work I can point to', href: '/#projects', line: undefined };
+  : { label: 'More work', name: 'All projects', href: '/#projects', line: undefined };
 ---
 
-<nav class="next-project" aria-label="Projects">
+<nav class="next-project sheet-section" aria-label="Projects">
   <div class="container">
-    <div class="grid">
-      <p class="label">{next.label}</p>
-      <div>
-        <a class="name" href={next.href}>{next.name}</a>
+    <div class="section-row">
+      <p class="kicker">{next.label}</p>
+      <div class="section-body">
+        <a class="name h3" href={next.href}>{next.name}</a>
         {next.line && <p class="line">{next.line}</p>}
       </div>
     </div>
@@ -29,56 +29,16 @@ const next = following
 </nav>
 
 <style>
-  .next-project {
-    padding-block-end: var(--space-2xl);
-  }
-  
-  .grid {
-    display: grid;
-    row-gap: var(--space-xs);
-    padding-block-start: var(--space-m);
-    border-block-start: var(--rule-row) solid var(--rule-color);
-  }
-  
-  .label {
-    color: var(--fg-caption);
-    font-size: var(--size-small);
-    line-height: var(--leading-tight);
-  }
-  
   /* Display type sets this link under 44px tall, so the box is padded out to a full tap target. */
   .name {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--layout-target-min);
-    font-family: var(--font-display);
-    font-size: var(--size-h3);
-    line-height: var(--leading-heading);
-    letter-spacing: var(--tracking-h3);
-    text-decoration-color: var(--rule-color);
-    text-decoration-thickness: var(--rule-row);
-    text-underline-offset: 0.15em;
-  }
-  
-  .name:hover {
-    text-decoration-color: var(--color-amber);
   }
   
   .line {
-    max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-2xs);
     color: var(--fg-body);
     font-size: var(--size-small);
-  }
-  
-  @media (width >= 64rem) {
-    .grid {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
-      column-gap: var(--space-2xl);
-    }
-  
-    .label {
-      padding-block-start: var(--space-xs);
-    }
   }
 </style>
