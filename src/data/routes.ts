@@ -18,9 +18,9 @@ export interface Card {
 export const routes = {
   '/': {
     name: 'Home',
-    title: 'Ahmed Sozzer · Full Stack Engineer · Austin, TX',
+    title: 'Ahmed Sozzer · AI Full-Stack Software Engineer · Austin, TX',
     description:
-      'Ahmed Sozzer, full-stack engineer at Ontic in Austin, TX. Product work in Next.js, React Native, Node and PostgreSQL, and systems work in C++17 and Python on my own time.',
+      'Ahmed Sozzer, AI full-stack software engineer at Ontic in Austin, TX. Product work in Next.js, React Native, Node and PostgreSQL, and systems work in C++17 and Python on my own time.',
     schema: 'ProfilePage',
     card: {
       kicker: 'austin, tx',
@@ -161,7 +161,7 @@ export type RoutePath = keyof typeof routes;
 
 export const defaultCard: Card = {
   kicker: 'amsozzer.com',
-  headline: 'Ahmed Sozzer · Full Stack Engineer',
+  headline: 'Ahmed Sozzer · AI Full-Stack Software Engineer',
 };
 
 export const isRoutePath = (path: string): path is RoutePath => Object.hasOwn(routes, path);

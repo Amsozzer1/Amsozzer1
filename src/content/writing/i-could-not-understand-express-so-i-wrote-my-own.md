@@ -1,5 +1,5 @@
 ---
-title: 'I could not understand Express, so I wrote my own'
+title: 'Writing an Express-style HTTP framework in C++'
 description: 'Middleware chaining made no sense to me, so I rebuilt it in C++. A year later the profile said the slowest thing was a map I rebuilt on every response.'
 pubDate: 2026-09-20
 tags: ['c++', 'http', 'performance', 'libuv']

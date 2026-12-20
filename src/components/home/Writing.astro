@@ -1,0 +1,59 @@
+---
+import Band from '@src/components/Band.astro';
+import SectionHeading from '@src/components/SectionHeading.astro';
+import FormattedDate from '@src/components/pages/FormattedDate.astro';
+import { getPosts } from '@src/data/posts';
+import { postPath } from '@src/data/routes';
+
+const posts = await getPosts();
+---
+
+<Band ground="paper" labelledby="writing-title" class="writing">
+  <div class="container">
+    <SectionHeading class="heading" kicker="newest first" id="writing-title" title="Writing" />
+
+    <ol class="rows">
+      {posts.map(post => <li class="row">
+        <span class="date"><FormattedDate date={post.data.pubDate} /></span>
+        <a class="title" href={postPath(post.id)}>{post.data.title}</a>
+      </li>)}
+    </ol>
+  </div>
+</Band>
+
+<style>
+  .rows {
+    margin: 0;
+    margin-block-start: var(--space-xl);
+    padding: 0;
+    border-block-start: var(--rule-row) solid var(--rule-color);
+    list-style: none;
+  }
+  
+  .row {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-block: var(--space-m);
+    border-block-end: var(--rule-row) solid var(--rule-color);
+  }
+  
+  .date {
+    color: var(--fg-caption);
+    font-family: var(--font-mono);
+    font-size: var(--size-mono-small);
+    line-height: var(--leading-mono);
+  }
+  
+  .title {
+    color: var(--fg);
+    text-underline-offset: 0.2em;
+  }
+  
+  @media (width >= 48rem) {
+    .row {
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: var(--space-m);
+      align-items: baseline;
+    }
+  }
+</style>

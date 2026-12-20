@@ -4,9 +4,11 @@ export const site = {
   givenName: 'Ahmed',
   familyName: 'Sozzer',
   alternateNames: ['Ahmed M. Sozzer', 'amsozzer'],
-  jobTitle: 'Full Stack Engineer',
+  jobTitle: 'AI Full-Stack Software Engineer',
   description:
     'Full-stack engineer at Ontic in Austin, working on AI agent systems. Before that I built web and mobile products for startups at FYCLabs. On my own time I build lower-level things: a C++ HTTP framework, a controller for 3D printers, and a Terminal-Bench task that Claude Code and Codex did not pass.',
+  intro:
+    "I'm an AI full-stack software engineer at Ontic in Austin. I make big changes safe for Fortune 500 customers: migrations, upgrades and the bugs nobody else can pin down. I do most of it with AI agents, which is also what I'm building. On my own time I build lower-level things: a C++ HTTP framework, a controller for my 3D printers, and a Terminal-Bench task.",
   email: 'ahmed@amsozzer.com',
   location: {
     city: 'Austin',

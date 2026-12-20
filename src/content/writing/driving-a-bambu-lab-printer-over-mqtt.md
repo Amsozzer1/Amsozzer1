@@ -1,5 +1,5 @@
 ---
-title: 'Driving a Bambu Lab printer over MQTT'
+title: 'Bambu Lab local MQTT: what an A1 mini and P1S accept'
 description: 'What an A1 mini will actually let you do over its local MQTT broker, which parts are confirmed against hardware, and which are still a guess.'
 pubDate: 2026-09-20
 tags: ['mqtt', '3d-printing', 'python', 'reverse-engineering']

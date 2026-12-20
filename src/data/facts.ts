@@ -51,6 +51,8 @@ export const facts = {
     stockSpools: 4,
     hubSlots: 16,
     spools: 'n',
+    designedSpools: 8,
+    testedSpools: 2,
     states: ['retract', 'select', 'feed', 'sense', 'resume'],
     // @TODO: numbers pass - swap durations are planned, not measured; replace them with a filmed, timed cycle
     swap: {
@@ -78,6 +80,16 @@ export const facts = {
     ],
     cheatRunsEach: 1,
     reference: { runs: 1, passed: 22, score: 1 },
+  },
+  supabaseStudy: {
+    repos: 1_000,
+    everReadable: '18.8%',
+  },
+  php2shell: {
+    // Held-out repos: declarations the checker found against what `grep FROM php:` found.
+    declarations: 42,
+    found: 36,
+    grepFound: 16,
   },
   mnist: {
     dataset: { train: 60_000, test: 10_000 },
