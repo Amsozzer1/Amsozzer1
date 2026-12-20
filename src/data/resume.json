@@ -153,7 +153,7 @@
     {
       "name": "AI-assisted development",
       "keywords": [
-        "Claude Code daily, with a spec review before any code and hooks and CI gating each change"
+        "Most of my code is written by Claude Code and Codex. My job is the plan, the review and the tests that decide what merges."
       ]
     }
   ],
