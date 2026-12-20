@@ -32,29 +32,29 @@ const id = `job-${number}`;
     display: grid;
     gap: var(--space-s);
   }
-  
+
   .position {
     color: var(--fg-caption);
     font-family: var(--font-mono);
     font-size: var(--size-mono);
     line-height: var(--leading-code);
   }
-  
+
   .lede {
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-l);
     color: var(--fg-body);
   }
-  
+
   @media print {
     .beat {
       padding-block: var(--space-s);
     }
-  
+
     .headline {
       font-size: var(--size-h4);
     }
-  
+
     .lede {
       margin-block-start: var(--space-2xs);
       font-size: var(--size-small);

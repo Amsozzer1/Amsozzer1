@@ -29,7 +29,7 @@ const boxes = layers.map((layer, index) => {
     shape: shapeOf(layer),
     solid: solid(layer.name),
     x,
-    centre: x + boxWidth / 2,
+    center: x + boxWidth / 2,
   };
 });
 ---
@@ -47,7 +47,7 @@ const boxes = layers.map((layer, index) => {
     <div class="container">
       <SectionHeading
         id="shape-title"
-        kicker="01 — the shape of it"
+        kicker="01 · the shape of it"
         title="The network, layer by layer"
       />
 
@@ -66,10 +66,10 @@ const boxes = layers.map((layer, index) => {
             width={boxWidth}
             height={boxHeight}
           ></rect>
-          <text class:list={['box-name', { 'on-solid': box.solid }]} x={box.centre} y="32"
+          <text class:list={['box-name', { 'on-solid': box.solid }]} x={box.center} y="32"
             >{box.name}</text
           >
-          <text class:list={['box-shape', { 'on-solid': box.solid }]} x={box.centre} y="52"
+          <text class:list={['box-shape', { 'on-solid': box.solid }]} x={box.center} y="52"
             >{box.shape}</text
           >
         </g>)}

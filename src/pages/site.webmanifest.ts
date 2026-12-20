@@ -7,7 +7,7 @@ export const GET: APIRoute = () =>
   new Response(
     `${JSON.stringify(
       {
-        name: `${site.name} — ${site.jobTitle}`,
+        name: `${site.name} · ${site.jobTitle}`,
         short_name: site.name,
         description: site.description,
         lang: site.language,

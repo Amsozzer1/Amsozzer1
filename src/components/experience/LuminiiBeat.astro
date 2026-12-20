@@ -26,10 +26,9 @@ const id = `job-${number}`;
       <div class="story">
         <p>
           Component costs moved with supplier data, and somebody adjusted them by hand. I replaced
-          that with an ML pricing model fed by the live supplier feed. It was the first time I
-          replaced a person’s recurring task with a system, and it’s why I look for that shape
-          first. The database under it had outgrown its indexes, so I reindexed it and added
-          automated validation, which is what made the query times usable.
+          that with an ML pricing model fed by the live supplier feed. I also reindexed the
+          15,000-record database under it and added automated validation.
+          {/* @TODO: name the model and what it changed, and the query times before and after */}
         </p>
       </div>
       <RoleLine

@@ -41,9 +41,9 @@ export const projects: Project[] = [
     number: '01',
     name: 'AMS-X',
     kind: 'a 3D printer protocol',
-    tagline: 'Filament swaps for my print shop, driven over MQTT.',
+    tagline: 'Automatic filament swaps for Bambu printers, driven over MQTT.',
     summary:
-      "I run a small 3D printing business, and any filament change past Bambu's own AMS needs a person at the printer. AMS-X moves that loop onto a FastAPI server and a Next.js dashboard that drive the printer over its local MQTT, with each swap planned from the sliced 3MF. A person still feeds the spool until the motor modules work.",
+      "When I ran a small 3D printing business, any filament change past Bambu's own AMS needed a person at the printer. AMS-X moves that loop onto a FastAPI server and a Next.js dashboard that drive the printer over its local MQTT, with each swap planned from the sliced 3MF. A person still feeds the spool until the motor modules work.",
     specs: [
       { label: 'plan source', value: 'the sliced .3mf, parsed server-side' },
       { label: 'transport', value: 'MQTT over TLS, FTPS on LAN' },
@@ -130,7 +130,7 @@ export const projects: Project[] = [
         value: `conv ${mnist.filters[0]} → pool → conv ${mnist.filters[1]} → pool → dense`,
       },
       { label: 'serving', value: 'static hosting, inference client-side' },
-      { label: 'in the browser', value: 'no runtime — the forward pass is hand-written' },
+      { label: 'in the browser', value: 'no runtime; the forward pass is hand-written' },
     ],
     cta: 'Draw a digit',
     repo: 'https://github.com/Amsozzer1/MNIST',
@@ -202,9 +202,10 @@ export const projects: Project[] = [
     number: '07',
     name: 'Seamline',
     kind: 'a weld plan you can review',
-    tagline: 'One Rust core, compiled twice, so the client and the server cannot disagree.',
+    tagline:
+      'One Rust core compiled twice, so the client and the server agree on what a valid plan is.',
     summary:
-      'A stiffened steel panel goes in and a reviewable weld plan comes out: every seam found, put in a build order, checked in 3D, released, and then run by a simulated cell that faults and recovers. The interesting part is not welding \u2014 it is that the browser and the server share one compiled definition of what a valid plan is.',
+      'A stiffened steel panel goes in and a reviewable weld plan comes out: every seam found, put in a build order, checked in 3D, released, and then run by a simulated cell that faults and recovers. The browser and the server share one compiled definition of what a valid plan is.',
     specs: [
       {
         label: 'shared core',
@@ -212,7 +213,7 @@ export const projects: Project[] = [
       },
       { label: 'state', value: 'draft to released, enforced in SQL' },
       { label: 'a run is', value: 'an event log, replayed over SSE' },
-      { label: 'sequencing', value: 'rules you can explain, not an optimiser' },
+      { label: 'sequencing', value: 'rules you can explain, not an optimizer' },
     ],
     cta: 'Open the demo',
     repo: 'https://github.com/Amsozzer1/seamline',

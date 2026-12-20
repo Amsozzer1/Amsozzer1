@@ -25,7 +25,7 @@ const specs = [
   { label: 'file transfer', value: 'FTPS, on the local network' },
   { label: 'dashboard', value: 'Next.js: live printer state, job intake, and the swap prompt' },
   { label: 'plan source', value: 'the sliced .3mf, parsed server-side' },
-  { label: 'spool module', value: 'an interface — human today' },
+  { label: 'spool module', value: 'an interface, human today' },
   { label: 'next', value: `stepper, ${stepperDriver} over ESP32` },
 ];
 
@@ -67,12 +67,12 @@ const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
         <SectionHeading
           id="slots-title"
           class="h3"
-          title="More slots is a hardware answer to a software problem."
+          title="Why AMS-X drives the printer’s own filament change"
         />
         <p class="section-lead">
           A model with six materials doesn’t need a bigger changer. It needs something to sit at the
           printer and swap spools on cue. The machine already knows how to pause for a filament
-          change and resume afterwards — what it doesn’t have is anyone to talk to.
+          change and resume afterwards. What it lacks is something to drive that pause.
         </p>
         <p class="section-lead">
           AMS-X is that someone: a server that reads the sliced job, knows exactly which layer needs
@@ -119,7 +119,8 @@ const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
       />
       <p class="section-lead">
         The server sends one message at a time and watches the machine’s own reports until the guard
-        for that state holds. Nothing runs on a timer.
+        for that state holds. On the module side, the first leg is still a timeout until the sensor
+        is wired in.
       </p>
       {/* @TODO: film a swap cycle and put the player back */}
       <div class="footage-frame on-ink">
@@ -148,7 +149,7 @@ const stepNumber = (position: number) => String(position + 1).padStart(2, '0');
           <p class="section-lead">
             The spool module. {capitalize(spell(benchMotors))} motors turning on a desk, with the
             drive and guide parts being printed now. The swap step is a human implementing the same
-            interface until they go on — nothing above that line changes when they do. Loading works
+            interface until they go on. Nothing above that line changes when they do. Loading works
             on the bench. Unloading doesn’t yet.
           </p>
         </div>

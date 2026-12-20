@@ -23,7 +23,7 @@ const resumeSequence = String(Number(sampleReport.sequenceId) + 1);
 export const swapSteps: SwapStep[] = [
   {
     key: 'retract',
-    title: 'The plan says this layer changes material — so pause, and wait to be told it happened.',
+    title: 'The plan says this layer changes material, so pause and wait to be told it happened.',
     note: 'The server never assumes a command landed. It asks the printer to pause, then watches the report stream until the machine itself says it is paused.',
     actor: 'server → printer',
     topic: printerTopic,
@@ -44,7 +44,7 @@ export const swapSteps: SwapStep[] = [
   {
     key: 'feed',
     title: 'Drive the new filament up to the extruder.',
-    note: 'Feed length and rate come from the module profile, not from the printer. The server is coordinating here — it is not authoring motion for the hotend.',
+    note: 'Feed length and rate come from the module profile, not from the printer. The server coordinates here. It does not author motion for the hotend.',
     actor: 'spool module',
     topic: moduleTopic,
     request: 'POST /spool/feed\n{ "mm": 620, "rate_mm_s": 12 }',
@@ -64,7 +64,7 @@ export const swapSteps: SwapStep[] = [
   {
     key: 'resume',
     title: 'Hand control back and let the printer run its own change routine.',
-    note: 'This is the whole design decision: AMS-X drives the machine’s built-in filament-change behaviour instead of writing hotend gcode around it. Less to get wrong, and it survives firmware updates.',
+    note: 'This is the whole design decision: AMS-X drives the machine’s built-in filament-change behavior instead of writing hotend gcode around it. Less to get wrong, and it survives firmware updates.',
     actor: 'server → printer',
     topic: printerTopic,
     request: `{ "print": {\n    "command":     "resume",\n    "sequence_id": "${resumeSequence}"\n} }`,

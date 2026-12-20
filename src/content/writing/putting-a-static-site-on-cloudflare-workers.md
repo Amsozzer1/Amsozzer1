@@ -1,6 +1,6 @@
 ---
 title: 'Putting a static site on Cloudflare Workers'
-description: 'A Worker in front of static assets buys you things a static host cannot do. Here are the four config decisions that cost me the most time getting there.'
+description: 'A Worker in front of static assets buys you things a static host cannot do. Here are the config decisions that cost me the most time getting there.'
 pubDate: 2026-09-22
 tags: ['cloudflare', 'workers', 'edge', 'astro']
 ---
@@ -12,11 +12,11 @@ a while it was on one.
 It runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) now,
 because three things I wanted are things a static host cannot do:
 
-- per-company tracking links, where `/r/stripe` records a visit and redirects
+- short links, where `/r/<slug>` records a visit and redirects
 - content negotiation, so an agent asking for `text/markdown` gets markdown instead of HTML
 - response headers that depend on the request, not just on the path
 
-Workers with static assets gives you both halves: the assets are served by Cloudflare's asset
+Workers with static assets gives you both sides: the assets are served by Cloudflare's asset
 host, and a Worker sits in front only where you say so. Getting that "only where you say so" right
 is most of the work.
 

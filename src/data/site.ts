@@ -6,7 +6,7 @@ export const site = {
   alternateNames: ['Ahmed M. Sozzer', 'amsozzer'],
   jobTitle: 'Full Stack Engineer',
   description:
-    'Full-stack engineer at Ontic in Austin. I find the step someone is still doing by hand and build whatever removes it, from the product down to the systems underneath.',
+    'Full-stack engineer at Ontic in Austin, working on AI agent systems. Before that I built web and mobile products for startups at FYCLabs. On my own time I build lower-level things: a C++ HTTP framework, a controller for 3D printers, and a Terminal-Bench task that Claude Code and Codex did not pass.',
   email: 'ahmed@amsozzer.com',
   location: {
     city: 'Austin',

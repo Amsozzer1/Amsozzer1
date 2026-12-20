@@ -16,16 +16,13 @@ const contacts = [
     <div class="intro">
       <h1 class="vh">{site.name} · Experience</h1>
       <p class="display" data-motion>
-        <span class="line">I get paid</span>
-        <span class="line">to delete</span>
-        <span class="line">the manual</span>
-        <span class="line">step.</span>
+        <span class="line">Experience</span>
       </p>
       <p class="lead">
         Full-stack engineer at {site.employer.name}. Before that, FYCLabs, a studio that builds
         products for startups, where I worked with the founders and the people using what we
         shipped, and built the frontend, the backend and the pipeline that shipped them. Four roles
-        since 2024, and the same shape of problem in each.
+        since 2024.
       </p>
       <ul class="contacts">
         {contacts.map(({ label, href }, index) => <li>
@@ -37,7 +34,6 @@ const contacts = [
 
     <div class="exhibit">
       <ThroughLine />
-      <p class="note">I noticed it late: the same problem, five times over.</p>
     </div>
 
     <CtaButton
@@ -107,16 +103,6 @@ const contacts = [
     color: var(--rule-color);
   }
   
-  .note {
-    position: relative;
-    margin-block-start: var(--space-m);
-    color: var(--fg-secondary);
-    font-family: var(--font-mono);
-    font-size: var(--size-note);
-    font-style: italic;
-    line-height: var(--leading-mono);
-  }
-  
   /* Phone: the button runs edge to edge and sits flush on the amber band. */
   .cta {
     margin-inline: calc(var(--layout-gutter) * -1);
@@ -147,11 +133,6 @@ const contacts = [
       grid-area: exhibit;
       margin-inline-end: calc(var(--layout-gutter) * -1);
       padding-block-start: var(--space-l);
-    }
-  
-    .note {
-      margin-block-start: var(--space-xl);
-      margin-inline-end: var(--layout-gutter);
     }
   
     .cta {

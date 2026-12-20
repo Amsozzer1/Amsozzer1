@@ -64,7 +64,7 @@ its dependencies instead.
 
 What broke it was a detour. I had put PlusWeb down and started writing a JavaScript interpreter,
 which meant reading how Node actually works and trying to imitate V8's parser. Two things came out
-of that. The first was realising Node is itself a C++ program wrapped around a C event loop: I had
+of that. The first was realizing Node is itself a C++ program wrapped around a C event loop: I had
 gone down a level to understand the thing and found the thing was already there. The second was
 watching [Tsoding](https://www.youtube.com/@TsodingDaily) mention libuv in passing, which made the
 question obvious. Node is built on libuv. I am trying to understand Node. Why am I writing my own

@@ -43,7 +43,7 @@ eventually sees it, which is the printer telling me the job is done. Stop there.
 
 Pulling has nothing like that. The printer's sensor going quiet says the filament has left the
 printer. It does not say the filament is clear of the module, and that is what I need to know
-before energising a different spool. Without a sensor at the module an unload is a guess:
+before energizing a different spool. Without a sensor at the module an unload is a guess:
 retract some number of steps that ought to be enough, and hope nobody re-routed the tube. With
 one it is a condition — run the motor backwards until the module's own sensor lets go.
 

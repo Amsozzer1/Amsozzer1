@@ -15,7 +15,7 @@ const { seo } = Astro.props;
 const type = seo.type ?? 'website';
 const url = absoluteUrl(seo.path);
 const image = ogImage(seo);
-const feedTitle = `${site.name} — Writing`;
+const feedTitle = `${site.name} · Writing`;
 const profiles = [
   site.links.github,
   site.links.linkedin,

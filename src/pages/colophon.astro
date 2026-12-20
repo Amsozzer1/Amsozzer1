@@ -32,22 +32,22 @@ const faces = [
     role: 'headings and display',
     credit:
       'Jeremy Mickel, with creative direction by Forest Young, for Titus Kaphar and Reginald Dwayne Betts’ The Redaction at MoMA PS1. The 404 page uses one of its degraded grades, Redaction 70.',
-    licence: 'SIL Open Font License 1.1, also LGPL 2.1',
+    license: 'SIL Open Font License 1.1, also LGPL 2.1',
     href: '/fonts/OFL-Redaction.txt',
   },
   {
     name: 'Uncut Sans',
     role: 'body text',
     credit: 'Kasper Nordkvist.',
-    licence: 'SIL Open Font License 1.1',
+    license: 'SIL Open Font License 1.1',
     href: '/fonts/OFL-UncutSans.txt',
   },
   {
     name: 'Monaspace Xenon',
     role: 'labels, data and code',
     credit:
-      'GitHub Next with Lettermatic. Its licence reserves the Monaspace name, so the subset served here is renamed Sozzer Mono.',
-    licence: 'SIL Open Font License 1.1',
+      'GitHub Next with Lettermatic. Its license reserves the Monaspace name, so the subset served here is renamed Sozzer Mono.',
+    license: 'SIL Open Font License 1.1',
     href: '/fonts/OFL-Monaspace.txt',
   },
 ];
@@ -81,7 +81,7 @@ const faces = [
       <div>
         <dt>styles</dt>
         <dd>
-          Plain CSS. Colours, type sizes and spacing live in one TypeScript file that generates the
+          Plain CSS. Colors, type sizes and spacing live in one TypeScript file that generates the
           custom properties every component reads.
         </dd>
       </div>
@@ -105,9 +105,9 @@ const faces = [
 
   <PageSection id="type" title="Type" ground="paper">
     <FactList>
-      {faces.map(({ name, role, credit, licence, href }) => <div>
+      {faces.map(({ name, role, credit, license, href }) => <div>
         <dt>{name}</dt>
-        <dd>{role} — {credit} <a href={href}>{licence}</a>.</dd>
+        <dd>{role}: {credit} <a href={href}>{license}</a>.</dd>
       </div>)}
     </FactList>
     <p>
@@ -145,11 +145,7 @@ const faces = [
           written in by the build rather than by hand.
         </p>
         <p class="measured">
-          SEO is not 100 because <code>robots.txt</code> carries a{' '}
-          <a href="https://contentsignals.org">Content Signal</a>, and the Lighthouse bundled with
-          the CI runner predates the release that recognises the directive. The signal permits
-          everything, training and search and AI input alike, so nothing is being held back. The
-          file is valid: RFC 9309 requires crawlers to ignore directives they do not know.
+          {/* @TODO: say why Best practices is below 100 */}
         </p>
       </>
     ) : (

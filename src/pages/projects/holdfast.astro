@@ -27,7 +27,7 @@ const signed = (value: number) => (value > 0 ? `+${value.toFixed(1)}` : value.to
     intro={`Frames go missing, the feed freezes on a stale image, detections drop out, and the camera is moving the whole time. A tracker that trusts the picture hands out new IDs every time that happens. This one does not: on the worst input tested it holds ${heavy.holdfast} HOTA where the baseline manages ${heavy.baseline}.`}
   >
     <div slot="figure" class="artifact">
-      <Terminal class="code-panel" title="eval — VisDrone2019-MOT val" meta="TrackEval">
+      <Terminal class="code-panel" title="eval · VisDrone2019-MOT val" meta="TrackEval">
         <pre><code>$ ./holdfast --eval heavy   <span class="muted"># {heavy.detail}</span>
 
            HOTA
@@ -79,7 +79,7 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
 
       <p class="section-lead">
         Every decision was tuned on {spell(dev)} sequences. The other {spell(heldOut)} were held out
-        and scored once. This is not a claim that Holdfast is a better general-purpose tracker —
+        and scored once. This is not a claim that Holdfast is a better general-purpose tracker.
         OC-SORT runs here without the camera-motion compensation its paper does not use, and most of
         the gap is that.
       </p>
@@ -91,7 +91,7 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
       <SectionHeading id="ablation-title" class="h3" title="What each piece is actually buying" />
       <p class="section-lead">
         HOTA lost when one piece is removed from the full tracker. Each helps where it should and
-        nowhere else — and the last row helps nowhere at all.
+        nowhere else, and the last row doesn't help anywhere.
       </p>
 
       <table class="table">
@@ -123,7 +123,7 @@ tracker    {trackerMs} ms/frame   <span class="muted">the detector is the cost</
       <p class="section-lead">
         One decision went the other way. A Mahalanobis gate on the first matching stage is the
         textbook move; measured, it cost about {spell(gateCost)} HOTA, so it came out. Same seed
-        gives byte-identical results, and macOS/Clang and Linux/GCC agree — the random distributions
+        gives byte-identical results, and macOS/Clang and Linux/GCC agree. The random distributions
         are implemented by hand, because the ones in the standard library are not portable between
         implementations.
       </p>

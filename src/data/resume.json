@@ -44,8 +44,8 @@
           "name": "Insurance platform",
           "stack": "Next.js, TypeScript, Node/Express, PostgreSQL, Prisma, BullMQ, GCP",
           "highlights": [
-            "Proved the insurance carrier was silently dropping our policy photos, and ran the weekly call with the carrier",
-            "Built overnight BullMQ jobs that re-check every policy and resubmit whatever the carrier dropped. They caught about 10 broken policies out of roughly 300 that nobody had noticed, and odd cases now email the team with their logs",
+            "Showed with direct API calls that the insurance carrier was losing our policy photos, and ran the weekly call with the carrier",
+            "Built overnight BullMQ jobs that re-check every policy and resubmit whatever the carrier dropped. They found about 10 broken policies out of roughly 300, and odd cases now email the team with their logs",
             "Traced slow PostgreSQL queries with `EXPLAIN ANALYZE` and fixed them with composite indexes and raw SQL"
           ],
           "credit": "sole engineer"
@@ -160,10 +160,10 @@
   "projects": [
     {
       "name": "AMS-X",
-      "description": "filament swaps for my print shop",
+      "description": "automatic filament swaps for Bambu printers",
       "url": "https://github.com/Amsozzer1/AMS",
       "highlights": [
-        "I run a small 3D printing business, and any filament change past Bambu's own AMS needs a person at the printer. AMS-X moves that loop onto a server and the printer's external-spool mode",
+        "When I ran a small 3D printing business, any filament change past Bambu's own AMS needed a person at the printer. AMS-X moves that loop onto a server and the printer's external-spool mode",
         "A FastAPI server and Next.js dashboard drive the printer over its undocumented local MQTT, confirmed on an A1 mini and a P1S. Each swap is planned from the sliced 3MF, and a person still feeds the spool until the motor modules work"
       ]
     },
