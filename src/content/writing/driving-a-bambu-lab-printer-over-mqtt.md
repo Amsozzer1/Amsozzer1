@@ -1,12 +1,12 @@
 ---
-title: 'Driving a Bambu Lab printer over MQTT'
+title: 'Bambu Lab local MQTT: what an A1 mini and P1S accept'
 description: 'What an A1 mini will actually let you do over its local MQTT broker, which parts are confirmed against hardware, and which are still a guess.'
 pubDate: 2026-09-20
 tags: ['mqtt', '3d-printing', 'python', 'reverse-engineering']
 ---
 
-A Bambu Lab printer will print in as many colours as you like, provided a human is standing
-next to it. Set the change-filament gcode to a pause, slice a multi-colour model, and the
+A Bambu Lab printer will print in as many colors as you like, provided a human is standing
+next to it. Set the change-filament gcode to a pause, slice a multi-color model, and the
 machine will stop at every change and wait for someone to pull one spool out and push the next
 one in. That person is the only thing standing between Bambu’s own slots and any number of
 them.
@@ -22,7 +22,7 @@ that I have confirmed rather than assumed.
 ## The decision that shapes everything else
 
 The tempting approach is to author your own hotend gcode. Retract this much, heat to that,
-purge this many millimetres. It is also a trap, because purge and retraction amounts are a
+purge this many millimeters. It is also a trap, because purge and retraction amounts are a
 per-nozzle, per-material calibration problem that never ends, and the printer already solves
 it.
 
@@ -121,7 +121,7 @@ The printer models the external spool as a tray with reserved identifiers. Writi
 
 ```
 ams_id 255, tray_id 254, slot 0
-colour as 8-hex RRGGBBAA, alpha appended as FF
+color as 8-hex RRGGBBAA, alpha appended as FF
 tray_info_idx GFL04, nozzle 190–240
 ```
 
@@ -158,7 +158,8 @@ protocol you will misremember. Six weeks later, everything you wrote looks equal
 authoritative, and you cannot tell which lines you watched work and which ones you reasoned
 your way into. Separating them costs a column and saves the argument with yourself.
 
-The A1 is real. The rest is a hypothesis with a test plan attached.
+The A1 and P1 paths are confirmed on my printers. The X1 path is still a guess with a test
+plan attached.
 
 The other half is the board that does the moving. [One ESP32, eight spools, two legs per
 filament move](/writing/a-filament-move-is-two-legs) covers the firmware: why a filament move

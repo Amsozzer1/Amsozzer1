@@ -8,29 +8,29 @@ const { services, layerWeeks, shipMonths } = facts.experience.deliveries;
 <Band ground="paper" labelledby="same-job" class="stories">
   <div class="container">
     <hgroup class="head">
-      <h3 id="same-job" class="title">Two more from the same job</h3>
+      <h3 id="same-job" class="title">Working inside a client’s system</h3>
       <p class="client">a different client: their backend, our mobile app</p>
     </hgroup>
 
     <div class="grid">
       <div class="story">
-        <h4>Five backends, one door</h4>
+        <h4>One typed API layer over five backends</h4>
         <p>
           Their platform had grown into five separate services, each with its own login and its own
           idea of what a response looks like. The mobile app had to talk to all of them. I was the
           engineer closest to the client, so the integration was mine.
         </p>
         <p>
-          I put one typed layer over the whole thing, organised by subject rather than by service,
+          I put one typed layer over the whole thing, organized by subject rather than by service,
           so the other developer could call <code>api.auth.signIn()</code> and never learn which
           backend was behind it. When one of them changed, and they changed constantly, the fix
           happened in one file instead of across every screen that touched it.
         </p>
         <p>
-          I did consider putting a real service in the middle, which is the textbook answer. But a
-          sixth deployable, pointed at five moving targets, is a maintenance bill with no ceiling.
-          The client-side layer took two weeks, added nothing to run, and gave us one place to
-          absorb whatever they did next.
+          I considered putting a service in the middle, which is the usual answer. I decided against
+          it because it would have been a sixth thing to deploy, sitting in front of five services
+          that kept changing. The client-side layer took two weeks, added nothing to run, and gave
+          us one place to absorb whatever they did next.
         </p>
         <ul class="figures">
           <li>
@@ -49,7 +49,7 @@ const { services, layerWeeks, shipMonths } = facts.experience.deliveries;
       </div>
 
       <div class="story">
-        <h4>The rewrite that did not happen</h4>
+        <h4>Arguing against a sixth service</h4>
         <p>
           Their technical lead wanted to add a sixth service, in a new language, because one of
           their core features was slow. I had concerns, and they were mostly about us: nearly every
@@ -64,10 +64,9 @@ const { services, layerWeeks, shipMonths } = facts.experience.deliveries;
         </p>
         <p>
           So I walked their lead through it: the specific problems we had been hitting, and the
-          workarounds we were carrying on our side to absorb them. I brought the list and left the
-          verdict to them. They agreed to look at what they already had first. Their team made a
-          round of optimisations that cleared several bugs we had been flagging for weeks, and we
-          shipped on schedule.
+          workarounds we were carrying on our side to absorb them. The decision was theirs. They
+          agreed to look at what they already had first. Their team made a round of optimizations
+          that cleared several bugs we had been flagging for weeks, and we shipped on schedule.
         </p>
         <p>
           If they had insisted, I would have supported it. It is their system. I would have put the

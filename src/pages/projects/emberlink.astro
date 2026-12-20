@@ -28,7 +28,7 @@ const deep = links[0];
     intro={`A frozen frame that looks live is the worst thing you can put in front of an operator. So as the link degrades this one sends less rather than falling behind: on a ${deep.detail} link the oldest thing on screen is ${deep.rows[0].age.split(' / ')[0]} old, where TCP is ${deep.rows[1].age.split(' / ')[0]} behind and still climbing.`}
   >
     <div slot="figure" class="artifact">
-      <Terminal class="code-panel" title="operator — udp/47001" meta="C++20">
+      <Terminal class="code-panel" title="operator · udp/47001" meta="C++20">
         <pre><code>$ scripts/link.sh deep      <span class="muted"># {deep.detail}</span>
 
 stepping down on queueing delay, never on loss
@@ -44,12 +44,16 @@ alert         {deep.rows[0].alert}</code></pre>
 
   <Band ground="body" labelledby="design-title">
     <div class="container">
-      <SectionHeading id="design-title" class="h3" title="Freshness beats completeness" />
+      <SectionHeading
+        id="design-title"
+        class="h3"
+        title="Sending the newest strip, never queueing"
+      />
       <p class="section-lead">
         The sender never queues. A frame is {spell(strip.perFrame)} independently decodable
         {strip.bytes.toLocaleString('en-US')}-byte strips, and the pacer sends one strip per token,
-        always from the newest frame. A lost packet costs exactly its own strip — the old pixels
-        stay on screen, visibly ageing, instead of the whole picture stalling.
+        always from the newest frame. A lost packet costs exactly its own strip. The old pixels stay
+        on screen, visibly aging, instead of the whole picture stalling.
       </p>
       <ul class="points">
         <li>
@@ -60,13 +64,13 @@ alert         {deep.rows[0].alert}</code></pre>
         </li>
         <li>
           <strong>The ladder steps down on queueing delay, never on random loss.</strong> {top} down
-          to {bottom} strips a second, about {kbps.max} to {kbps.min} kbps. Loss on a radio is
-          noise; a growing queue is the signal that you are sending faster than the link can carry.
+          to {bottom} strips a second, about {kbps.max} to {kbps.min} kbps. Random loss on a radio
+          says little; a growing queue means you are sending faster than the link can carry.
         </li>
         <li>
-          <strong>Silence is treated as failure.</strong> If the operator's reports stop for
-          {stallMs} ms the sender drops to the lowest rung rather than keep spending a link that may
-          not be there.
+          <strong>No reports means drop to the lowest rung.</strong> If the operator's reports stop
+          for {stallMs} ms the sender drops to the lowest rung rather than keep spending a link that
+          may not be there.
         </li>
         <li>
           <strong>Every part of the picture carries its own age.</strong> The operator sees which
@@ -83,8 +87,7 @@ alert         {deep.rows[0].alert}</code></pre>
         One seeded {scene.width}×{scene.height} walkthrough at {scene.hz} Hz, replayed on all{' '}
         {links.length} link presets for Emberlink and two baselines, in two network namespaces on
         one Linux host so both ends read the same clock. <strong>Picture age</strong> is the age of
-        the oldest part of what the operator is looking at — the number that says how stale the
-        worst of it is.
+        the oldest part of what the operator is looking at, which says how stale the worst of it is.
       </p>
 
       {links.map(link => <table class="table">
@@ -121,8 +124,8 @@ alert         {deep.rows[0].alert}</code></pre>
       </p>
       <p class="section-lead">
         CI reruns the deep and blackout presets on every push and fails the build if Emberlink
-        misses its bounds — which it did on the first real run, because the controller had only ever
-        been tested against a simulator.
+        misses its bounds. It did on the first real run, because the controller had only ever been
+        tested against a simulator.
       </p>
     </div>
   </Band>

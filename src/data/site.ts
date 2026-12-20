@@ -4,9 +4,11 @@ export const site = {
   givenName: 'Ahmed',
   familyName: 'Sozzer',
   alternateNames: ['Ahmed M. Sozzer', 'amsozzer'],
-  jobTitle: 'Full Stack Engineer',
+  jobTitle: 'AI Full-Stack Software Engineer',
   description:
-    'Full-stack engineer at FYCLabs, a studio that builds products for startups. I work directly with founders and the people using what we ship, find the step someone is still doing by hand, and build whatever removes it.',
+    'Full-stack engineer at Ontic in Austin, working on AI agent systems. Before that I built web and mobile products for startups at FYCLabs. On my own time I build lower-level things: a C++ HTTP framework, a controller for 3D printers, and a Terminal-Bench task that Claude Code and Codex did not pass.',
+  intro:
+    "I'm an AI full-stack software engineer at Ontic in Austin. I make big changes safe for Fortune 500 customers: migrations, upgrades and the bugs nobody else can pin down. I do most of it with AI agents, which is also what I'm building. On my own time I build lower-level things: a C++ HTTP framework, a controller for my 3D printers, and a Terminal-Bench task.",
   email: 'ahmed@amsozzer.com',
   location: {
     city: 'Austin',
@@ -15,14 +17,14 @@ export const site = {
     label: 'austin, tx',
   },
   availability: {
-    open: true,
+    open: false,
     label: 'Looking for full-stack, product or forward-deployed roles at startups',
     // The footer says where he is and that he will move, rather than a start date that
     // goes stale the moment it passes.
     relocation: 'open to relocating',
   },
   employer: {
-    name: 'FYCLabs',
+    name: 'Ontic',
   },
   school: {
     name: 'University of Illinois Urbana-Champaign',

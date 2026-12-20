@@ -1,12 +1,9 @@
 ---
-import AtWork from '@src/components/home/AtWork.astro';
 import Band from '@src/components/Band.astro';
 import { site } from '@src/data/site';
 
-const headline = ['I write', 'the layer', 'most people', 'import.'];
-
 const actions = [
-  { href: site.resumePdf, label: 'resume (pdf)' },
+  { href: '/writing', label: 'writing' },
   { href: site.links.github, label: 'github' },
   { href: site.links.linkedin, label: 'linkedin' },
 ];
@@ -16,15 +13,7 @@ const actions = [
   <div class="container layout">
     <div class="copy">
       <h1 id="hero-title" class="vh">{site.name} · {site.jobTitle}</h1>
-      <p class="display tagline" data-motion-stagger>
-        {headline.map(line => <span class="line" data-motion>{`${line} `}</span>)}
-      </p>
-      <p class="lead">{site.description}</p>
-      <p class="availability">
-        {site.availability.label}
-        <span aria-hidden="true">·</span> {site.location.city}, {site.location.region}
-        <span aria-hidden="true">·</span> {site.availability.relocation}
-      </p>
+      <p class="lead" data-motion>{site.intro}</p>
       <ul class="actions">
         <li>
           <a class="email" href={`mailto:${site.email}?subject=Hi%20Ahmed`}>Email me</a>
@@ -34,18 +23,12 @@ const actions = [
         </li>)}
       </ul>
     </div>
-
-    <AtWork />
   </div>
 </Band>
 
 <style>
-  /* The fold is the viewport: the band fills what is under the header, content centred. */
   .hero {
-    display: grid;
-    align-content: center;
-    min-block-size: calc(100svh - var(--layout-header-height) - var(--layout-amber-band));
-    padding-block: var(--space-xl);
+    padding-block: var(--space-2xl);
   }
   
   .layout {
@@ -53,22 +36,8 @@ const actions = [
     row-gap: var(--space-xl);
   }
   
-  /* On a phone the lines wrap as ordinary text; the four forced lines are a desktop shape. */
-  .tagline .line {
-    display: inline;
-  }
-  
   .lead {
     max-inline-size: var(--layout-prose-max);
-    margin-block-start: var(--space-m);
-  }
-  
-  .availability {
-    margin-block-start: var(--space-s);
-    color: var(--fg-caption);
-    font-family: var(--font-mono);
-    font-size: var(--size-mono-small);
-    line-height: var(--leading-mono);
   }
   
   .actions {
@@ -108,17 +77,5 @@ const actions = [
   
   .action:hover {
     text-decoration-color: var(--color-amber);
-  }
-  
-  @media (width >= 64rem) {
-    .layout {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-      column-gap: var(--space-2xl);
-      align-items: start;
-    }
-  
-    .tagline .line {
-      display: block;
-    }
   }
 </style>

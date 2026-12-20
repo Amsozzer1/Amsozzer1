@@ -18,8 +18,10 @@
 /speculationrules.json
   Content-Type: application/speculationrules+json
 
+# Reachable from the footer, kept out of search so a search for the name lands on the site.
 /resume.pdf
   Content-Disposition: inline; filename="ahmed-sozzer-resume.pdf"
+  X-Robots-Tag: noindex
 
 # The PlusWeb demo. Each build is vendored under a directory named for its commit, so the
 # files inside can never go stale and are cached for a year.

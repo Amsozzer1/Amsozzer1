@@ -5,13 +5,12 @@
     "label": "Full Stack Engineer",
     "email": "ahmed@amsozzer.com",
     "url": "https://amsozzer.com",
-    "summary": "I'm a full-stack engineer at FYCLabs, a studio that builds products for startups. I work directly with founders and the people using what we ship, find the step someone is still doing by hand, and build whatever removes it.",
+    "summary": "I'm a full-stack engineer at Ontic in Austin. Before that I built products for startups at FYCLabs, working directly with founders and the people using what we shipped: find the step someone is still doing by hand, and build whatever removes it.",
     "location": {
       "city": "Austin",
       "region": "TX",
       "countryCode": "US"
     },
-    "relocation": "open to relocating",
     "profiles": [
       {
         "network": "GitHub",
@@ -27,18 +26,26 @@
   },
   "work": [
     {
+      "name": "Ontic",
+      "position": "Associate Software Engineer, Full Stack",
+      "location": "Austin, TX (hybrid)",
+      "startDate": "2026-11",
+      "highlights": []
+    },
+    {
       "name": "FYCLabs",
       "position": "Full Stack Engineer (Engineer II)",
       "location": "Remote (Austin, TX)",
       "startDate": "2025-05",
+      "endDate": "2026-11",
       "summary": "A studio that builds products for startups.",
       "tracks": [
         {
           "name": "Insurance platform",
           "stack": "Next.js, TypeScript, Node/Express, PostgreSQL, Prisma, BullMQ, GCP",
           "highlights": [
-            "Proved the insurance carrier was silently dropping our policy photos, and ran the weekly call with the carrier",
-            "Built overnight BullMQ jobs that re-check every policy and resubmit whatever the carrier dropped. They caught about 10 broken policies out of roughly 300 that nobody had noticed, and odd cases now email the team with their logs",
+            "Showed with direct API calls that the insurance carrier was losing our policy photos, and ran the weekly call with the carrier",
+            "Built overnight BullMQ jobs that re-check every policy and resubmit whatever the carrier dropped. They found about 10 broken policies out of roughly 300, and odd cases now email the team with their logs",
             "Traced slow PostgreSQL queries with `EXPLAIN ANALYZE` and fixed them with composite indexes and raw SQL"
           ],
           "credit": "sole engineer"
@@ -57,9 +64,9 @@
           "name": "Women's health app",
           "stack": "React Native, TypeScript, Node/Express, PostgreSQL, Prisma, GCP",
           "highlights": [
-            "Built the React Native app from zero to launch and still own it. The client came back for a second phase",
+            "Built the React Native app from zero to launch and owned it after. The client came back for a second phase",
             "Built the onboarding that places each user in one of 10 phenotypes and the community where doctors, users and an AI bot steered by the lead doctor answer posts, frontend and backend",
-            "On other client projects I wired GoHighLevel, Zoho and HubSpot into their backends over REST and webhooks, and set up CI/CD on GCP. I ship to production several times a week"
+            "On other client projects I wired GoHighLevel, Zoho and HubSpot into their backends over REST and webhooks, and set up CI/CD on GCP. Shipped to production several times a week"
           ],
           "credit": "with one other engineer"
         }
@@ -146,17 +153,17 @@
     {
       "name": "AI-assisted development",
       "keywords": [
-        "Claude Code daily, with a spec review before any code and hooks and CI gating each change"
+        "Most of my code is written by Claude Code and Codex. My job is the plan, the review and the tests that decide what merges."
       ]
     }
   ],
   "projects": [
     {
       "name": "AMS-X",
-      "description": "filament swaps for my print shop",
+      "description": "automatic filament swaps for Bambu printers",
       "url": "https://github.com/Amsozzer1/AMS",
       "highlights": [
-        "I run a small 3D printing business, and any filament change past Bambu's own AMS needs a person at the printer. AMS-X moves that loop onto a server and the printer's external-spool mode",
+        "When I ran a small 3D printing business, any filament change past Bambu's own AMS needed a person at the printer. AMS-X moves that loop onto a server and the printer's external-spool mode",
         "A FastAPI server and Next.js dashboard drive the printer over its undocumented local MQTT, confirmed on an A1 mini and a P1S. Each swap is planned from the sliced 3MF, and a person still feeds the spool until the motor modules work"
       ]
     },

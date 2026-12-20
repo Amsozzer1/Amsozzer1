@@ -8,7 +8,7 @@ export const GET: APIRoute = async () => {
   const posts = await getPosts();
   const feed = {
     version: 'https://jsonfeed.org/version/1.1',
-    title: `${site.name} — Writing`,
+    title: `${site.name} · Writing`,
     description: routes['/writing'].description,
     home_page_url: absoluteUrl('/writing'),
     feed_url: absoluteUrl('/feed.json'),

@@ -26,7 +26,7 @@ const stat = [
   },
   {
     figure: stats.requestsPerSecond,
-    caption: `requests a second, flat from ${smallest.routes} routes to ${count(largest.routes)} — its router scans the table, mine walks a trie`,
+    caption: `requests a second, flat from ${smallest.routes} routes to ${count(largest.routes)}. Express scans its route table; PlusWeb walks a trie`,
   },
   {
     figure: `${memoryMb.plusweb} MB`,
@@ -34,7 +34,7 @@ const stat = [
   },
   {
     figure: ceiling.plusweb,
-    caption: `of what a bare epoll server reaches here, while doing full parsing, a ${count(memoryMb.routes)}-route lookup and serialization — Express manages ${ceiling.express}`,
+    caption: `of what a bare epoll server reaches here, while doing full parsing, a ${count(memoryMb.routes)}-route lookup and serialization. Express manages ${ceiling.express}`,
   },
 ];
 
@@ -66,7 +66,7 @@ app.serve();</code></pre>
       </p>
     </div>
     <Fragment slot="annotation">
-      <p class="mit-note">MIT — take it</p>
+      <p class="mit-note">MIT licensed</p>
     </Fragment>
     <a slot="foot" class="playground-hint" href="#playground">the playground is below</a>
   </ProjectHero>
@@ -101,14 +101,14 @@ app.serve();</code></pre>
     <div class="container">
       <SectionHeading
         id="express-title"
-        kicker="02 — against Express, on one box"
-        title="Add routes to Express and it slows down. This one doesn’t."
+        kicker="02 · against Express, on one box"
+        title="Throughput as the route table grows"
       />
       <p class="section-lead">
         Same machine, same handlers, the same load pointed at both. Go from {spell(smallest.routes)}
         routes to {spell(largest.routes)} and Express falls from {count(expressStart)} requests a
-        second to {count(largest.express)}. This one barely moves — and it holds those routes in
-        {memoryMb.plusweb} MB of memory where the Express cluster needs {memoryMb.express} MB.
+        second to {count(largest.express)}. PlusWeb barely moves, and it holds those routes in
+        {memoryMb.plusweb} MB of memory where Express needs {memoryMb.express} MB.
       </p>
       <ExpressComparison />
     </div>
@@ -119,25 +119,24 @@ app.serve();</code></pre>
       <SectionHeading
         id="playground-title"
         class="playground-head"
-        kicker="03 — run it"
+        kicker="03 · run it"
         title="Write the routes. Send a request."
       />
       <p class="section-lead">
         Write the handlers and the router rebuilds as you type. Underneath it is
-        <code class="file">src/trie.cpp</code> itself, compiled for the browser — the method is the
+        <code class="file">src/trie.cpp</code> itself, compiled for the browser. The method is the
         first segment of the key, a literal child always beats a parameter, and nothing backtracks.
       </p>
       <PlusWebPlayground />
     </div>
   </Band>
 
-  {/* @TODO: point this at the post, with its date, once "The bottleneck was not the router" is published */}
   <div class="band band-paper">
     <div class="container">
-      <a class="related" href="/writing">
+      <a class="related" href="/writing/i-could-not-understand-express-so-i-wrote-my-own">
         <span class="related-text">
-          <span class="related-kicker">related writing — a post about this project</span>
-          <span class="related-title">The bottleneck was not the router</span>
+          <span class="related-kicker">related writing · a post about this project</span>
+          <span class="related-title">I could not understand Express, so I wrote my own</span>
         </span>
         <span class="related-arrow" aria-hidden="true">→</span>
       </a>

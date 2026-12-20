@@ -43,7 +43,7 @@ const best = Math.max(...attempts[0].passed);
     intro={`The agent gets a written redaction policy, ${samples} sample filings and one job: build redact.py so every listed name ends up under an opaque black box, nothing under the box can be recovered, and nothing else on the page changes. It is graded on ${documents} hidden documents made the ways real filings get made: word-processor exports, scans with OCR layers, filled-in forms, tagged reports and old print-driver PDFs. One miss anywhere fails the run.`}
   >
     <div slot="figure" class="artifact">
-      <Terminal class="code-panel" title="redactor — one run" meta="Python">
+      <Terminal class="code-panel" title="redactor · one run" meta="Python">
         <pre><code>$ python3 /app/redactor/redact.py IN.pdf TERMS.json OUT.pdf
 
 reward 0.0 <span class="muted">·</span> {best}/{documents} documents</code></pre>

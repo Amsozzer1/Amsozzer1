@@ -1,22 +1,22 @@
 ---
 import Band from '@src/components/Band.astro';
 import SectionHeading from '@src/components/SectionHeading.astro';
-import { blurbs } from '@src/components/home/_helpers/projects.consts';
-import { listedProjects } from '@src/data/projects';
+import { homeProjects } from '@src/components/home/_helpers/projects.consts';
 
 const bare = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
 ---
 
 <Band ground="body" id="projects" labelledby="projects-title" class="projects">
   <div class="container">
-    <SectionHeading class="heading" kicker="projects" id="projects-title" title="On my own time." />
+    <SectionHeading class="heading" kicker="on my own time" id="projects-title" title="Projects" />
 
     <ol class="rows">
-      {listedProjects.map(project => <li class="row">
+      {homeProjects.map(project => <li class="row">
         <h3 class="name">{project.name}</h3>
-        <p class="blurb">{blurbs[project.slug] ?? project.tagline}</p>
+        <p class="blurb">{project.line}</p>
+        <p class="figure">{project.figure}</p>
         <p class="links">
-          <a href={project.path}>details <span aria-hidden="true">→</span></a>
+          <a href={project.href}>details <span aria-hidden="true">→</span></a>
           <a href={project.repo}>{bare(project.repo)} <span aria-hidden="true">↗</span></a>
         </p>
       </li>)}
@@ -52,6 +52,13 @@ const bare = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
     max-inline-size: var(--layout-prose-max);
     margin-block-start: var(--space-xs);
     color: var(--fg-body);
+  }
+  
+  .figure {
+    max-inline-size: var(--layout-prose-max);
+    margin-block-start: var(--space-xs);
+    color: var(--fg);
+    font-weight: 600;
   }
   
   .links {

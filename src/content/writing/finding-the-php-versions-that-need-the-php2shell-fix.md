@@ -1,5 +1,5 @@
 ---
-title: 'Finding the PHP versions in your repos that need the php2shell fix'
+title: 'php2shell fixed PHP versions, and how to check what your repos use'
 description: 'How to find every PHP version your repos declare for CVE-2026-109618 and CVE-2026-109619, and which ones need the fix. In 10 public repos, 111 of 112 labeled declarations could not prove which PHP build runs.'
 pubDate: 2026-10-21
 tags: ['php', 'security', 'docker', 'devops', 'php2shell']
