@@ -1,5 +1,5 @@
 ---
-title: 'A Terminal-Bench task frontier agents could not pass'
+title: 'A PDF redaction task AI coding agents failed, for Terminal-Bench 3'
 description: 'Six runs of Claude Opus 5.5 and GPT-6 Sol scored 0 on a PDF redaction task I wrote for Terminal-Bench. Each agent tested its own work and believed it had passed.'
 pubDate: 2026-10-07
 tags: ['ai-agents', 'benchmarks', 'evaluation', 'pdf', 'python', 'terminal-bench']

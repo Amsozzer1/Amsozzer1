@@ -1,5 +1,5 @@
 ---
-title: 'Putting a static site on Cloudflare Workers'
+title: 'Static site on Cloudflare Workers: the config that cost me time'
 description: 'A Worker in front of static assets buys you things a static host cannot do. Here are the config decisions that cost me the most time getting there.'
 pubDate: 2026-09-22
 tags: ['cloudflare', 'workers', 'edge', 'astro']
